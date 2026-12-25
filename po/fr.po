@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Ionosphera\n"
 "Report-Msgid-Bugs-To: https://github.com/sculptor-astro-soft/ionosphera/"
 "issues\n"
-"POT-Creation-Date: 2026-12-25 13:52-0300\n"
+"POT-Creation-Date: 2026-12-25 14:47-0300\n"
 "PO-Revision-Date: 2026-12-25\n"
 "Last-Translator: Sculptor Astro Soft\n"
 "Language-Team: French\n"
@@ -190,7 +190,7 @@ msgstr "PIRE <b>%.4g W</b> ; PAR (sur un dipôle) %.4g W"
 msgid "El conductor"
 msgstr "Le conducteur"
 
-#: src/antenas.c:275 src/app.c:392 src/contactos.c:682
+#: src/antenas.c:275 src/app.c:401 src/contactos.c:682
 msgid "_Frecuencia:"
 msgstr "_Fréquence :"
 
@@ -272,49 +272,49 @@ msgstr ""
 "décalent : coupez un peu plus long et ajustez en mesurant. Dans les Yagi, "
 "les éléments sont isolés du support et ne traversent pas de métal."
 
-#: src/app.c:91
+#: src/app.c:92
 msgid "solo oír"
 msgstr "écoute seule"
 
-#: src/app.c:104
+#: src/app.c:105
 msgid "Todavía no hay ninguna."
 msgstr "Aucune pour l'instant."
 
-#: src/app.c:110
+#: src/app.c:111
 msgid "Sin país"
 msgstr "Sans pays"
 
-#: src/app.c:110
+#: src/app.c:111
 msgid "Radioaficionado"
 msgstr "Radioamateur"
 
-#: src/app.c:110
+#: src/app.c:111
 msgid "Radioescucha"
 msgstr "Écouteur (SWL)"
 
-#: src/app.c:120 src/vista.c:190
+#: src/app.c:121 src/vista.c:190
 #, c-format
 msgid "Región %d de la UIT"
 msgstr "Région %d de l'UIT"
 
-#: src/app.c:142
+#: src/app.c:143
 msgid "Aficionados"
 msgstr "Amateurs"
 
-#: src/app.c:142
+#: src/app.c:143
 msgid "Aficionados (IARU)"
 msgstr "Amateurs (IARU)"
 
-#: src/app.c:143
+#: src/app.c:144
 msgid "Radiodifusión"
 msgstr "Radiodiffusion"
 
-#: src/app.c:233
+#: src/app.c:237
 #, c-format
 msgid "¿Quitar la estación «%s»?"
 msgstr "Retirer la station « %s » ?"
 
-#: src/app.c:272
+#: src/app.c:276
 msgid ""
 "No entiendo esa frecuencia. Por ejemplo: 7150, 14.2 MHz, 10.1 GHz (de 100 "
 "kHz a 100 GHz)"
@@ -322,266 +322,281 @@ msgstr ""
 "Fréquence non comprise. Par exemple : 7150, 14.2 MHz, 10.1 GHz (de 100 kHz à "
 "100 GHz)"
 
-#: src/app.c:350 src/dialogos.c:204
+#: src/app.c:354 src/dialogos.c:204
 msgid "Mi estación"
 msgstr "Ma station"
 
-#: src/app.c:356
+#: src/app.c:360
 msgid "E_ditar…"
 msgstr "Mo_difier…"
 
-#: src/app.c:357
+#: src/app.c:361 src/noticiaspag.c:388
 msgid "_Quitar…"
 msgstr "_Retirer…"
 
-#: src/app.c:358
+#: src/app.c:362
 msgid "_Nueva…"
 msgstr "_Nouvelle…"
 
-#: src/app.c:396
+#: src/app.c:405
 msgid "En kHz, o con su unidad: 7150, 14.2 MHz, 10.1 GHz. Enter la busca (G)"
 msgstr ""
 "En kHz, ou avec son unité : 7150, 14.2 MHz, 10.1 GHz. Entrée la cherche (G)"
 
-#: src/app.c:405
+#: src/app.c:414
 msgid "Orientativo. Antes de transmitir, consultá la norma de tu país."
 msgstr ""
 "À titre indicatif. Avant d'émettre, consultez la réglementation de votre "
 "pays."
 
-#: src/app.c:416
+#: src/app.c:425
 msgid "_Archivo"
 msgstr "_Fichier"
 
-#: src/app.c:416
+#: src/app.c:425
 msgid "_Estación"
 msgstr "_Station"
 
-#: src/app.c:416
+#: src/app.c:425
 msgid "_Ver"
 msgstr "_Affichage"
 
-#: src/app.c:417
+#: src/app.c:426
 msgid "_Preferencias"
 msgstr "_Préférences"
 
-#: src/app.c:417
+#: src/app.c:426
 msgid "A_yuda"
 msgstr "_Aide"
 
-#: src/app.c:418
+#: src/app.c:427
 msgid "_Cargar un plan de banda…"
 msgstr "_Charger un plan de bandes…"
 
-#: src/app.c:418
+#: src/app.c:427
 msgid "Cargar un plan de banda (Ctrl+O)"
 msgstr "Charger un plan de bandes (Ctrl+O)"
 
-#: src/app.c:419
+#: src/app.c:428
 msgid "_Guardar una copia del plan de mi país…"
 msgstr "_Enregistrer une copie du plan de mon pays…"
 
-#: src/app.c:419
+#: src/app.c:428
 msgid "Para corregirlo o compartirlo"
 msgstr "Pour le corriger ou le partager"
 
-#: src/app.c:420
+#: src/app.c:429
 msgid "_Quitar mi plan de banda…"
 msgstr "_Retirer mon plan de bandes…"
 
-#: src/app.c:420
+#: src/app.c:429
 msgid "Volver al que trae el programa, si lo hay"
 msgstr "Revenir à celui du programme, s'il existe"
 
-#: src/app.c:421
+#: src/app.c:430
 msgid "_Salir"
 msgstr "_Quitter"
 
-#: src/app.c:422
+#: src/app.c:431
 msgid "_Nueva estación…"
 msgstr "_Nouvelle station…"
 
-#: src/app.c:422
+#: src/app.c:431
 msgid "Agregar una estación (N)"
 msgstr "Ajouter une station (N)"
 
-#: src/app.c:423
+#: src/app.c:432
 msgid "_Editar mi estación…"
 msgstr "_Modifier ma station…"
 
-#: src/app.c:423
+#: src/app.c:432
 msgid "Editar mi estación (E)"
 msgstr "Modifier ma station (E)"
 
-#: src/app.c:424
+#: src/app.c:433
 msgid "_Bandas"
 msgstr "_Bandes"
 
-#: src/app.c:424
+#: src/app.c:433
 msgid "Los planes de banda (1)"
 msgstr "Les plans de bande (1)"
 
-#: src/app.c:425
+#: src/app.c:434
 msgid "Con_tactos"
 msgstr "Con_tacts"
 
-#: src/app.c:425
+#: src/app.c:434
 msgid "Mis contactos y escuchas (2)"
 msgstr "Mes contacts et écoutes (2)"
 
-#: src/app.c:426
+#: src/app.c:435
 msgid "_Ficha de contacto nueva"
 msgstr "_Nouvelle fiche de contact"
 
-#: src/app.c:426
+#: src/app.c:435
 msgid "Anotar un contacto o una escucha (C)"
 msgstr "Noter un contact ou une écoute (C)"
 
-#: src/app.c:427
+#: src/app.c:436
 msgid "G_uardar la ficha"
 msgstr "_Enregistrer la fiche"
 
-#: src/app.c:427
+#: src/app.c:436
 msgid "Guardar la ficha (Ctrl+S)"
 msgstr "Enregistrer la fiche (Ctrl+S)"
 
-#: src/app.c:428
+#: src/app.c:437
 msgid "_Importar contactos (ADIF)…"
 msgstr "_Importer des contacts (ADIF)…"
 
-#: src/app.c:429
+#: src/app.c:438
 msgid "_Exportar contactos (ADIF)…"
 msgstr "E_xporter les contacts (ADIF)…"
 
-#: src/app.c:430
+#: src/app.c:439
 msgid "Mapa _DX"
 msgstr "Carte _DX"
 
-#: src/app.c:430
+#: src/app.c:439
 msgid "El mundo desde tu estación (3)"
 msgstr "Le monde depuis votre station (3)"
 
-#: src/app.c:431
+#: src/app.c:440
 msgid "Actividad _solar"
 msgstr "Activité _solaire"
 
-#: src/app.c:431
+#: src/app.c:440
 msgid "La actividad solar (4)"
 msgstr "L'activité solaire (4)"
 
-#: src/app.c:432
+#: src/app.c:441
 msgid "_Geomagnética"
 msgstr "_Géomagnétique"
 
-#: src/app.c:432
+#: src/app.c:441
 msgid "La actividad geomagnética (5)"
 msgstr "L'activité géomagnétique (5)"
 
-#: src/app.c:433
+#: src/app.c:442
 msgid "_Ionosfera"
 msgstr "_Ionosphère"
 
-#: src/app.c:433
+#: src/app.c:442
 msgid "La ionosfera (6)"
 msgstr "L'ionosphère (6)"
 
-#: src/app.c:434
+#: src/app.c:443
 msgid "A_ntenas"
 msgstr "A_ntennes"
 
-#: src/app.c:434
+#: src/app.c:443
 msgid "Medidas de antenas (7)"
 msgstr "Dimensions d'antennes (7)"
 
-#: src/app.c:435
-msgid "Act_ualizar el clima espacial"
-msgstr "Mettre à jo_ur la météo de l'espace"
+#: src/app.c:444
+msgid "N_oticias"
+msgstr "Act_ualités"
 
-#: src/app.c:435 src/climapag.c:612
-msgid "Bajar los datos de NOAA ahora (R)"
-msgstr "Télécharger les données de la NOAA maintenant (R)"
+#: src/app.c:444
+msgid "Noticias de radio (8)"
+msgstr "Actualités de la radio (8)"
 
-#: src/app.c:436
+#: src/app.c:445
+msgid "Act_ualizar"
+msgstr "Mettre à jo_ur"
+
+#: src/app.c:445
+msgid ""
+"Bajar ahora las noticias, si estás en su pestaña, o el clima espacial (R)"
+msgstr ""
+"Télécharger maintenant les actualités, si vous êtes dans leur onglet, ou la "
+"météo de l'espace (R)"
+
+#: src/app.c:446
 msgid "_Ir a una frecuencia"
 msgstr "_Aller à une fréquence"
 
-#: src/app.c:436
+#: src/app.c:446
 msgid "Ir a una frecuencia (G)"
 msgstr "Aller à une fréquence (G)"
 
-#: src/app.c:437
+#: src/app.c:447
 msgid "_Acercar"
 msgstr "_Zoomer"
 
-#: src/app.c:437
+#: src/app.c:447
 msgid "Acercar (+)"
 msgstr "Zoomer (+)"
 
-#: src/app.c:438
+#: src/app.c:448
 msgid "A_lejar"
 msgstr "_Dézoomer"
 
-#: src/app.c:438
+#: src/app.c:448
 msgid "Alejar (-)"
 msgstr "Zoom arrière (-)"
 
-#: src/app.c:439
+#: src/app.c:449
 msgid "De onda _larga a onda corta"
 msgstr "Des grandes ondes aux ondes _courtes"
 
-#: src/app.c:439
+#: src/app.c:449
 msgid "De onda larga a onda corta (T)"
 msgstr "Des grandes ondes aux ondes courtes (T)"
 
-#: src/app.c:440
+#: src/app.c:450
 msgid "_Todo, hasta las microondas"
 msgstr "_Tout, jusqu'aux micro-ondes"
 
-#: src/app.c:441
+#: src/app.c:451
 msgid "_Preferencias…"
 msgstr "_Préférences…"
 
-#: src/app.c:442
+#: src/app.c:452
 msgid "_Teclas"
 msgstr "_Touches"
 
-#: src/app.c:443
+#: src/app.c:453
 msgid "_Acerca de Ionosphera"
 msgstr "À _propos d'Ionosphera"
 
-#: src/app.c:445
+#: src/app.c:455
 msgid "Pantalla _completa"
 msgstr "Plein é_cran"
 
-#: src/app.c:472
+#: src/app.c:482
 msgid "Bandas"
 msgstr "Bandes"
 
-#: src/app.c:474 src/contactos.c:565
+#: src/app.c:484 src/contactos.c:565
 msgid "Contactos"
 msgstr "Contacts"
 
-#: src/app.c:475
+#: src/app.c:485
 msgid "Mapa DX"
 msgstr "Carte DX"
 
-#: src/app.c:477
+#: src/app.c:487
 msgid "Actividad solar"
 msgstr "Activité solaire"
 
-#: src/app.c:478
+#: src/app.c:488
 msgid "Geomagnética"
 msgstr "Géomagnétique"
 
-#: src/app.c:479
+#: src/app.c:489
 msgid "Ionosfera"
 msgstr "Ionosphère"
 
-#: src/app.c:480
+#: src/app.c:490
 msgid "Antenas"
 msgstr "Antennes"
 
-#: src/app.c:505
+#: src/app.c:491
+msgid "Noticias"
+msgstr "Actualités"
+
+#: src/app.c:516
 msgid ""
 "uso: ionosphera [--version]\n"
 "En la terminal, sin ventana: ionosphera-bandas"
@@ -589,21 +604,21 @@ msgstr ""
 "usage : ionosphera [--version]\n"
 "Dans le terminal, sans fenêtre : ionosphera-bandas"
 
-#: src/app.c:509
+#: src/app.c:520
 msgid ""
 "No hay pantalla para abrir la ventana. En la terminal: ionosphera-bandas"
 msgstr ""
 "Pas d'écran pour ouvrir la fenêtre. Dans le terminal : ionosphera-bandas"
 
-#: src/app.c:521
+#: src/app.c:532
 msgid "Armando la ventana…"
 msgstr "Construction de la fenêtre…"
 
-#: src/app.c:524
+#: src/app.c:535
 msgid "Leyendo los planes de banda…"
 msgstr "Lecture des plans de bandes…"
 
-#: src/app.c:531
+#: src/app.c:542
 #, c-format
 msgid "Ionosphera %s — F1 muestra las teclas"
 msgstr "Ionosphera %s — F1 affiche les touches"
@@ -886,7 +901,7 @@ msgstr "Rien n'a pu être téléchargé : êtes-vous connecté ?"
 msgid "Faltó una parte."
 msgstr "Il en manque une partie."
 
-#: src/climapag.c:550
+#: src/climapag.c:550 src/noticiaspag.c:249
 msgid "Hace falta curl o wget."
 msgstr "Il faut curl ou wget."
 
@@ -894,13 +909,17 @@ msgstr "Il faut curl ou wget."
 msgid "Bajando los datos de NOAA…"
 msgstr "Téléchargement des données de la NOAA…"
 
-#: src/climapag.c:611
+#: src/climapag.c:611 src/noticiaspag.c:405
 msgid "_Actualizar"
 msgstr "_Mettre à jour"
 
 #: src/climapag.c:611
 msgid "_Solo, cada 10 minutos"
 msgstr "_Seul, toutes les 10 minutes"
+
+#: src/climapag.c:612
+msgid "Bajar los datos de NOAA ahora (R)"
+msgstr "Télécharger les données de la NOAA maintenant (R)"
 
 #: src/climapag.c:614
 msgid "Mientras el programa esté abierto"
@@ -1455,8 +1474,8 @@ msgid "Guardar la ficha"
 msgstr "Enregistrer la fiche"
 
 #: src/dialogos.c:450
-msgid "Actualizar el clima espacial"
-msgstr "Mettre à jour la météo de l'espace"
+msgid "Actualizar el clima espacial o las noticias"
+msgstr "Mettre à jour la météo de l'espace ou les actualités"
 
 #: src/dialogos.c:450
 msgid "Ir a una frecuencia"
@@ -1697,6 +1716,129 @@ msgstr "Ceux qui ont un locator. Bleu : contacts ; vert : écoutes"
 #: src/mapadx.c:529
 msgid "_Guardar el mapa…"
 msgstr "_Enregistrer la carte…"
+
+#: src/noticiaspag.c:114
+msgid "No se pudo guardar la lista de fuentes."
+msgstr "La liste des sources n'a pas pu être enregistrée."
+
+#: src/noticiaspag.c:145
+msgid "Elegí una noticia para ver su resumen."
+msgstr "Choisissez une actualité pour voir son résumé."
+
+#: src/noticiaspag.c:145
+msgid "Agregá una fuente en la lista de la izquierda."
+msgstr "Ajoutez une source dans la liste de gauche."
+
+#: src/noticiaspag.c:147
+#, c-format
+msgid "_Oír (%.0f MB)"
+msgstr "É_couter (%.0f Mo)"
+
+#: src/noticiaspag.c:147 src/noticiaspag.c:442
+msgid "_Oír"
+msgstr "É_couter"
+
+#: src/noticiaspag.c:151
+msgid "La fuente no mandó un resumen."
+msgstr "La source n'a pas envoyé de résumé."
+
+#: src/noticiaspag.c:198
+#, c-format
+msgid "Bajadas el %s."
+msgstr "Téléchargées le %s."
+
+#: src/noticiaspag.c:198
+msgid "Se bajan directo de cada sitio, solo cuando lo pedís."
+msgstr ""
+"Téléchargées directement de chaque site, seulement quand vous le demandez."
+
+#: src/noticiaspag.c:228
+#, c-format
+msgid "No se pudo con: %s."
+msgstr "Échec : %s."
+
+#: src/noticiaspag.c:240
+msgid "Bajando las noticias…"
+msgstr "Téléchargement des actualités…"
+
+#: src/noticiaspag.c:251
+msgid "No hay ninguna fuente marcada."
+msgstr "Aucune source n'est cochée."
+
+#: src/noticiaspag.c:261
+#, c-format
+msgid "No se pudo abrir el navegador: %s"
+msgstr "Impossible d'ouvrir le navigateur : %s"
+
+#: src/noticiaspag.c:301
+msgid "Apretá «Actualizar» para bajarla."
+msgstr "Appuyez sur « Mettre à jour » pour la télécharger."
+
+#: src/noticiaspag.c:306
+msgid "Agregar una fuente"
+msgstr "Ajouter une source"
+
+#: src/noticiaspag.c:307
+msgid ""
+"La dirección de un feed RSS o Atom. Al agregarla se baja, para ver que ande."
+msgstr ""
+"L'adresse d'un flux RSS ou Atom. Il est téléchargé à l'ajout, pour vérifier "
+"qu'il marche."
+
+#: src/noticiaspag.c:332
+msgid "Esa fuente ya está en la lista."
+msgstr "Cette source est déjà dans la liste."
+
+#: src/noticiaspag.c:332
+msgid "Esa dirección no vale: tiene que empezar con https:// o http://"
+msgstr ""
+"Cette adresse n'est pas valide : elle doit commencer par https:// ou http://"
+
+#: src/noticiaspag.c:343
+#, c-format
+msgid "¿Quitar la fuente «%s»?"
+msgstr "Retirer la source « %s » ?"
+
+#: src/noticiaspag.c:344
+#, c-format
+msgid "Para volver a tenerla hay que agregarla de nuevo: %s"
+msgstr "Pour la retrouver, il faut l'ajouter à nouveau : %s"
+
+#: src/noticiaspag.c:372
+msgid "Fuentes"
+msgstr "Sources"
+
+#: src/noticiaspag.c:372
+msgid "A_gregar…"
+msgstr "A_jouter…"
+
+#: src/noticiaspag.c:403
+msgid "Fecha"
+msgstr "Date"
+
+#: src/noticiaspag.c:403
+msgid "Fuente"
+msgstr "Source"
+
+#: src/noticiaspag.c:403
+msgid "Título"
+msgstr "Titre"
+
+#: src/noticiaspag.c:406
+msgid "Bajar las noticias de las fuentes marcadas (R)"
+msgstr "Télécharger les actualités des sources cochées (R)"
+
+#: src/noticiaspag.c:439
+msgid "A_brir en el navegador"
+msgstr "_Ouvrir dans le navigateur"
+
+#: src/noticiaspag.c:440
+msgid "El artículo entero, en su sitio (Enter o doble clic en la lista)"
+msgstr "L'article entier, sur son site (Entrée ou double clic dans la liste)"
+
+#: src/noticiaspag.c:444
+msgid "Abre el audio en el navegador"
+msgstr "Ouvre l'audio dans le navigateur"
 
 #: src/splash.c:179
 #, c-format
