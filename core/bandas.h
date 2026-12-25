@@ -94,6 +94,11 @@ int  plan_buscar(const char *const *carpetas, const char *codigo, Plan *p, char 
 
 /* "5351,5", "5351.5": de kHz a Hz. -1 si no es un número, es negativo o tiene fracciones de Hz. */
 Hz   leer_khz(const char *s);
+/* Lo que escribe una persona: "7150", "7150 kHz", "7.15 MHz", "14,2M", "10 GHz". Sin unidad son kHz, salvo que sea menos
+ * de 100: ahí se entiende MHz, porque «14.2» es siempre 14,2 MHz. -1 si no se entiende. */
+Hz   leer_frecuencia(const char *s);
+/* Para mostrar: en kHz hasta 30 MHz, después en MHz y desde 10 GHz en GHz. */
+const char *texto_frecuencia(Hz f, char *buf, size_t n);
 /* Al revés, sin ceros de más: "5351.5". */
 const char *escribir_khz(Hz f, char *buf, size_t n);
 /* "CW, digital"; "" si no dice. */

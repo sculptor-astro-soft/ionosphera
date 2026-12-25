@@ -4,3 +4,6 @@ datos/
 ionosphera-bandas
 tests/test_core
 tests/test_core_asan
+/ionosphera
+locale/
+*.o
