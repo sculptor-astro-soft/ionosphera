@@ -74,15 +74,19 @@ def sol_activo(x, y, r, dir_cme=40):
         l = 9 if k % 2 == 0 else 5
         o.append(polyline([P(a, r + 5), P(a, r + 5 + l)], GOLD, 1.3))
     ca, sa_ = math.cos(dir_cme * D), math.sin(dir_cme * D)
-    def burbuja(L, W):                             # una gota con la punta en el Sol, como se la ve en un coronógrafo
+    def lazo(L, W, p):                             # una gota con la punta en el Sol
         q = []
         for t in range(0, 361, 6):
-            u = r * 0.8 + L * (1 - math.cos(t * D)) / 2; v = W * math.sin(t * D) * math.sin(t * D / 2) ** 1.3
+            u = r * 0.72 + L * (1 - math.cos(t * D)) / 2; v = W * math.sin(t * D) * abs(math.sin(t * D / 2)) ** p
             q.append((x + u * ca - v * sa_, y + u * sa_ + v * ca))
         return q
-    pts = burbuja(58, 27)
-    o.append('<path d="M' + ' L'.join(f'{a:.1f},{b:.1f}' for a, b in pts) + f' Z" fill="{ROJO}" opacity="0.20"/>')
-    o.append(polyline(pts, CLARO, 2.4)); o.append(polyline(burbuja(45, 18), ROJO, 2.0)); o.append(polyline(burbuja(33, 10), ROJO, 2.4))
+    def relleno(q, color, opacidad):
+        return '<path d="M' + ' L'.join(f'{a:.1f},{b:.1f}' for a, b in q) + f' Z" fill="{color}" opacity="{opacidad}"/>'
+    # Las tres partes de una eyección en un coronógrafo: el frente brillante, la cavidad oscura y el núcleo.
+    frente, nucleo = lazo(62, 31, .45), lazo(36, 10, .8)
+    o += [relleno(frente, CLARO, .16), polyline(frente, CLARO, 4.2, opacity=.45), polyline(frente, CLARO, 1.8)]
+    o.append(relleno(lazo(52, 22, .45), '#0e1628', .95))
+    o += [relleno(nucleo, ROJO, .85), polyline(nucleo, ROJO, 1.6)]
     for h, w in ((12, 11), (7, 6)):                # la protuberancia: arcos sobre el borde
         o.append(polyline([P(202 + w * math.cos(t * D), r - 1 + h * math.sin(t * D)) for t in range(0, 181, 10)], ROJO, 1.8))
     o.append(f'<circle cx="{x}" cy="{y}" r="{r}" fill="url(#sol)" stroke="{GOLD}" stroke-width="1.2"/>')
@@ -94,7 +98,7 @@ def sol_activo(x, y, r, dir_cme=40):
 
 def medallon():
     g = Globo(300, 232); H = 70                    # la capa, baja y fina
-    o = [estrellas(30, 4, lambda x, y: math.hypot(x - 150, y - 86) < 48 or math.hypot(x - 190, y - 118) < 34 or y > 146)]
+    o = [estrellas(30, 4, lambda x, y: math.hypot(x - 150, y - 86) < 48 or math.hypot(x - 192, y - 120) < 44 or y > 146)]
     o.append(sol_activo(150, 86, 24))
     o.append(polyline([g.p(a / 2, H + 1) for a in range(-80, 81)], AZUL, 6, opacity=0.22))
     o.append(g.arco(H + 1, AZUL, 2.0))
