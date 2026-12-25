@@ -45,4 +45,4 @@ En el cron, una vez por hora (con `flock`, para que no se pisen dos corridas):
 ## Estado
 
 - Las pruebas usan datos sintéticos con los campos que se vieron en cada fuente el 25-dic-2026.
-- **Falta correrlo contra las fuentes de verdad.** Las de texto y varias de las fotos no se probaron.
+- **Falta correrlo contra las fuentes de verdad.**
