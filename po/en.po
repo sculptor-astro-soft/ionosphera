@@ -899,7 +899,7 @@ msgstr "_Update"
 
 #: src/climapag.c:611
 msgid "_Solo, cada 10 minutos"
-msgstr "By it_self, every 10 minutes"
+msgstr "_Automatically, every 10 minutes"
 
 #: src/climapag.c:612
 msgid "Bajar los datos de NOAA ahora (R)"
