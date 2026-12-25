@@ -357,6 +357,16 @@ static void al_quitar(GtkButton *b, gpointer nada)
 
 /* ---- armar ---- */
 
+/* Una etiqueta de GTK 2 no se acomoda sola al ancho: se le dice. */
+static void al_medir(GtkWidget *w, GtkAllocation *a, gpointer nada)
+{
+    static int antes;
+    int an = MAX(a->width - 4, 200);
+    if (an == antes) return;
+    antes = an;
+    gtk_widget_set_size_request(N.resumen, an, -1);
+}
+
 static GtkWidget *con_barras(GtkWidget *w, GtkPolicyType h, int puerto)
 {
     GtkWidget *s = gtk_scrolled_window_new(NULL, NULL);
@@ -448,6 +458,7 @@ GtkWidget *noticias_pagina(void)
     gtk_container_set_border_width(GTK_CONTAINER(hb), 4);
     gtk_box_pack_start(GTK_BOX(ab), con_barras(N.resumen, GTK_POLICY_AUTOMATIC, 1), TRUE, TRUE, 0);
     gtk_box_pack_start(GTK_BOX(ab), hb, FALSE, FALSE, 0);
+    g_signal_connect(gtk_widget_get_parent(N.resumen), "size-allocate", G_CALLBACK(al_medir), NULL);
     gtk_paned_pack1(GTK_PANED(p), con_barras(N.lista, GTK_POLICY_AUTOMATIC, 0), TRUE, FALSE);
     gtk_paned_pack2(GTK_PANED(p), ab, FALSE, FALSE);
     gtk_paned_set_position(GTK_PANED(p), 310);

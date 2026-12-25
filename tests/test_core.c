@@ -426,6 +426,8 @@ static void noticias(void)
             "<link rel='alternate' href='https://b.example/h'/><updated>2026-12-25T14:12:26-03:00</updated><summary>res</summary></entry></feed>"));
     VER(f.n == 1 && !strcmp(f.v[0].enlace, "https://b.example/h") && f.v[0].t == 1798218746 && !strcmp(f.v[0].resumen, "res"));
     feed_liberar(&f);
+    VER(LEE("<rss><channel><item><title>t</title><description>Algo. The post t first appeared on X.</description></item></channel></rss>") && !strcmp(f.v[0].resumen, "Algo."));
+    feed_liberar(&f);
     VER(!LEE("<html><body>404</body></html>") && !LEE("") && !LEE("<rss><channel><item><title>cortado"));
     VER(LEE("<rss><channel></channel></rss>") && f.n == 0);
     feed_liberar(&f);
