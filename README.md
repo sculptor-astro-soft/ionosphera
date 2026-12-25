@@ -1,4 +1,6 @@
-# ionosphera
+# Ionosphera
+
+<img src="docs/banner.png" alt="Ionosphera: la pantalla con la que arranca" width="600">
 
 *Space weather and radio propagation forecasts: tropospheric ducting, HF absorption, Kp, CME arrivals, aurora and
 alerts. Python, validated against measurements. Data from NOAA, ECMWF, DWD, NASA and GFZ.*
