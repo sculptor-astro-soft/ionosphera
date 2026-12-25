@@ -12,7 +12,7 @@ parte de la suite de astronomía.
 
 ![Los 40 metros, para una estación en Uruguay](docs/captura.png)
 
-Este repositorio tiene también **un servicio** de clima espacial y propagación, en Python: [`servicio/`](servicio/README.md).
+El servicio de clima espacial y propagación está en otro repositorio, [propagation-model](https://github.com/sculptor-astro-soft/propagation-model).
 Todavía no hay ningún pronóstico publicado.
 
 ## Qué hace (versión 0.1, en desarrollo)
@@ -305,4 +305,3 @@ Para el desarrollo de esta aplicación se utilizó la asistencia de herramientas
 ## Licencia
 
 GNU General Public License, versión 3 o posterior (ver [`LICENSE`](LICENSE)). © 2026 Santiago Roland, Sculptor Astro Soft.
-Los datos del servicio tienen las licencias de sus autores, que están en su README.

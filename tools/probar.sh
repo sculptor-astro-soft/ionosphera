@@ -6,7 +6,7 @@
 #   sh tools/probar.sh --sin-ventana
 #
 # Trabaja solo dentro de esta carpeta, en prueba/: no instala nada y no pide permisos de administrador. Baja datos públicos
-# de NOAA, la NASA, el GFZ, wspr.live y los feeds de noticias. El informe no lleva tu estación, tus contactos ni tu nombre de usuario.
+# de NOAA y los feeds de noticias. El informe no lleva tu estación, tus contactos ni tu nombre de usuario.
 cd "$(dirname "$0")/.." || exit 1
 VENTANA=1
 [ "$1" = --sin-ventana ] && VENTANA=0
@@ -76,16 +76,6 @@ for u in https://lagalenadelsur.com/feed/ https://www.ure.es/noticias-generales/
     printf '%s: %s\n' "$u" "$(bajar "$u" "$D/feeds/$n.xml")" | di
     [ -s "$D/feeds/$n.xml" ] && "$D/probar" feed "$D/feeds/$n.xml" 2>&1 | di
 done
-
-titulo "Servicio: pruebas y archivador con las fuentes reales"
-if command -v python3 >/dev/null 2>&1; then
-    (cd servicio && python3 prueba_archivar.py 2>&1 | tail -4) | di
-    (cd servicio && IONO_SALIDA="../$D/servicio" python3 archivar.py 2>&1 | tail -40) | di
-    titulo "Datos para comparar los modelos (unos minutos)"
-    (cd servicio && python3 prueba_validacion.py 2>&1 | tail -3) | di
-    (cd servicio && IONO_SALIDA="../$D/servicio" python3 bajar_validacion.py 2>&1) | di
-    du -sh "$D/servicio" 2>/dev/null | di
-fi
 
 if [ $VENTANA = 1 ] && [ -x ./ionosphera ] && [ -n "$DISPLAY$WAYLAND_DISPLAY" ]; then
     titulo "La ventana"
