@@ -39,10 +39,10 @@ LINGUAS = en fr pt
 MO      = $(LINGUAS:%=locale/%/LC_MESSAGES/ionosphera.mo)
 DEFS    = -DGETTEXT_PACKAGE='"ionosphera"' -DLOCALEDIR='"$(LOCALEDIR)"' -DDATADIR='"$(DATADIR)"'
 
-# core/: sin GTK. bandas y estacion son propios; profile, json y sas_compat son los comunes de la familia.
-NUCLEO = core/bandas.c core/estacion.c
-CORE   = core/bandas.o core/estacion.o core/profile.o core/json.o core/sas_compat.o
-SRC    = src/app.o src/vista.o src/dialogos.o src/ajustes.o src/textos.o src/iconos.o src/splash.o src/i18n.o src/app_icon.o src/sculptor_icons.o
+# core/: sin GTK. bandas, estacion, geo y clima son propios; profile, json y sas_compat son los comunes de la familia.
+NUCLEO = core/bandas.c core/estacion.c core/geo.c core/clima.c core/json.c
+CORE   = core/bandas.o core/estacion.o core/geo.o core/clima.o core/profile.o core/json.o core/sas_compat.o
+SRC    = src/app.o src/vista.o src/climapag.o src/red.o src/dialogos.o src/ajustes.o src/textos.o src/iconos.o src/splash.o src/i18n.o src/app_icon.o src/sculptor_icons.o
 
 all: ionosphera nucleo $(MO)
 nucleo: ionosphera-bandas
@@ -84,11 +84,12 @@ asan:
 # Sin «install -D» (GNU): así también anda con el install de los BSD.
 SHARE = $(DESTDIR)$(PREFIX)/share
 install: all
-	mkdir -p $(DESTDIR)$(PREFIX)/bin $(DESTDIR)$(DATADIR)/bandas $(DESTDIR)$(DATADIR)/themes $(DESTDIR)$(DATADIR)/fonts \
+	mkdir -p $(DESTDIR)$(PREFIX)/bin $(DESTDIR)$(DATADIR)/bandas $(DESTDIR)$(DATADIR)/themes $(DESTDIR)$(DATADIR)/fonts $(DESTDIR)$(DATADIR)/map \
 	  $(SHARE)/applications $(SHARE)/doc/ionosphera
 	install -m 755 ionosphera ionosphera-bandas $(DESTDIR)$(PREFIX)/bin/
 	install -m 644 data/bandas/*.csv $(DESTDIR)$(DATADIR)/bandas/
 	install -m 644 data/themes/* $(DESTDIR)$(DATADIR)/themes/
+	install -m 644 data/map/* $(DESTDIR)$(DATADIR)/map/
 	install -m 644 data/fonts/* $(DESTDIR)$(DATADIR)/fonts/
 	for l in $(LINGUAS); do mkdir -p $(DESTDIR)$(LOCALEDIR)/$$l/LC_MESSAGES; \
 	  install -m 644 locale/$$l/LC_MESSAGES/ionosphera.mo $(DESTDIR)$(LOCALEDIR)/$$l/LC_MESSAGES/; done

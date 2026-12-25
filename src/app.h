@@ -11,9 +11,12 @@
 
 typedef struct {
     int       presentacion, clasico, nocturna;
+    int       clima_solo;      /* bajar los datos de NOAA cada tanto, sin preguntar */
     GArray   *estaciones;      /* de Estacion */
     int       actual;          /* índice; -1 si no hay */
 } Ajustes;
+
+enum { PAG_BANDAS, PAG_SOLAR, PAG_GEO, PAG_IONO, N_PAGINAS };
 
 enum { CARRIL_UIT, CARRIL_IARU, CARRIL_PAIS, N_CARRILES };
 
@@ -26,7 +29,7 @@ typedef struct {
 } Carril;
 
 typedef struct {
-    GtkWidget *win, *barra, *estado, *area, *entrada, *ficha, *resumen, *combo, *lista;
+    GtkWidget *win, *barra, *estado, *area, *entrada, *ficha, *resumen, *combo, *lista, *lista_caja, *paginas;
     GtkWidget *b_editar, *b_quitar;
     GtkTreeStore   *bandas;
     GtkActionGroup *acciones;
