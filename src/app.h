@@ -10,7 +10,7 @@
 #define IONO_LEMA "Radio propagation, space weather and tools for your station"
 
 typedef struct {
-    int       presentacion, clasico, nocturna;
+    int       presentacion, clasico;
     int       clima_solo;      /* bajar los datos de NOAA cada tanto, sin preguntar */
     GArray   *estaciones;      /* de Estacion */
     int       actual;          /* índice; -1 si no hay */

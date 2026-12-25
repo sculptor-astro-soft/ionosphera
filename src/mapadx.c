@@ -31,7 +31,7 @@ static struct {
     char       nombre[48];            /* el indicativo, si se eligió por él */
     /* el fondo, que solo se rehace si cambia algo */
     cairo_surface_t *fondo;
-    int        f_lado, f_noche, llenando;
+    int        f_lado;
     double     f_lat, f_lon, f_alcance, f_t;
 } M;
 
@@ -122,8 +122,7 @@ static int de_pantalla(const Vista *v, double x, double y, double *lat, double *
 
 static void tinta(cairo_t *cr, double f)
 {
-    if (M.a->aj.nocturna) cairo_set_source_rgb(cr, 0.1 + 0.75 * f, 0, 0);
-    else cairo_set_source_rgb(cr, 1 - 0.92 * f, 1 - 0.92 * f, 1 - 0.88 * f);
+    cairo_set_source_rgb(cr, 1 - 0.92 * f, 1 - 0.92 * f, 1 - 0.88 * f);
 }
 
 static void texto(cairo_t *cr, const char *t, double x, double y, int tam, double ax, gboolean negrita, gboolean halo)
@@ -139,7 +138,7 @@ static void texto(cairo_t *cr, const char *t, double x, double y, int tam, doubl
     if (halo) {
         cairo_save(cr);
         cairo_rectangle(cr, px - 2, py, w + 4, h);
-        if (M.a->aj.nocturna) cairo_set_source_rgba(cr, 0.05, 0, 0, 0.75); else cairo_set_source_rgba(cr, 1, 1, 1, 0.75);
+        cairo_set_source_rgba(cr, 1, 1, 1, 0.75);
         cairo_fill(cr);
         cairo_restore(cr);
     }
@@ -152,12 +151,11 @@ static void texto(cairo_t *cr, const char *t, double x, double y, int tam, doubl
 /* Mar y tierra, día, crepúsculo y noche. */
 static void hacer_fondo(const Vista *v, double t)
 {
-    int n = (int)(2 * v->r) + 1, noche = M.a->aj.nocturna;
-    if (M.fondo && M.f_lado == n && M.f_noche == noche && M.f_lat == v->e->lat && M.f_lon == v->e->lon && M.f_alcance == M.alcance && fabs(t - M.f_t) < 55) return;
+    int n = (int)(2 * v->r) + 1;
+    if (M.fondo && M.f_lado == n && M.f_lat == v->e->lat && M.f_lon == v->e->lon && M.f_alcance == M.alcance && fabs(t - M.f_t) < 55) return;
     if (M.fondo) cairo_surface_destroy(M.fondo);
     M.fondo = cairo_image_surface_create(CAIRO_FORMAT_RGB24, n, n);
     M.f_lado = n;
-    M.f_noche = noche;
     M.f_lat = v->e->lat;
     M.f_lon = v->e->lon;
     M.f_alcance = M.alcance;
@@ -169,7 +167,7 @@ static void hacer_fondo(const Vista *v, double t)
     sol[0] = cos(la * RAD) * cos(lo * RAD);
     sol[1] = cos(la * RAD) * sin(lo * RAD);
     sol[2] = sin(la * RAD);
-    static const guint32 COL[2][2][3] = { { { 0xE9F1F7, 0xC3CFDB, 0xA3B1C2 }, { 0xF3EBD3, 0xCFC7B4, 0xACA799 } }, { { 0x180000, 0x0E0000, 0x070000 }, { 0x480000, 0x300000, 0x200000 } } };
+    static const guint32 COL[2][3] = { { 0xE9F1F7, 0xC3CFDB, 0xA3B1C2 }, { 0xF3EBD3, 0xCFC7B4, 0xACA799 } };
     double gris = sin(-CREPUSCULO * RAD);
     unsigned char *d = cairo_image_surface_get_data(M.fondo);
     int paso = cairo_image_surface_get_stride(M.fondo);
@@ -184,7 +182,7 @@ static void hacer_fondo(const Vista *v, double t)
             for (int j = 0; j < 3; j++) p[j] = k * c[j] + s * (dy * nor[j] + dx * est[j]);
             int col = (int)((atan2(p[1], p[0]) / RAD + 180) * 4), fil = (int)((90 - asin(CLAMP(p[2], -1, 1)) / RAD) * 4);
             double h = p[0] * sol[0] + p[1] * sol[1] + p[2] * sol[2];
-            f[x] = COL[noche][M.tierra[CLAMP(fil, 0, 719) * 1440 + CLAMP(col, 0, 1439)]][h > 0 ? 0 : h > gris ? 1 : 2];
+            f[x] = COL[M.tierra[CLAMP(fil, 0, 719) * 1440 + CLAMP(col, 0, 1439)]][h > 0 ? 0 : h > gris ? 1 : 2];
         }
     }
     cairo_surface_mark_dirty(M.fondo);
@@ -222,9 +220,9 @@ static void punto(cairo_t *cr, double x, double y, double r, double R, double G_
 {
     cairo_new_path(cr);
     cairo_arc(cr, x, y, r, 0, 2 * G_PI);
-    if (M.a->aj.nocturna) cairo_set_source_rgb(cr, 1, 0.1, 0.1); else cairo_set_source_rgb(cr, R, G_, B);
+    cairo_set_source_rgb(cr, R, G_, B);
     cairo_fill_preserve(cr);
-    if (M.a->aj.nocturna) cairo_set_source_rgb(cr, 0, 0, 0); else cairo_set_source_rgb(cr, 1, 1, 1);
+    cairo_set_source_rgb(cr, 1, 1, 1);
     cairo_set_line_width(cr, 1);
     cairo_stroke(cr);
 }
@@ -234,7 +232,7 @@ static void dibujar(cairo_t *cr, int an, int al)
     Vista v;
     double t = (double)time(NULL), x, y, km;
     char b[64];
-    if (M.a->aj.nocturna) cairo_set_source_rgb(cr, 0.03, 0, 0); else cairo_set_source_rgb(cr, 1, 1, 1);
+    cairo_set_source_rgb(cr, 1, 1, 1);
     cairo_paint(cr);
     if (!vista(&v)) {
         tinta(cr, 0.7);
@@ -276,7 +274,7 @@ static void dibujar(cairo_t *cr, int an, int al)
     if (M.hay) {
         a_pantalla(&v, M.lat, M.lon, &x, &y, &km);
         double r = geo_rumbo(v.e->lat, v.e->lon, M.lat, M.lon) * RAD;
-        if (M.a->aj.nocturna) cairo_set_source_rgb(cr, 1, 0.15, 0.15); else cairo_set_source_rgb(cr, 0.80, 0.15, 0.10);
+        cairo_set_source_rgb(cr, 0.80, 0.15, 0.10);
         cairo_set_line_width(cr, 2);
         cairo_move_to(cr, v.x, v.y);
         cairo_line_to(cr, x, y);

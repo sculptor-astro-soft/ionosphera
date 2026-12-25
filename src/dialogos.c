@@ -449,7 +449,7 @@ void dialogo_teclas(App *a)
     static const char *const K[][2] = {
         { "1 … 7", N_("Las pestañas") }, { "C", N_("Anotar un contacto o una escucha") }, { "Ctrl+S", N_("Guardar la ficha") }, { "R", N_("Actualizar el clima espacial") }, { "G", N_("Ir a una frecuencia") }, { "E", N_("Editar mi estación") }, { "N", N_("Una estación nueva") }, { "Ctrl+O", N_("Cargar un plan de banda") },
         { "+  -", N_("Acercar y alejar (también la rueda del mouse)") }, { "←  →", N_("Correr la regla (también arrastrando)") },
-        { "T", N_("De onda larga a onda corta") }, { "V, F12", N_("Visión nocturna") }, { "F11", N_("Pantalla completa") },
+        { "T", N_("De onda larga a onda corta") }, { "F11", N_("Pantalla completa") },
         { "Ctrl+P", N_("Preferencias") }, { "Ctrl+Q", N_("Salir") }, { "F1", N_("Esta lista") } };
     GtkWidget *d = gtk_dialog_new_with_buttons(_("Teclas"), GTK_WINDOW(a->win), GTK_DIALOG_MODAL, GTK_STOCK_CLOSE, GTK_RESPONSE_CLOSE, NULL);
     GtkWidget *t = gtk_table_new(G_N_ELEMENTS(K), 2, FALSE);

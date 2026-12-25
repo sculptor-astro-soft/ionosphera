@@ -38,9 +38,9 @@ static void metros(char *b, size_t n, double m)
 
 static void tinta(cairo_t *cr, double f)
 {
-    if (T.a->aj.nocturna) cairo_set_source_rgb(cr, 0.1 + 0.75 * f, 0, 0); else cairo_set_source_rgb(cr, 1 - 0.92 * f, 1 - 0.92 * f, 1 - 0.88 * f);
+    cairo_set_source_rgb(cr, 1 - 0.92 * f, 1 - 0.92 * f, 1 - 0.88 * f);
 }
-static void metal(cairo_t *cr) { if (T.a->aj.nocturna) cairo_set_source_rgb(cr, 1, 0.2, 0.2); else cairo_set_source_rgb(cr, 0.72, 0.38, 0.14); }
+static void metal(cairo_t *cr) { cairo_set_source_rgb(cr, 0.72, 0.38, 0.14); }
 
 static void texto(cairo_t *cr, const char *t, double x, double y, double ax)
 {

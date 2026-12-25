@@ -76,6 +76,8 @@ guardado, y cada dato dice de cuándo es.
 
 ### Antenas
 
+![Una Yagi de 5 elementos para 144 MHz](docs/antenas.png)
+
 - **Medidas para cortar** según la frecuencia y el diámetro del conductor: dipolo, V invertida, vertical de ¼ de onda con
   radiales, cuadro, delta y Yagi de 3 y 5 elementos, con la resistencia y la ROE en 50 Ω.
 - **Cuentas:** ¼ y ½ onda de cable, ROE a partir de la potencia directa y la reflejada, y PIRE.
@@ -143,7 +145,6 @@ Sin instalar, hay que decirle dónde están los datos: `IONO_DATOS=data ./ionosp
 | + y −, rueda | acercar y alejar |
 | ← →, arrastrar | correr la regla |
 | T | de onda larga a onda corta |
-| V, F12 | visión nocturna |
 | F11, F1 | pantalla completa, la lista de teclas |
 
 ## Datos y archivos

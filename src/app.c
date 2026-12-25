@@ -38,9 +38,8 @@ static void aplicar_tema(App *a)
     char **sys = g_strsplit(a->rc->str, "\n", -1);
     GPtrArray *f = g_ptr_array_new();
     for (int i = 0; sys[i]; i++) if (sys[i][0]) g_ptr_array_add(f, sys[i]);
-    char *c = g_build_filename(dir_datos(), "themes", "classic.gtkrc", NULL), *n = g_build_filename(dir_datos(), "themes", "night.gtkrc", NULL);
+    char *c = g_build_filename(dir_datos(), "themes", "classic.gtkrc", NULL);
     if (a->aj.clasico) g_ptr_array_add(f, c);
-    if (a->aj.nocturna) g_ptr_array_add(f, n);
     g_ptr_array_add(f, NULL);
     gtk_rc_set_default_files((char **)f->pdata);
     gtk_rc_reparse_all_for_settings(gtk_settings_get_default(), TRUE);
@@ -48,8 +47,7 @@ static void aplicar_tema(App *a)
     g_ptr_array_free(f, TRUE);
     g_strfreev(sys);
     g_free(c);
-    g_free(n);
-    if (a->barra) sculptor_toolbar_apply(a->barra, a->aj.nocturna);
+    if (a->barra) sculptor_toolbar_apply(a->barra, 0);
     if (a->win) gtk_widget_queue_draw(a->win);
     clima_redibujar();
     mapadx_redibujar();
@@ -223,13 +221,6 @@ static void ac_salir(GtkAction *x, App *a) { if (contactos_puede_salir()) gtk_ma
 static gboolean al_cerrar(GtkWidget *w, GdkEvent *e, App *a) { return !contactos_puede_salir(); }
 static void ac_ir(GtkAction *x, App *a) { ir_a(a, PAG_BANDAS); gtk_widget_grab_focus(a->entrada); }
 
-static void ac_noche(GtkToggleAction *x, App *a)
-{
-    a->aj.nocturna = gtk_toggle_action_get_active(x);
-    ajustes_guardar(&a->aj);
-    aplicar_tema(a);
-}
-
 static void ac_completa(GtkToggleAction *x, App *a)
 {
     if (gtk_toggle_action_get_active(x)) gtk_window_fullscreen(GTK_WINDOW(a->win)); else gtk_window_unfullscreen(GTK_WINDOW(a->win));
@@ -302,8 +293,8 @@ static gboolean al_teclear(GtkWidget *w, GdkEventKey *e, App *a)
         if (e->keyval == GDK_Escape) { gtk_window_set_focus(GTK_WINDOW(w), NULL); return TRUE; }
         return FALSE;
     }
-    static const struct { guint k; const char *ac; } K[] = { { '1', "PBandas" }, { '2', "PContactos" }, { '3', "PDx" }, { '4', "PSolar" }, { '5', "PGeo" }, { '6', "PIono" }, { '7', "PAntenas" }, { 'c', "Contacto" }, { 'r', "Actualizar" }, { 'g', "Ir" }, { 'e', "Editar" }, { 'n', "Nueva" }, { 't', "Todo" }, { 'v', "Noche" },
-        { GDK_F12, "Noche" }, { '+', "Mas" }, { '=', "Mas" }, { GDK_KP_Add, "Mas" }, { '-', "Menos" }, { GDK_KP_Subtract, "Menos" } };
+    static const struct { guint k; const char *ac; } K[] = { { '1', "PBandas" }, { '2', "PContactos" }, { '3', "PDx" }, { '4', "PSolar" }, { '5', "PGeo" }, { '6', "PIono" }, { '7', "PAntenas" }, { 'c', "Contacto" }, { 'r', "Actualizar" }, { 'g', "Ir" }, { 'e', "Editar" }, { 'n', "Nueva" }, { 't', "Todo" },
+        { '+', "Mas" }, { '=', "Mas" }, { GDK_KP_Add, "Mas" }, { '-', "Menos" }, { GDK_KP_Subtract, "Menos" } };
     guint k = gdk_keyval_to_lower(e->keyval);
     for (guint i = 0; i < G_N_ELEMENTS(K); i++)
         if (K[i].k == k) { gtk_action_activate(gtk_action_group_get_action(a->acciones, K[i].ac)); return TRUE; }
@@ -317,11 +308,11 @@ static const char UI[] =
     "<menu action='MArchivo'><menuitem action='Cargar'/><menuitem action='Copiar'/><menuitem action='QuitarPlan'/><separator/><menuitem action='Contacto'/><menuitem action='GuardarFicha'/><menuitem action='Importar'/><menuitem action='Exportar'/><separator/><menuitem action='Salir'/></menu>"
     "<menu action='MEstacion'><menuitem action='Nueva'/><menuitem action='Editar'/></menu>"
     "<menu action='MVer'><menuitem action='PBandas'/><menuitem action='PContactos'/><menuitem action='PDx'/><menuitem action='PSolar'/><menuitem action='PGeo'/><menuitem action='PIono'/><menuitem action='PAntenas'/><menuitem action='Actualizar'/><separator/><menuitem action='Ir'/><separator/><menuitem action='Mas'/><menuitem action='Menos'/><menuitem action='Todo'/><menuitem action='Espectro'/>"
-    "<separator/><menuitem action='Noche'/><menuitem action='Completa'/></menu>"
+    "<separator/><menuitem action='Completa'/></menu>"
     "<menu action='MPref'><menuitem action='Pref'/></menu>"
     "<menu action='MAyuda'><menuitem action='Teclas'/><menuitem action='Acerca'/></menu></menubar>"
     "<toolbar name='T'><toolitem action='Editar'/><toolitem action='Cargar'/><separator/><toolitem action='Mas'/><toolitem action='Menos'/>"
-    "<toolitem action='Todo'/><separator/><toolitem action='Noche'/></toolbar></ui>";
+    "<toolitem action='Todo'/></toolbar></ui>";
 
 static GtkWidget *rotulo(int ancho)
 {
@@ -451,7 +442,6 @@ static void armar(App *a)
         { "Teclas", GTK_STOCK_HELP, N_("_Teclas"), "F1", NULL, G_CALLBACK(ac_teclas) },
         { "Acerca", GTK_STOCK_ABOUT, N_("_Acerca de Ionosphera"), NULL, NULL, G_CALLBACK(ac_acerca) } };
     const GtkToggleActionEntry G[] = {
-        { "Noche", "io-noche", N_("Visión _nocturna"), NULL, N_("Visión nocturna (V)"), G_CALLBACK(ac_noche), a->aj.nocturna },
         { "Completa", GTK_STOCK_FULLSCREEN, N_("Pantalla _completa"), "F11", NULL, G_CALLBACK(ac_completa), FALSE } };
     a->win = gtk_window_new(GTK_WINDOW_TOPLEVEL);
     gtk_window_set_title(GTK_WINDOW(a->win), "Ionosphera");
@@ -493,7 +483,7 @@ static void armar(App *a)
     gtk_action_set_sensitive(gtk_action_group_get_action(a->acciones, "GuardarFicha"), FALSE);
     gtk_box_pack_start(GTK_BOX(v), a->estado, FALSE, FALSE, 0);
     g_signal_connect(a->win, "key-press-event", G_CALLBACK(al_teclear), a);
-    sculptor_toolbar_apply(a->barra, a->aj.nocturna);
+    sculptor_toolbar_apply(a->barra, 0);
 }
 
 /* La primera vez se pregunta dónde está la estación: sin eso no hay plan para mostrar. */
