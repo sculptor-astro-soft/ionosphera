@@ -72,6 +72,8 @@ int clima_leer_rayos(Clima *c, const JVal *j)
     return 1;
 }
 
+int kp_medido(const KpTramo *q, double ahora) { return !q->pronostico && q->t + 10800 <= ahora; }
+
 int clima_leer_kp(Clima *c, const JVal *j)
 {
     if (!lista(j)) return 0;
@@ -80,7 +82,7 @@ int clima_leer_kp(Clima *c, const JVal *j)
     if (!m) return 0;
     for (int k = 0; k < json_len(j); k++) {
         const JVal *o = json_at(j, k);
-        KpTramo x = { hora(o), num(o, "kp"), !strcmp(json_str(json_get(o, "observed"), ""), "predicted") };
+        KpTramo x = { hora(o), num(o, "kp"), strcmp(json_str(json_get(o, "observed"), ""), "observed") != 0 };
         if (isfinite(x.t) && x.kp >= 0 && x.kp <= 9) m[n++] = x;
     }
     if (!n) { free(m); return 0; }

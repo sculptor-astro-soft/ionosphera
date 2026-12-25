@@ -242,7 +242,7 @@ static void grafico_kp(D *d, double x, double y, double w, double h)
         cairo_rectangle(d->cr, xx, y + h - hh, ww, hh);
         if (g) color_nivel(d, g); else color(d, 0.55, 0.72, 0.58);
         cairo_fill(d->cr);
-        if (q->pronostico) {
+        if (!kp_medido(q, (double)time(NULL))) {
             cairo_save(d->cr);
             cairo_rectangle(d->cr, xx, y + h - hh, ww, hh);
             cairo_clip(d->cr);
@@ -490,7 +490,7 @@ static void pagina_geo(D *d, double an, double al)
     double m = 14, g = 10, tw = (an - 2 * m - 4 * g) / 5;
     const Escalas *e = &P.c.ahora;
     Medida kp = { NAN, NAN };
-    for (int k = 0; k < P.c.n_kp; k++) if (!P.c.kp[k].pronostico) { kp.t = MIN(P.c.kp[k].t + 10800, (double)time(NULL)); kp.v = P.c.kp[k].kp; }   /* el final del tramo */
+    for (int k = 0; k < P.c.n_kp; k++) if (kp_medido(&P.c.kp[k], (double)time(NULL))) { kp.t = P.c.kp[k].t + 10800; kp.v = P.c.kp[k].kp; }   /* el final del tramo */
     tarjeta_escala(d, m, 10, tw, 66, 'G', e->hay ? e->g : -1, e->hay ? e->t : NAN, _("Tormenta, ahora"));
     tarjeta_medida(d, m + (tw + g), 10, tw, 66, _("Kp, último tramo"), "%.1f", &kp, isfinite(kp.v) && kp.v >= 4.99 ? MIN((int)(kp.v + 0.34) - 4, 5) : 0, 7 * 3600);
     tarjeta_medida(d, m + 2 * (tw + g), 10, tw, 66, _("Viento solar, km/s"), "%.0f", &P.c.velocidad, -1, 3600);

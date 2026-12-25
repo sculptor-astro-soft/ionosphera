@@ -7,3 +7,7 @@ tests/test_core_asan
 /ionosphera
 locale/
 *.o
+
+# tools/probar.sh
+/prueba/
+/informe-ionosphera.tar.gz

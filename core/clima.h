@@ -9,7 +9,7 @@
 #include "json.h"
 
 typedef struct { double t, v; } Medida;                 /* v NAN: sin dato */
-typedef struct { double t, kp; int pronostico; } KpTramo;      /* tres horas desde t */
+typedef struct { double t, kp; int pronostico; } KpTramo;      /* tres horas desde t; pronostico: todo lo que NOAA no da por medido */
 
 typedef struct {
     int    hay;
@@ -31,6 +31,9 @@ int  clima_leer_escalas(Clima *c, const JVal *j);
 int  clima_leer_velocidad(Clima *c, const JVal *j);
 int  clima_leer_campo(Clima *c, const JVal *j);
 int  clima_leer_flujo(Clima *c, const JVal *j);
+/* ¿Es una medida? NOAA marca cada tramo: «observed», «estimated» (el que está en curso y los que faltan del día) o
+ * «predicted». Solo vale el primero, y si el tramo ya terminó. */
+int  kp_medido(const KpTramo *q, double ahora);
 void clima_iniciar(Clima *c);
 void clima_liberar(Clima *c);
 

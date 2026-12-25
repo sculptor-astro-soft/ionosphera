@@ -290,6 +290,10 @@ static void clima(void)
     VER(con_json(&c, clima_leer_kp, "[{\"time_tag\":\"2026-01-01T03:00:00\",\"kp\":4.00,\"observed\":\"predicted\",\"noaa_scale\":null},{\"time_tag\":\"2026-01-01T00:00:00\",\"kp\":1.67,\"observed\":\"observed\",\"noaa_scale\":null},"
                  "{\"time_tag\":\"2026-01-01T06:00:00\",\"kp\":null}]"));
     VER(c.n_kp == 2 && c.kp[0].kp == 1.67 && !c.kp[0].pronostico && c.kp[1].pronostico);
+    /* Los «estimated» de NOAA son del día que corre: no son medidas. */
+    VER(con_json(&c, clima_leer_kp, "[{\"time_tag\":\"2026-01-01T00:00:00\",\"kp\":1.67,\"observed\":\"observed\"},{\"time_tag\":\"2026-01-01T03:00:00\",\"kp\":4.0,\"observed\":\"estimated\"}]") && !c.kp[0].pronostico && c.kp[1].pronostico);
+    /* y además el tramo tiene que haber terminado */
+    VER(kp_medido(&c.kp[0], c.kp[0].t + 10800) && !kp_medido(&c.kp[0], c.kp[0].t + 10799) && !kp_medido(&c.kp[0], c.kp[0].t - 1) && !kp_medido(&c.kp[1], c.kp[1].t + 1e6));
     VER(con_json(&c, clima_leer_velocidad, "[{\"proton_speed\": 400, \"time_tag\": \"2026-01-01T00:00:00Z\"}]") && c.velocidad.v == 400);
     VER(con_json(&c, clima_leer_campo, "[{\"bt\": 4, \"bz_gsm\": -3, \"time_tag\": \"2026-01-01T00:00:00Z\"}]") && c.bt.v == 4 && c.bz.v == -3);
     VER(!con_json(&c, clima_leer_campo, "[{\"bt\": 9, \"bz_gsm\": null, \"time_tag\": \"2026-01-01T00:00:00Z\"}]") && c.bt.v == 4);
