@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=Ionosphera
+GenericName=Radio propagation and band plans
+GenericName[es]=Propagación de radio y planes de banda
+GenericName[fr]=Propagation radio et plans de bandes
+GenericName[pt]=Propagação de rádio e planos de banda
+Comment=Radio propagation, space weather and tools for your station
+Comment[es]=Propagación de radio, clima espacial y utilidades para tu estación
+Comment[fr]=Propagation radio, météo de l'espace et outils pour votre station
+Comment[pt]=Propagação de rádio, clima espacial e ferramentas para a sua estação
+Exec=ionosphera
+Icon=ionosphera
+Terminal=false
+Categories=Network;HamRadio;

@@ -51,14 +51,16 @@ static int copiar(char *dst, size_t n, const char *src)
     return 0;
 }
 
-Hz leer_khz(const char *s)
+/* Un decimal con hasta `cifras_dec` decimales, como entero corrido esas cifras. */
+static Hz leer_decimal(const char *s, int cifras_dec)
 {
     Hz v = 0;
     int cifras = 0, decimales = -1;
     for (; *s; s++) {
         if (*s >= '0' && *s <= '9') {
-            if (decimales >= 0 && ++decimales > 3) {
+            if (decimales >= 0 && ++decimales > cifras_dec) {
                 if (*s != '0') return -1;
+                decimales = cifras_dec;
                 continue;
             }
             v = v * 10 + (*s - '0');
@@ -71,8 +73,53 @@ Hz leer_khz(const char *s)
         }
     }
     if (!cifras) return -1;
-    for (int k = decimales < 0 ? 0 : decimales; k < 3; k++) v *= 10;
-    return v > MAX_HZ ? -1 : v;
+    for (int k = decimales < 0 ? 0 : decimales; k < cifras_dec; k++) {
+        v *= 10;
+        if (v > MAX_HZ) return -1;
+    }
+    return v;
+}
+
+Hz leer_khz(const char *s) { return leer_decimal(s, 3); }
+
+Hz leer_frecuencia(const char *s)
+{
+    static const struct { const char *u; int dec; } U[] = { { "khz", 3 }, { "k", 3 }, { "mhz", 6 }, { "m", 6 }, { "ghz", 9 }, { "g", 9 }, { "hz", 0 } };
+    char num[40];
+    size_t n = 0;
+    while (*s == ' ' || *s == '\t') s++;
+    while ((*s >= '0' && *s <= '9') || *s == '.' || *s == ',') {
+        if (n >= sizeof num - 1) return -1;
+        num[n++] = *s++;
+    }
+    num[n] = 0;
+    while (*s == ' ' || *s == '\t') s++;
+    char uni[8];
+    if (strlen(s) >= sizeof uni) return -1;
+    strcpy(uni, s);
+    char *u = recortar(uni);
+    if (!*u) {
+        Hz k = leer_decimal(num, 3), m = leer_decimal(num, 6);
+        return m >= 0 && m < 100000000LL ? m : k;
+    }
+    for (size_t k = 0; k < sizeof U / sizeof U[0]; k++)
+        if (igual(u, U[k].u)) return leer_decimal(num, U[k].dec);
+    return -1;
+}
+
+const char *texto_frecuencia(Hz f, char *buf, size_t n)
+{
+    char t[32];
+    if (f < 30000000) snprintf(buf, n, "%s kHz", escribir_khz(f, t, sizeof t));
+    else {
+        int giga = f >= 10000000000LL;
+        Hz u = giga ? 1000000000LL : 1000000;
+        char dec[16];
+        snprintf(dec, sizeof dec, giga ? "%09d" : "%06d", (int)(f % u));
+        for (size_t k = strlen(dec); k && dec[k - 1] == '0'; k--) dec[k - 1] = 0;
+        snprintf(buf, n, "%d%s%s %s", (int)(f / u), dec[0] ? "." : "", dec, giga ? "GHz" : "MHz");
+    }
+    return buf;
 }
 
 const char *escribir_khz(Hz f, char *buf, size_t n)

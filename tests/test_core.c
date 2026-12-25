@@ -1,8 +1,10 @@
 /* Pruebas del núcleo: sin GTK y sin red. Los planes de texto de acá son inventados para la prueba; los de data/bandas se
  * comparan con números leídos en cada fuente. */
 #include "../core/bandas.h"
+#include "../core/estacion.h"
 
 #include <locale.h>
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -177,6 +179,57 @@ static void datos(void)
     }
 }
 
+static void frecuencias(void)
+{
+    char b[40];
+    VER(leer_frecuencia("7150") == 7150000 && leer_frecuencia(" 7150 kHz ") == 7150000);
+    VER(leer_frecuencia("7.15 MHz") == 7150000 && leer_frecuencia("14,2M") == 14200000 && leer_frecuencia("10.368 GHz") == 10368000000LL);
+    VER(leer_frecuencia("14.2") == 14200000 && leer_frecuencia("135.7") == 135700);
+    VER(leer_frecuencia("") == -1 && leer_frecuencia("MHz") == -1 && leer_frecuencia("7 metros") == -1 && leer_frecuencia("7a") == -1);
+    VER(leer_frecuencia("9999 GHz") == -1 && leer_frecuencia("7.1.2") == -1 && leer_frecuencia("-7") == -1);
+    VER(!strcmp(texto_frecuencia(5351500, b, sizeof b), "5351.5 kHz") && !strcmp(texto_frecuencia(144200000, b, sizeof b), "144.2 MHz"));
+    VER(!strcmp(texto_frecuencia(24050000000LL, b, sizeof b), "24.05 GHz") && !strcmp(texto_frecuencia(1240000000LL, b, sizeof b), "1240 MHz"));
+}
+
+static int cerca(double a, double b) { return fabs(a - b) < 1e-9; }
+
+static void estacion(void)
+{
+    char l[12];
+    double la, lo;
+    /* Un ejemplo hecho a mano: 56,16 O y 34,9 S. (123,84 / 20 = 6, G; 3,84 / 2 = 1; 1,84 × 12 = 22, w…) */
+    VER(!strcmp(coord_a_locator(-34.9, -56.16, 6, l, sizeof l), "GF15wc"));
+    VER(!strcmp(coord_a_locator(-34.9, -56.16, 4, l, sizeof l), "GF15"));
+    VER(!strcmp(coord_a_locator(0, 0, 6, l, sizeof l), "JJ00aa") && !strcmp(coord_a_locator(-90, -180, 6, l, sizeof l), "AA00aa"));
+    VER(!strcmp(coord_a_locator(90, 179.9999, 6, l, sizeof l), "RR99xx") && !strcmp(coord_a_locator(0, 180, 4, l, sizeof l), "AJ00"));
+    VER(!*coord_a_locator(NAN, 0, 6, l, sizeof l) && !*coord_a_locator(91, 0, 6, l, sizeof l) && !*coord_a_locator(0, 0, 6, l, 6));
+    VER(locator_a_coord("gf15WC", &la, &lo) && fabs(la + 34.9) < 1.0 / 48 && fabs(lo + 56.16) < 1.0 / 24);
+    VER(locator_a_coord("JJ", &la, &lo) && cerca(la, 5) && cerca(lo, 10));
+    VER(!locator_a_coord("", &la, &lo) && !locator_a_coord("GF1", &la, &lo) && !locator_a_coord("SF15", &la, &lo) && !locator_a_coord("GF15yc", &la, &lo));
+    int mal = 0;                                   /* ida y vuelta: el centro de un cuadro cae en ese cuadro */
+    for (int i = 0; i < 18; i++) for (int j = 0; j < 18; j++) for (int k = 0; k < 10; k++) {
+        char a[9] = { (char)('A' + i), (char)('A' + j), (char)('0' + k), (char)('9' - k), (char)('a' + 2 * k), (char)('x' - 2 * k), 0 };
+        if (!locator_a_coord(a, &la, &lo) || strcmp(coord_a_locator(la, lo, 6, l, sizeof l), a)) mal++;
+    }
+    VER(mal == 0);
+
+    VER(leer_coordenada("-34.9", 1, &la) && cerca(la, -34.9) && leer_coordenada("34,9 S", 1, &la) && cerca(la, -34.9));
+    VER(leer_coordenada("34°54'S", 1, &la) && cerca(la, -34.9) && leer_coordenada("34 54 36 s", 1, &la) && cerca(la, -34.91));
+    VER(leer_coordenada("56 W", 0, &lo) && lo == -56 && leer_coordenada("56 O", 0, &lo) && lo == -56 && leer_coordenada("+10 ", 0, &lo) && lo == 10);
+    VER(!leer_coordenada("", 1, &la) && !leer_coordenada("S", 1, &la) && !leer_coordenada("91", 1, &la) && !leer_coordenada("181", 0, &lo));
+    VER(!leer_coordenada("34 W", 1, &la) && !leer_coordenada("56 S", 0, &lo) && !leer_coordenada("-34 S", 1, &la));
+    VER(!leer_coordenada("34 60 S", 1, &la) && !leer_coordenada("1 2 3 4", 1, &la) && !leer_coordenada("hola", 1, &la));
+
+    VER(paises_n() == 245 && pais_buscar("uy") && pais_buscar("UY")->region == 2);
+    VER(!pais_buscar("ZZ") && !pais_buscar("") && !pais_buscar(NULL) && !pais_buscar("URY"));
+    for (int k = 0; k < paises_n(); k++) if (pais_buscar(paises_dato(k)->codigo) != paises_dato(k)) mal++;
+    VER(mal == 0);                                 /* ordenada: la búsqueda los encuentra a todos */
+    /* Los que nombra el Reglamento, y algunos de borde. */
+    VER(pais_buscar("RU")->region == 1 && pais_buscar("MN")->region == 1 && pais_buscar("TR")->region == 1 && pais_buscar("IR")->region == 3);
+    VER(pais_buscar("IQ")->region == 1 && pais_buscar("GL")->region == 2 && pais_buscar("IS")->region == 1 && pais_buscar("AU")->region == 3);
+    VER(!strcmp(pais_nombre(pais_buscar("DE"), "es"), "Alemania") && !strcmp(pais_nombre(pais_buscar("DE"), "xx"), "Germany"));
+}
+
 int main(void)
 {
     /* Con coma decimal en el sistema, si está, tiene que dar lo mismo. */
@@ -186,6 +239,8 @@ int main(void)
     consultas();
     carpetas();
     datos();
+    frecuencias();
+    estacion();
     printf("%d comprobaciones, %d mal\n", hechas, malas);
     return malas != 0;
 }

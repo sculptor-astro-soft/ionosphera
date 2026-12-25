@@ -1,0 +1,867 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Ionosphera\n"
+"Report-Msgid-Bugs-To: https://github.com/sculptor-astro-soft/ionosphera/issues\n"
+"POT-Creation-Date: 2026-12-25 13:19-0300\n"
+"Last-Translator: Sculptor Astro Soft\n"
+"PO-Revision-Date: 2026-12-25\n"
+"Language-Team: English\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: src/app.c:86
+msgid "solo oír"
+msgstr "listen only"
+
+#: src/app.c:99
+msgid "Todavía no hay ninguna."
+msgstr "None yet."
+
+#: src/app.c:105
+msgid "Sin país"
+msgstr "No country"
+
+#: src/app.c:105
+msgid "Radioaficionado"
+msgstr "Radio amateur"
+
+#: src/app.c:105
+msgid "Radioescucha"
+msgstr "Shortwave listener"
+
+#: src/app.c:115
+#, c-format
+msgid "Región %d de la UIT"
+msgstr "ITU Region %d"
+
+#: src/app.c:137
+msgid "Aficionados"
+msgstr "Amateur"
+
+#: src/app.c:137
+msgid "Aficionados (IARU)"
+msgstr "Amateur (IARU)"
+
+#: src/app.c:138
+msgid "Radiodifusión"
+msgstr "Broadcasting"
+
+#: src/app.c:199
+#, c-format
+msgid "¿Quitar la estación «%s»?"
+msgstr "Remove the station “%s”?"
+
+#: src/app.c:238
+msgid ""
+"No entiendo esa frecuencia. Por ejemplo: 7150, 14.2 MHz, 10.1 GHz (de 100 "
+"kHz a 100 GHz)"
+msgstr ""
+"I don't understand that frequency. For example: 7150, 14.2 MHz, 10.1 GHz "
+"(from 100 kHz to 100 GHz)"
+
+#: src/app.c:316 src/dialogos.c:204
+msgid "Mi estación"
+msgstr "My station"
+
+#: src/app.c:322
+msgid "E_ditar…"
+msgstr "E_dit…"
+
+#: src/app.c:323
+msgid "_Quitar…"
+msgstr "_Remove…"
+
+#: src/app.c:324
+msgid "_Nueva…"
+msgstr "_New…"
+
+#: src/app.c:352
+msgid "_Frecuencia:"
+msgstr "_Frequency:"
+
+#: src/app.c:356
+msgid "En kHz, o con su unidad: 7150, 14.2 MHz, 10.1 GHz. Enter la busca (G)"
+msgstr ""
+"In kHz, or with its unit: 7150, 14.2 MHz, 10.1 GHz. Enter looks it up (G)"
+
+#: src/app.c:365
+msgid "Orientativo. Antes de transmitir, consultá la norma de tu país."
+msgstr "For guidance only. Check your country's rules before transmitting."
+
+#: src/app.c:376
+msgid "_Archivo"
+msgstr "_File"
+
+#: src/app.c:376
+msgid "_Estación"
+msgstr "_Station"
+
+#: src/app.c:376
+msgid "_Ver"
+msgstr "_View"
+
+#: src/app.c:377
+msgid "_Preferencias"
+msgstr "_Preferences"
+
+#: src/app.c:377
+msgid "A_yuda"
+msgstr "_Help"
+
+#: src/app.c:378
+msgid "_Cargar un plan de banda…"
+msgstr "_Load a band plan…"
+
+#: src/app.c:378
+msgid "Cargar un plan de banda (Ctrl+O)"
+msgstr "Load a band plan (Ctrl+O)"
+
+#: src/app.c:379
+msgid "_Guardar una copia del plan de mi país…"
+msgstr "_Save a copy of my country's plan…"
+
+#: src/app.c:379
+msgid "Para corregirlo o compartirlo"
+msgstr "To correct it or share it"
+
+#: src/app.c:380
+msgid "_Quitar mi plan de banda…"
+msgstr "_Remove my band plan…"
+
+#: src/app.c:380
+msgid "Volver al que trae el programa, si lo hay"
+msgstr "Go back to the one that comes with the program, if there is one"
+
+#: src/app.c:381
+msgid "_Salir"
+msgstr "_Quit"
+
+#: src/app.c:382
+msgid "_Nueva estación…"
+msgstr "_New station…"
+
+#: src/app.c:382
+msgid "Agregar una estación (N)"
+msgstr "Add a station (N)"
+
+#: src/app.c:383
+msgid "_Editar mi estación…"
+msgstr "_Edit my station…"
+
+#: src/app.c:383
+msgid "Editar mi estación (E)"
+msgstr "Edit my station (E)"
+
+#: src/app.c:384
+msgid "_Ir a una frecuencia"
+msgstr "_Go to a frequency"
+
+#: src/app.c:384
+msgid "Ir a una frecuencia (G)"
+msgstr "Go to a frequency (G)"
+
+#: src/app.c:385
+msgid "_Acercar"
+msgstr "Zoom _in"
+
+#: src/app.c:385
+msgid "Acercar (+)"
+msgstr "Zoom in (+)"
+
+#: src/app.c:386
+msgid "A_lejar"
+msgstr "Zoom _out"
+
+#: src/app.c:386
+msgid "Alejar (-)"
+msgstr "Zoom out (-)"
+
+#: src/app.c:387
+msgid "De onda _larga a onda corta"
+msgstr "_Long wave to shortwave"
+
+#: src/app.c:387
+msgid "De onda larga a onda corta (T)"
+msgstr "Long wave to shortwave (T)"
+
+#: src/app.c:388
+msgid "_Todo, hasta las microondas"
+msgstr "_Everything, up to microwaves"
+
+#: src/app.c:389
+msgid "_Preferencias…"
+msgstr "_Preferences…"
+
+#: src/app.c:390
+msgid "_Teclas"
+msgstr "_Keys"
+
+#: src/app.c:391
+msgid "_Acerca de Ionosphera"
+msgstr "_About Ionosphera"
+
+#: src/app.c:393
+msgid "Visión _nocturna"
+msgstr "_Night vision"
+
+#: src/app.c:393
+msgid "Visión nocturna (V)"
+msgstr "Night vision (V)"
+
+#: src/app.c:394
+msgid "Pantalla _completa"
+msgstr "_Full screen"
+
+#: src/app.c:417
+msgid "Bandas"
+msgstr "Bands"
+
+#: src/app.c:442
+msgid ""
+"uso: ionosphera [--version]\n"
+"En la terminal, sin ventana: ionosphera-bandas"
+msgstr ""
+"usage: ionosphera [--version]\n"
+"In the terminal, without a window: ionosphera-bandas"
+
+#: src/app.c:446
+msgid ""
+"No hay pantalla para abrir la ventana. En la terminal: ionosphera-bandas"
+msgstr ""
+"There is no display to open the window. In the terminal: ionosphera-bandas"
+
+#: src/app.c:458
+msgid "Armando la ventana…"
+msgstr "Building the window…"
+
+#: src/app.c:461
+msgid "Leyendo los planes de banda…"
+msgstr "Reading the band plans…"
+
+#: src/app.c:468
+#, c-format
+msgid "Ionosphera %s — F1 muestra las teclas"
+msgstr "Ionosphera %s — F1 shows the keys"
+
+#: src/dialogos.c:93
+msgid "(sin decir)"
+msgstr "(not given)"
+
+#: src/dialogos.c:172
+msgid "Ponele un nombre: Casa, Campo…"
+msgstr "Give it a name: Home, Cabin…"
+
+#: src/dialogos.c:173
+msgid "Falta el país, o no lo reconozco: de ahí salen los planes de banda."
+msgstr ""
+"The country is missing or not recognized: the band plans depend on it."
+
+#: src/dialogos.c:177
+msgid "No entiendo la latitud. Por ejemplo: -34.9 o 34°54' S"
+msgstr "I don't understand the latitude. For example: -34.9 or 34°54' S"
+
+#: src/dialogos.c:178
+msgid "No entiendo la longitud. Por ejemplo: -56.16 o 56°10' O"
+msgstr "I don't understand the longitude. For example: -56.16 or 56°10' W"
+
+#: src/dialogos.c:179
+msgid "No entiendo el localizador. Son 4 o 6 caracteres, como GF15 o GF15wc."
+msgstr ""
+"I don't understand the locator. It has 4 or 6 characters, like GF15 or "
+"GF15wc."
+
+#: src/dialogos.c:204 src/dialogos.c:448
+msgid "Una estación nueva"
+msgstr "A new station"
+
+#: src/dialogos.c:212
+msgid "_Nombre:"
+msgstr "_Name:"
+
+#: src/dialogos.c:215
+msgid "Escribí las primeras letras, o el código de dos letras"
+msgstr "Type the first letters, or the two-letter code"
+
+#: src/dialogos.c:230
+msgid "_País:"
+msgstr "_Country:"
+
+#: src/dialogos.c:235
+msgid "(elegir)"
+msgstr "(choose)"
+
+#: src/dialogos.c:238
+msgid ""
+"Los lugares que ya cargaste en las otras aplicaciones de Sculptor Astro Soft"
+msgstr ""
+"The places you already entered in the other Sculptor Astro Soft applications"
+
+#: src/dialogos.c:240
+msgid "_Tomar de mis lugares:"
+msgstr "_Take from my places:"
+
+#: src/dialogos.c:242
+msgid "En grados, o con minutos y segundos: -34.9, 34°54' S, 34 54 12 S"
+msgstr "In degrees, or with minutes and seconds: -34.9, 34°54' S, 34 54 12 S"
+
+#: src/dialogos.c:245
+msgid ""
+"Maidenhead, 4 o 6 caracteres. Se calcula de las coordenadas, o al revés"
+msgstr ""
+"Maidenhead, 4 or 6 characters. Worked out from the coordinates, or the other"
+" way round"
+
+#: src/dialogos.c:246
+msgid "_Latitud:"
+msgstr "_Latitude:"
+
+#: src/dialogos.c:247
+msgid "L_ongitud:"
+msgstr "L_ongitude:"
+
+#: src/dialogos.c:248
+msgid "Lo_calizador:"
+msgstr "Lo_cator:"
+
+#: src/dialogos.c:255
+msgid "Radio_escucha"
+msgstr "_Shortwave listener"
+
+#: src/dialogos.c:256
+msgid "Radio_aficionado"
+msgstr "Radio _amateur"
+
+#: src/dialogos.c:260
+msgid "Soy:"
+msgstr "I am a:"
+
+#: src/dialogos.c:261
+msgid "Opcional"
+msgstr "Optional"
+
+#: src/dialogos.c:263
+msgid "Opcional. Las categorías salen del plan de tu país"
+msgstr "Optional. The categories come from your country's plan"
+
+#: src/dialogos.c:264
+msgid "_Indicativo:"
+msgstr "Call s_ign:"
+
+#: src/dialogos.c:265
+msgid "Cate_goría:"
+msgstr "Licence _class:"
+
+#: src/dialogos.c:270
+msgid "Todo esto queda en esta computadora: no se manda a ningún lado."
+msgstr "All of this stays on this computer: it is not sent anywhere."
+
+#: src/dialogos.c:283
+msgid "No se pudo guardar la estación en el disco."
+msgstr "The station could not be saved to disk."
+
+#: src/dialogos.c:297
+msgid "Planes de banda (*.csv)"
+msgstr "Band plans (*.csv)"
+
+#: src/dialogos.c:313 src/dialogos.c:448
+msgid "Cargar un plan de banda"
+msgstr "Load a band plan"
+
+#: src/dialogos.c:324 src/dialogos.c:331
+msgid "Ese archivo no se puede usar como plan de banda."
+msgstr "That file cannot be used as a band plan."
+
+#: src/dialogos.c:330
+#, c-format
+msgid ""
+"El código «%s» no es de un país (dos letras, como UY), ni IARU-R1 o UIT-R1."
+msgstr ""
+"The code “%s” is not a country's (two letters, like UY), nor IARU-R1 or "
+"UIT-R1."
+
+#: src/dialogos.c:341
+#, c-format
+msgid "¿Usar «%s»?"
+msgstr "Use “%s”?"
+
+#: src/dialogos.c:343
+#, c-format
+msgid ""
+"Código: %s\n"
+"Fuente: %s"
+msgstr ""
+"Code: %s\n"
+"Source: %s"
+
+#: src/dialogos.c:344
+msgid "Reemplaza al que habías cargado antes."
+msgstr "It replaces the one you loaded before."
+
+#: src/dialogos.c:345
+#, c-format
+msgid ""
+"Para revisar (no impide usarlo):\n"
+"%s"
+msgstr ""
+"Worth checking (it can still be used):\n"
+"%s"
+
+#: src/dialogos.c:348
+msgid "_Usar"
+msgstr "_Use"
+
+#: src/dialogos.c:359
+#, c-format
+msgid "Guardado. Se ve cuando la estación está en %s."
+msgstr "Saved. It shows when the station is in %s."
+
+#: src/dialogos.c:360
+#, c-format
+msgid "Se está usando «%s»."
+msgstr "Now using “%s”."
+
+#: src/dialogos.c:362
+msgid "No se pudo guardar el plan."
+msgstr "The plan could not be saved."
+
+#: src/dialogos.c:378
+msgid "Guardar una copia del plan"
+msgstr "Save a copy of the plan"
+
+#: src/dialogos.c:389
+#, c-format
+msgid "Copia guardada en %s. Se corrige con cualquier editor de texto."
+msgstr "Copy saved in %s. Any text editor can change it."
+
+#: src/dialogos.c:390
+msgid "No se pudo guardar la copia."
+msgstr "The copy could not be saved."
+
+#: src/dialogos.c:405
+msgid "¿Quitar el plan que cargaste?"
+msgstr "Remove the plan you loaded?"
+
+#: src/dialogos.c:406
+#, c-format
+msgid "Se borra %s. El archivo desde el que lo cargaste no se toca."
+msgstr "%s will be deleted. The file you loaded it from is not touched."
+
+#: src/dialogos.c:411
+msgid "No se pudo borrar."
+msgstr "It could not be deleted."
+
+#: src/dialogos.c:421 src/dialogos.c:451
+msgid "Preferencias"
+msgstr "Preferences"
+
+#: src/dialogos.c:426 src/i18n.c:134
+msgid "Idioma:"
+msgstr "Language:"
+
+#: src/dialogos.c:428
+msgid "Mostrar la _presentación al iniciar"
+msgstr "Show the _splash screen at start-up"
+
+#: src/dialogos.c:428
+msgid "Tema _clásico (Motif / NeXT)"
+msgstr "_Classic theme (Motif / NeXT)"
+
+#: src/dialogos.c:448
+msgid "Ir a una frecuencia"
+msgstr "Go to a frequency"
+
+#: src/dialogos.c:448
+msgid "Editar mi estación"
+msgstr "Edit my station"
+
+#: src/dialogos.c:449
+msgid "Acercar y alejar (también la rueda del mouse)"
+msgstr "Zoom in and out (the mouse wheel too)"
+
+#: src/dialogos.c:449
+msgid "Correr la regla (también arrastrando)"
+msgstr "Move the scale (dragging works too)"
+
+#: src/dialogos.c:450
+msgid "De onda larga a onda corta"
+msgstr "Long wave to shortwave"
+
+#: src/dialogos.c:450
+msgid "Visión nocturna"
+msgstr "Night vision"
+
+#: src/dialogos.c:450
+msgid "Pantalla completa"
+msgstr "Full screen"
+
+#: src/dialogos.c:451
+msgid "Salir"
+msgstr "Quit"
+
+#: src/dialogos.c:451
+msgid "Esta lista"
+msgstr "This list"
+
+#: src/dialogos.c:452
+msgid "Teclas"
+msgstr "Keys"
+
+#: src/dialogos.c:469
+msgid "Acerca de Ionosphera"
+msgstr "About Ionosphera"
+
+#: src/dialogos.c:482
+#, c-format
+msgid "versión %s"
+msgstr "version %s"
+
+#: src/dialogos.c:489
+msgid ""
+"Utilidades para el radioaficionado y el radioescucha. Radiodifusión: UIT-R. "
+"Recomendaciones: IARU Región 2 (2020). Uruguay: URSEC, Resolución 322/022. "
+"Nombres de los países: Unicode CLDR."
+msgstr ""
+"Tools for radio amateurs and shortwave listeners. Broadcasting: ITU-R. "
+"Recommendations: IARU Region 2 (2020). Uruguay: URSEC, Resolution 322/022. "
+"Country names: Unicode CLDR."
+
+#: src/dialogos.c:491
+msgid "Desarrollo"
+msgstr "Development"
+
+#: src/dialogos.c:491
+msgid "Código fuente"
+msgstr "Source code"
+
+#: src/dialogos.c:491
+msgid "Apoyá el desarrollo"
+msgstr "Support its development"
+
+#: src/dialogos.c:492
+msgid ""
+"Es software libre (GPL v3 o posterior): gratis, y lo seguirá siendo. Si te "
+"resulta útil, podés apoyar su desarrollo con una contribución voluntaria."
+msgstr ""
+"It is free software (GPL v3 or later): free of charge, and it will stay that"
+" way. If you find it useful, you can support its development with a "
+"voluntary contribution."
+
+#: src/dialogos.c:494
+msgid "Contribuir con PayPal"
+msgstr "Contribute with PayPal"
+
+#: src/i18n.c:101
+msgid "Automático (el del sistema)"
+msgstr "Automatic (the system's)"
+
+#: src/i18n.c:104
+msgid ""
+"El idioma de todas las aplicaciones de Sculptor Astro Soft. Se aplica al "
+"volver a abrirlas."
+msgstr ""
+"The language of all the Sculptor Astro Soft applications. It takes effect "
+"when they are opened again."
+
+#: src/i18n.c:111
+msgid ""
+"El idioma nuevo se verá al volver a abrir las aplicaciones de Sculptor Astro"
+" Soft."
+msgstr ""
+"The new language will show when the Sculptor Astro Soft applications are "
+"opened again."
+
+#: src/i18n.c:129
+msgid "Idioma"
+msgstr "Language"
+
+#: src/i18n.c:130
+msgid "Cancelar"
+msgstr "Cancel"
+
+#: src/i18n.c:130
+msgid "_Aceptar"
+msgstr "_OK"
+
+#: src/splash.c:179
+#, c-format
+msgid "versión %s · software libre, GPL v3"
+msgstr "version %s · free software, GPL v3"
+
+#: src/splash.c:230
+#, c-format
+msgid "Iniciando…"
+msgstr "Starting…"
+
+#: src/splash.c:247
+msgid "Listo."
+msgstr "Ready."
+
+#: src/textos.c:11
+msgid "aficionados"
+msgstr "amateur"
+
+#: src/textos.c:11
+msgid "radiodifusión"
+msgstr "broadcasting"
+
+#: src/textos.c:11
+msgid "onda larga"
+msgstr "long wave"
+
+#: src/textos.c:11
+msgid "onda media"
+msgstr "medium wave"
+
+#: src/textos.c:12
+msgid "prioridad para contactos entre continentes"
+msgstr "priority for intercontinental contacts"
+
+#: src/textos.c:12
+msgid "estaciones automáticas de datos"
+msgstr "automatic data stations"
+
+#: src/textos.c:12
+msgid "AM hasta 6 kHz"
+msgstr "AM up to 6 kHz"
+
+#: src/textos.c:13
+msgid "preferido en concursos"
+msgstr "preferred for contests"
+
+#: src/textos.c:13
+msgid "radiofaros"
+msgstr "beacons"
+
+#: src/textos.c:13
+msgid "entradas de repetidoras"
+msgstr "repeater inputs"
+
+#: src/textos.c:13
+msgid "salidas de repetidoras"
+msgstr "repeater outputs"
+
+#: src/textos.c:14
+msgid "solo entradas de repetidoras"
+msgstr "repeater inputs only"
+
+#: src/textos.c:14
+msgid "según el uso local"
+msgstr "depends on local use"
+
+#: src/textos.c:14
+msgid "señales débiles"
+msgstr "weak signals"
+
+#: src/textos.c:14
+msgid "solo los radiofaros internacionales (IBP)"
+msgstr "international beacons only (IBP)"
+
+#: src/textos.c:15
+msgid "de 28199 a 28201 solo los internacionales (IBP)"
+msgstr "28199 to 28201 only the international ones (IBP)"
+
+#: src/textos.c:15
+msgid "digital hasta 200 Hz"
+msgstr "digital up to 200 Hz"
+
+#: src/textos.c:15
+msgid "CW lenta"
+msgstr "slow CW"
+
+#: src/textos.c:15
+msgid "QRP en SSB"
+msgstr "SSB QRP"
+
+#: src/textos.c:15
+msgid "imagen"
+msgstr "image"
+
+#: src/textos.c:16
+msgid "emergencias"
+msgstr "emergencies"
+
+#: src/textos.c:16 src/textos.c:35
+msgid "voz digital"
+msgstr "digital voice"
+
+#: src/textos.c:16
+msgid "preferido para AM"
+msgstr "preferred for AM"
+
+#: src/textos.c:16
+msgid "satélites"
+msgstr "satellites"
+
+#: src/textos.c:16
+msgid "solo satélites"
+msgstr "satellites only"
+
+#: src/textos.c:16
+msgid "llamada en FM"
+msgstr "FM calling"
+
+#: src/textos.c:17
+msgid "llamada"
+msgstr "calling"
+
+#: src/textos.c:17
+msgid "admite radiocontrol"
+msgstr "radio control allowed"
+
+#: src/textos.c:17
+msgid "pasarelas de voz por Internet"
+msgstr "Internet voice gateways"
+
+#: src/textos.c:17
+msgid "rebote lunar"
+msgstr "moonbounce"
+
+#: src/textos.c:17
+msgid "enlaces de repetidoras"
+msgstr "repeater links"
+
+#: src/textos.c:18
+msgid "uso mixto y enlaces de control"
+msgstr "mixed use and control links"
+
+#: src/textos.c:18
+msgid "banda ancha y televisión"
+msgstr "broadband and television"
+
+#: src/textos.c:18
+msgid "solo en la zona tropical"
+msgstr "tropical zone only"
+
+#: src/textos.c:18
+msgid "solo en parte de África"
+msgstr "parts of Africa only"
+
+#: src/textos.c:19
+msgid "PIRE"
+msgstr "EIRP"
+
+#: src/textos.c:19
+msgid "hasta 1 kW PEP en rebote lunar"
+msgstr "up to 1 kW PEP for moonbounce"
+
+#: src/textos.c:19
+msgid "hasta 30 dBW PIRE en rebote lunar"
+msgstr "up to 30 dBW EIRP for moonbounce"
+
+#: src/textos.c:34
+msgid "digital"
+msgstr "digital"
+
+#: src/textos.c:35
+msgid "televisión"
+msgstr "television"
+
+#: src/textos.c:35
+msgid "todos los modos"
+msgstr "all modes"
+
+#: src/textos.c:36
+msgid "guarda: no transmitir"
+msgstr "guard band: do not transmit"
+
+#: src/vista.c:67
+msgid "Radiodifusión (UIT)"
+msgstr "Broadcasting (ITU)"
+
+#: src/vista.c:67
+msgid "Recomendado (IARU)"
+msgstr "Recommended (IARU)"
+
+#: src/vista.c:68
+msgid "Tu plan"
+msgstr "Your plan"
+
+#: src/vista.c:68
+msgid "Permitido en tu país"
+msgstr "Allowed in your country"
+
+#: src/vista.c:194
+#, c-format
+msgid "No se pudo leer: %s"
+msgstr "Could not be read: %s"
+
+#: src/vista.c:195
+msgid "Decí dónde está tu estación para verlo."
+msgstr "Say where your station is to see it."
+
+#: src/vista.c:196
+#, c-format
+msgid "No hay plan de %s. Podés cargar uno desde el menú Archivo."
+msgstr "There is no plan for %s. You can load one from the File menu."
+
+#: src/vista.c:197
+#, c-format
+msgid "Todavía no está el de la Región %d."
+msgstr "The one for Region %d is not available yet."
+
+#: src/vista.c:245
+msgid "guarda"
+msgstr "guard"
+
+#: src/vista.c:257
+msgid "Rayado: servicio secundario, que no puede interferir al primario"
+msgstr ""
+"Hatched: secondary service, which must not interfere with the primary one"
+
+#: src/vista.c:305
+msgid "No se pudo leer el plan."
+msgstr "The plan could not be read."
+
+#: src/vista.c:305
+msgid "Sin plan."
+msgstr "No plan."
+
+#: src/vista.c:307
+msgid "Fuera de sus bandas."
+msgstr "Outside its bands."
+
+#: src/vista.c:309
+msgid ", primario"
+msgstr ", primary"
+
+#: src/vista.c:309
+msgid ", secundario"
+msgstr ", secondary"
+
+#: src/vista.c:319
+msgid "sin modo fijado"
+msgstr "no mode set"
+
+#: src/vista.c:322
+#, c-format
+msgid ", hasta %d Hz de ancho"
+msgstr ", up to %d Hz wide"
+
+#: src/vista.c:335
+#, c-format
+msgid ""
+"\n"
+"<b>%s: hasta %g W %s</b>"
+msgstr ""
+"\n"
+"<b>%s: up to %g W %s</b>"
+
+#: src/vista.c:336
+#, c-format
+msgid ""
+"\n"
+"<b>%s: no puede transmitir acá</b>"
+msgstr ""
+"\n"
+"<b>%s: may not transmit here</b>"
+
+#: src/vista.c:343
+msgid ""
+"De 7200 a 7300 kHz, en las regiones 1 y 3 es de radiodifusión: se pueden oír"
+" emisoras de esos lugares."
+msgstr ""
+"From 7200 to 7300 kHz, Regions 1 and 3 use it for broadcasting: stations "
+"from there may be heard."

@@ -2,56 +2,128 @@
 
 <img src="docs/banner.png" alt="Ionosphera: la pantalla con la que arranca" width="600">
 
-*Space weather and radio propagation forecasts: tropospheric ducting, HF absorption, Kp, CME arrivals, aurora and
-alerts. Python, validated against measurements. Data from NOAA, ECMWF, DWD, NASA and GFZ.*
+*Radio propagation, space weather and tools for your station*
 
-**Ionosphera** son dos cosas para el radioaficionado y el radioescucha:
+**Ionosphera** reúne utilidades para el radioaficionado y el radioescucha, para el escritorio (GNU/Linux y BSD). El
+nombre es el de la capa de la atmósfera que devuelve las ondas cortas a la Tierra.
 
-- **un programa de escritorio** (C y GTK 2). Por ahora existe su núcleo de planes de banda, que se usa en la terminal;
-- **un servicio** de clima espacial y propagación, en Python: [`servicio/`](servicio/README.md).
+Está hecho en C con GTK2 y Cairo: es liviano y anda en computadoras viejas. Es de Sculptor Astro Soft, pero no forma
+parte de la suite de astronomía.
 
-**Estado: recién empieza.** Todavía no hay ventana ni ningún pronóstico publicado.
+![Los 40 metros, para una estación en Uruguay](docs/captura.png)
+
+Este repositorio tiene también **un servicio** de clima espacial y propagación, en Python: [`servicio/`](servicio/README.md).
+Todavía no hay ningún pronóstico publicado.
 
 ## Qué hace (versión 0.1, en desarrollo)
 
+### Mi estación
+
+El lugar (coordenadas o localizador Maidenhead), el país, y si sos radioescucha o radioaficionado, con indicativo y
+categoría opcionales. Se pueden tener varias. **Todo queda en tu computadora: el programa no usa la red.**
+
 ### Planes de banda
 
-Dice qué es una frecuencia según tres fuentes, siempre separadas:
+Una regla de frecuencias, de 100 kHz a 100 GHz, con tres planes uno debajo del otro. Nunca se mezclan:
 
-| Capa | Qué dice | Archivos |
+| Carril | Qué dice | Qué trae el programa |
 |---|---|---|
-| Radiodifusión | dónde transmiten las emisoras, según la UIT | `uit-r1`, `uit-r2`, `uit-r3` |
-| Recomendado | cómo sugiere la IARU repartir cada banda; es voluntario | `iaru-r2`, hasta 33 cm |
-| Permitido | la norma del país: bandas, modos, potencia por categoría | `uy` |
+| **Radiodifusión** | dónde transmiten las emisoras, según la UIT | las regiones 1, 2 y 3 |
+| **Recomendado** | cómo sugiere la IARU repartir cada banda; es voluntario | la Región 2, hasta 33 cm |
+| **Permitido en tu país** | la norma nacional: bandas, modos y potencia por categoría | Uruguay |
 
-Si no hay plan de un país, lo dice y no lo completa con otro. **Es orientativo: antes de transmitir, consultá la norma
-de tu país.**
+- Al pasar por una frecuencia, dice qué es en cada plan y cuánto puede transmitir tu categoría.
+- La lista de la izquierda lleva a cada banda, y marca las que tu categoría solo puede oír.
+- Si no hay plan de tu país, lo dice y no lo completa con otro. Podés cargar uno.
 
-```sh
-make && make test
-IONO_DATOS=data ./ionosphera-bandas --pais UY --categoria General 7150
-```
+**Es orientativo: antes de transmitir, consultá la norma de tu país.**
 
-Hace falta un compilador de C y `make` (en los BSD, `gmake`). No usa la red.
+## Instalar
 
-### Cargar un plan propio
-
-Es un CSV en `~/.config/ionosphera/bandas/`, con el código del país como nombre (`ar.csv`). Gana sobre el que trae el
-programa. Conviene partir de una copia de `data/bandas/uy.csv`; el formato está explicado en `core/bandas.h`.
+### Compilar desde el código
 
 ```sh
-./ionosphera-bandas --revisar ar.csv
+git clone https://github.com/sculptor-astro-soft/ionosphera
+cd ionosphera
+make
+make test            # pruebas del núcleo; no necesitan GTK
+./ionosphera         # se puede usar sin instalar, en español
+sudo make install    # en /usr/local; con PREFIX=… en otro lado
 ```
 
-Si algo está mal, dice en qué línea. También avisa de los huecos y de los tramos superpuestos, que no son errores.
+Las traducciones (inglés, francés y portugués) se ven después de instalar.
+
+#### GNU/Linux
+
+- **Slackware 15.0:** en una instalación completa está todo.
+- **Debian y Ubuntu:** `sudo apt install build-essential pkg-config libgtk2.0-dev zlib1g-dev gettext git`
+- **Fedora:** `sudo dnf install gcc make pkgconf-pkg-config gtk2-devel zlib-devel gettext git`
+
+#### BSD
+
+Con `gmake` en lugar de `make`. **FreeBSD:** `pkg install gtk2 pkgconf gettext-tools gmake git`. **NetBSD:**
+`pkgin install gtk2+ pkg-config gettext-tools gmake git`. Todavía no se probó en los BSD.
+
+### Desinstalar
+
+`./uninstall.sh`, o `PREFIX/share/ionosphera/uninstall.sh`. Borra el programa y pregunta por tus archivos. Nunca toca lo
+que comparten las aplicaciones de Sculptor Astro Soft.
+
+## Uso
+
+### Línea de comandos
+
+Sin ventana, y sin GTK (`make nucleo` compila solo esto):
+
+```sh
+ionosphera-bandas --pais UY --categoria General 7150
+ionosphera-bandas --revisar mi-plan.csv
+```
+
+Sin instalar, hay que decirle dónde están los datos: `IONO_DATOS=data ./ionosphera-bandas …`
+
+### Teclas
+
+| Tecla | Qué hace |
+|---|---|
+| G | ir a una frecuencia: `7150`, `14.2 MHz`, `10.1 GHz` |
+| E, N | editar mi estación, una nueva |
+| Ctrl+O | cargar un plan de banda |
+| + y −, rueda | acercar y alejar |
+| ← →, arrastrar | correr la regla |
+| T | de onda larga a onda corta |
+| V, F12 | visión nocturna |
+| F11, F1 | pantalla completa, la lista de teclas |
+
+## Datos y archivos
+
+- `~/.config/ionosphera/desktop.ini`: tus estaciones y preferencias.
+- `~/.config/ionosphera/bandas/`: los planes que cargaste.
+- Lee, sin cambiarlos, los lugares del perfil común (`~/.config/sculptor-astro-soft/profile.json`), para no volver a
+  escribirlos.
+- El idioma se elige una vez para todas las aplicaciones de Sculptor Astro Soft y se guarda en
+  `~/.config/sculptor-astro-soft/`.
+
+### Hacer un plan de banda
+
+Es un CSV que se corrige con cualquier editor de texto. Lo más fácil es **Archivo → Guardar una copia del plan de mi
+país…**, cambiarle el código y los datos, y cargarlo. El formato está explicado en `core/bandas.h`.
+
+Si algo está mal, el programa dice en qué línea. También avisa de los huecos y de los tramos superpuestos, que no
+impiden usarlo.
 
 ## Créditos
 
-- **UIT-R**, [bandas de radiodifusión](https://www.itu.int/en/ITU-R/terrestrial/broadcast/Pages/Bands.aspx).
-- **IARU Región 2**, [plan de banda de septiembre de 2020](https://www.iaru.org/wp-content/uploads/2020/10/IARU-Region-2-Band-plan.pdf).
-- **URSEC**, Reglamento del Servicio de Radioaficionados, anexo a la Resolución 322/022.
+- **Radiodifusión:** UIT-R, [bandas de radiodifusión](https://www.itu.int/en/ITU-R/terrestrial/broadcast/Pages/Bands.aspx).
+- **Recomendado:** IARU Región 2, [plan de banda de septiembre de 2020](https://www.iaru.org/wp-content/uploads/2020/10/IARU-Region-2-Band-plan.pdf).
+- **Uruguay:** URSEC, Reglamento del Servicio de Radioaficionados, anexo a la Resolución 322/022.
+- **Países:** nombres de Unicode CLDR (© Unicode, Inc., Unicode License). La región de cada uno sale de las líneas del
+  Reglamento de Radiocomunicaciones.
+- **Presentación:** fuentes Marcellus SC y EB Garamond (SIL Open Font License, en `data/fonts`).
+- **Módulos comunes** de Sculptor Astro Soft: `splash`, `i18n`, `app_icon`, `sculptor_icons`, `profile`, `json` y
+  `sas_compat`.
 
-De cada una se tomaron los límites, los modos y las potencias; las notas son nuestras.
+De los planes se tomaron los límites, los modos y las potencias; las notas son nuestras.
 
 ## Autor
 
@@ -61,5 +133,5 @@ Para el desarrollo de esta aplicación se utilizó la asistencia de herramientas
 
 ## Licencia
 
-GPL v3 o posterior (`LICENSE`). © 2026 Santiago Roland, Sculptor Astro Soft. Los datos tienen las licencias de sus
-autores, que están en el README del servicio.
+GNU General Public License, versión 3 o posterior (ver [`LICENSE`](LICENSE)). © 2026 Santiago Roland, Sculptor Astro Soft.
+Los datos del servicio tienen las licencias de sus autores, que están en su README.
