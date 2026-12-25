@@ -1,0 +1,30 @@
+# nombre: Radiodifusión, Región 2 (América)
+# codigo: UIT-R2
+# capa: uit
+# region: 2
+# fuente: UIT-R, bandas atribuidas a la radiodifusión terrenal (Reglamento de Radiocomunicaciones)
+# revisado: 2026-12-25
+#
+# Las bandas seguidas se unieron en una. Los nombres en metros son los de uso común: la UIT no los pone.
+# VHF y UHF juntan radio y televisión. Fuera de estas bandas también hay emisoras.
+# https://www.itu.int/en/ITU-R/terrestrial/broadcast/Pages/Bands.aspx
+tipo;desde_khz;hasta_khz;servicio;banda;estado;modos;ancho_hz;potencias;nota
+banda;525;1705;radiodifusión;onda media;;;;;
+banda;2300;2495;radiodifusión;120 m;;;;;solo en la zona tropical
+banda;3200;3400;radiodifusión;90 m;;;;;solo en la zona tropical
+banda;4750;4995;radiodifusión;60 m;;;;;solo en la zona tropical
+banda;5005;5060;radiodifusión;60 m;;;;;solo en la zona tropical
+banda;5900;6200;radiodifusión;49 m;;;;;
+banda;7300;7400;radiodifusión;41 m;;;;;
+banda;9400;9900;radiodifusión;31 m;;;;;
+banda;11600;12100;radiodifusión;25 m;;;;;
+banda;13570;13870;radiodifusión;22 m;;;;;
+banda;15100;15800;radiodifusión;19 m;;;;;
+banda;17480;17900;radiodifusión;16 m;;;;;
+banda;18900;19020;radiodifusión;15 m;;;;;
+banda;21450;21850;radiodifusión;13 m;;;;;
+banda;25670;26100;radiodifusión;11 m;;;;;
+banda;54000;68000;radiodifusión;VHF;;;;;
+banda;76000;108000;radiodifusión;VHF;;;;;
+banda;162000;216000;radiodifusión;VHF;;;;;
+banda;470000;890000;radiodifusión;UHF;;;;;
