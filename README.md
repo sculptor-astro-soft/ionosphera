@@ -74,6 +74,16 @@ Tres pestañas, con los datos del Space Weather Prediction Center de NOAA:
 No manda tu ubicación ni tu indicativo; NOAA ve tu dirección IP, como con cualquier página. Lo último que bajó queda
 guardado, y cada dato dice de cuándo es.
 
+### Antenas
+
+- **Medidas para cortar** según la frecuencia y el diámetro del conductor: dipolo, V invertida, vertical de ¼ de onda con
+  radiales, cuadro, delta y Yagi de 3 y 5 elementos, con la resistencia y la ROE en 50 Ω.
+- **Cuentas:** ¼ y ½ onda de cable, ROE a partir de la potencia directa y la reflejada, y PIRE.
+
+Las medidas salen de tablas calculadas con NEC-2 en el vacío (`tools/nec/tablas.py`). Las Yagi son diseños propios, solo
+calculados: nadie los construyó todavía. El suelo y lo que haya cerca corren la resonancia, así que conviene cortar un poco más
+largo y ajustar midiendo.
+
 ## Instalar
 
 ### Compilar desde el código
@@ -124,7 +134,7 @@ Sin instalar, hay que decirle dónde están los datos: `IONO_DATOS=data ./ionosp
 | Tecla | Qué hace |
 |---|---|
 | G | ir a una frecuencia: `7150`, `14.2 MHz`, `10.1 GHz` |
-| 1 a 6 | las pestañas |
+| 1 a 7 | las pestañas |
 | C | anotar un contacto o una escucha |
 | Ctrl+S | guardar la ficha |
 | R | actualizar el clima espacial |
@@ -163,6 +173,8 @@ impiden usarlo.
 - **Uruguay:** URSEC, Reglamento del Servicio de Radioaficionados, anexo a la Resolución 322/022.
 - **Clima espacial:** NOAA Space Weather Prediction Center, [services.swpc.noaa.gov](https://services.swpc.noaa.gov/)
   (dominio público). Absorción: [documentación de D-RAP](https://www.spaceweather.gov/content/global-d-region-absorption-prediction-documentation).
+- **Antenas:** calculadas con [nec2c](https://www.qsl.net/5b4az/), de Neoklis Kyriazis (dominio público), que es NEC-2 en C.
+  El programa no lo incluye ni lo necesita.
 - **Registro:** formato [ADIF](https://adif.org) 3.1.6.
 - **Costas y fronteras:** Natural Earth (dominio público).
 - **Países:** nombres de Unicode CLDR (© Unicode, Inc., Unicode License). La región de cada uno sale de las líneas del

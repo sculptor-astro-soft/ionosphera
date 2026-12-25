@@ -1,5 +1,6 @@
 /* Pruebas del núcleo: sin GTK y sin red. Los planes de texto de acá son inventados para la prueba; los de data/bandas se
  * comparan con números leídos en cada fuente. */
+#include "../core/antena.h"
 #include "../core/bandas.h"
 #include "../core/clima.h"
 #include "../core/estacion.h"
@@ -310,6 +311,27 @@ static void salidas(void)
     VER(isnan(s) && isnan(p));                       /* noche polar */
 }
 
+/* ---- las antenas ---- */
+
+static void antenas(void)
+{
+    Antena a;
+    double l = 299792458.0 / 14200000;
+    /* Contra NEC-2 directo en puntos que no están en la tabla: onda/diámetro 3000 y 20000. */
+    VER(antena_calcular(A_DIPOLO, 14200000, l, 1, &a) == 1 && a.n == 0);       /* diámetro en mm = l: relación 1000 */
+    VER(a_menos(a.largo / l, 0.4781, 1e-4) && a_menos(a.ohms, 71.9, 0.1));
+    static const struct { int t; double q, largo, r; } N[] = { { A_DIPOLO, 3000, 0.48220, 71.9 }, { A_DIPOLO, 20000, 0.48644, 72.1 }, { A_UVE120, 20000, 0.48944, 59.0 }, { A_PLANO0, 3000, 0.24871, 22.8 },
+        { A_PLANO45, 20000, 0.24064, 50.6 }, { A_CUADRO, 3000, 1.06586, 126.5 }, { A_CUADRO, 300000, 1.03714, 122.2 }, { A_DELTA, 20000, 1.05793, 114.6 } };
+    for (size_t k = 0; k < sizeof N / sizeof *N; k++)
+        VER(antena_calcular(N[k].t, 14200000, l * 1000 / N[k].q, 1, &a) == 1 && a_menos(a.largo / l, N[k].largo, 0.001) && a_menos(a.ohms, N[k].r, 1));
+    VER(antena_calcular(A_DIPOLO, 7100000, 2, 0.95, &a) == 1 && a.largo > 18 && a.largo < 20);
+    VER(antena_calcular(A_YAGI3, 144300000, 5, 1, &a) == 1 && a.n == 3 && a.elemento[0] > a.elemento[1] && a.elemento[1] > a.elemento[2] && a.lugar[0] == 0 && a.dbi > 8 && a.dbi < 9);
+    VER(antena_calcular(A_YAGI5, 144300000, 5, 1, &a) == 1 && a.n == 5 && a.largo == a.lugar[4] && a.dbi > 12 && a.dbi < 13);
+    VER(antena_calcular(A_YAGI3, 144300000, 100, 1, &a) == -1 && antena_calcular(A_DIPOLO, 7000000, 0, 1, &a) == 0 && antena_calcular(A_DIPOLO, 0, 1, 1, &a) == 0 && antena_calcular(A_DIPOLO, 7000000, 1, 0.5, &a) == 0);
+    VER(a_menos(roe(100, 4), 1.5, 1e-9) && roe(100, 0) == 1 && isinf(roe(5, 5)) && isnan(roe(5, 6)) && isnan(roe(0, 0)) && a_menos(perdida_retorno(100, 4), 13.979, 1e-3));
+    VER(a_menos(linea_largo(14200000, 0.25, 0.66), l / 4 * 0.66, 1e-9) && isnan(linea_largo(14200000, 0.25, 0)) && a_menos(pire(100, 3, 3), 100, 1e-9) && a_menos(pire(10, 0, 10), 100, 1e-9));
+}
+
 /* ---- el registro de contactos ---- */
 
 static void registro(void)
@@ -394,6 +416,7 @@ int main(void)
     geometria();
     clima();
     salidas();
+    antenas();
     registro();
     printf("%d comprobaciones, %d mal\n", hechas, malas);
     return malas != 0;
