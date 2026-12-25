@@ -452,6 +452,8 @@ static gboolean al_mover(GtkWidget *w, GdkEventMotion *e, gpointer nada)
     return FALSE;
 }
 
+static gboolean al_salir(GtkWidget *w, GdkEventCrossing *e, gpointer nada) { app_estado(M.a, " "); return FALSE; }
+
 void mapadx_zoom(double factor)
 {
     M.alcance = CLAMP(M.alcance * factor, ALCANCE_MIN, MEDIA_VUELTA);
@@ -504,10 +506,11 @@ GtkWidget *mapadx_crear(App *a)
     M.area = gtk_drawing_area_new();
     gtk_widget_set_size_request(M.area, 380, 380);
     gtk_widget_set_can_focus(M.area, TRUE);
-    gtk_widget_add_events(M.area, GDK_BUTTON_PRESS_MASK | GDK_POINTER_MOTION_MASK | GDK_POINTER_MOTION_HINT_MASK | GDK_SCROLL_MASK);
+    gtk_widget_add_events(M.area, GDK_BUTTON_PRESS_MASK | GDK_POINTER_MOTION_MASK | GDK_POINTER_MOTION_HINT_MASK | GDK_LEAVE_NOTIFY_MASK | GDK_SCROLL_MASK);
     g_signal_connect(M.area, "expose-event", G_CALLBACK(al_dibujar), NULL);
     g_signal_connect(M.area, "button-press-event", G_CALLBACK(al_apretar), NULL);
     g_signal_connect(M.area, "motion-notify-event", G_CALLBACK(al_mover), NULL);
+    g_signal_connect(M.area, "leave-notify-event", G_CALLBACK(al_salir), NULL);
     g_signal_connect(M.area, "scroll-event", G_CALLBACK(al_rodar), NULL);
     g_signal_connect(M.area, "map", G_CALLBACK(al_mostrar), NULL);
     gtk_box_pack_start(GTK_BOX(h), M.area, TRUE, TRUE, 0);

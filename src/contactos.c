@@ -37,7 +37,7 @@ static struct {
     Contacto  c;                       /* el que está en la ficha, como estaba al abrirla */
     int       cual;                    /* su índice; -1: uno nuevo; -2: ninguno */
     int       llenando;
-    GtkWidget *lista, *buscar, *filtro, *cuantos, *ficha, *vacio, *titulo, *dato, *contacto, *escucha, *e[N_E], *rot_call, *rot_env, *fecha_e, *hora, *fin, *frec, *banda, *modo, *qsl_env, *qsl_rec,
+    GtkWidget *lista, *nuevo, *buscar, *filtro, *cuantos, *ficha, *vacio, *titulo, *dato, *contacto, *escucha, *e[N_E], *rot_call, *rot_env, *fecha_e, *hora, *fin, *frec, *banda, *modo, *qsl_env, *qsl_rec,
               *notas, *desde, *b_guardar, *b_descartar, *b_borrar;
     GtkListStore *m;
 } C = { .cual = -2 };
@@ -389,8 +389,9 @@ static int guardar(void)
         return 0;
     }
     contacto_liberar(&antes);
-    abrir(k);
+    abrir(-2);                                      /* guardada, la ficha se cierra */
     llenar_lista();
+    if (gtk_widget_get_mapped(C.nuevo)) gtk_widget_grab_focus(C.nuevo);         /* Enter, y a la siguiente */
     app_estado(C.a, _("Ficha guardada."));
     return 1;
 }
@@ -557,7 +558,7 @@ GtkWidget *contactos_lista(App *a)
 {
     GtkWidget *v = gtk_vbox_new(FALSE, 5), *h = gtk_hbox_new(FALSE, 5), *s = gtk_scrolled_window_new(NULL, NULL);
     C.a = a;
-    GtkWidget *b = gtk_button_new_with_mnemonic(_("_Ficha nueva"));
+    GtkWidget *b = C.nuevo = gtk_button_new_with_mnemonic(_("_Ficha nueva"));
     gtk_widget_set_tooltip_text(b, _("Un contacto o una escucha (C)"));
     g_signal_connect(b, "clicked", G_CALLBACK(al_nuevo), a);
     C.filtro = gtk_combo_box_new_text();

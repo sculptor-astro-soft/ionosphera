@@ -329,21 +329,28 @@ static void leer_costa(void)
 static void mapa_absorcion(D *d, double x, double y, double w, double h, double f)
 {
     static const double PASO[] = { 0, 3, 7, 10, 14, 21, 28 };
-    double ahora = (double)time(NULL), celda = 2.5, la0, lo0;
+    double ahora = (double)time(NULL), celda = 0.5, la0, lo0;
     geo_subsolar(ahora, &la0, &lo0);
 #define MX(lon) (x + ((lon) + 180) / 360 * w)
 #define MY(lat) (y + (90 - (lat)) / 180 * h)
-    for (double la = -90; la < 90; la += celda)
-        for (double lo = -180; lo < 180; lo += celda) {
-            double al = 90 - geo_distancia(la + celda / 2, lo + celda / 2, la0, lo0) / RADIO_TIERRA * 57.29577951, v = haf(f, al);
-            int n = 0;
-            while (n < 6 && v >= PASO[n + 1]) n++;
-            if (al <= 0) cairo_set_source_rgb(d->cr, 0.78, 0.81, 0.87);
-            else cairo_set_source_rgb(d->cr, 0.98 - 0.02 * n, 0.97 - 0.11 * n, 0.90 - 0.13 * n);
-            double x0 = floor(MX(lo)), x1 = floor(MX(lo + celda)), y0 = floor(MY(la + celda)), y1 = floor(MY(la));
-            cairo_rectangle(d->cr, x0, y0, x1 - x0, y1 - y0);
-            cairo_fill(d->cr);
+    for (double la = -90; la < 90; la += celda) {
+        double y0 = floor(MY(la + celda)), y1 = floor(MY(la)), x0 = x;
+        int antes = -2;                               /* -1: noche; 0 a 6: el tramo de la leyenda */
+        for (double lo = -180; lo <= 180; lo += celda) {      /* los vecinos iguales, de una vez */
+            int n = -2;
+            if (lo < 180) {
+                double al = 90 - geo_distancia(la + celda / 2, lo + celda / 2, la0, lo0) / RADIO_TIERRA * 57.29577951, v = haf(f, al);
+                for (n = al <= 0 ? -1 : 0; n >= 0 && n < 6 && v >= PASO[n + 1]; n++) {}
+            }
+            if (n == antes) continue;
+            double xx = floor(MX(lo));
+            if (antes == -1) cairo_set_source_rgb(d->cr, 0.78, 0.81, 0.87);
+            else if (antes >= 0) cairo_set_source_rgb(d->cr, 0.98 - 0.02 * antes, 0.97 - 0.11 * antes, 0.90 - 0.13 * antes);
+            if (antes > -2) { cairo_rectangle(d->cr, x0, y0, xx - x0, y1 - y0); cairo_fill(d->cr); }
+            antes = n;
+            x0 = xx;
         }
+    }
     tinta(d, 0.65);
     cairo_set_line_width(d->cr, 0.8);
     for (guint i = 0; i < P.costa->len; i++) {
@@ -367,7 +374,7 @@ static void mapa_absorcion(D *d, double x, double y, double w, double h, double 
         color(d, 0.10, 0.30, 0.85);
         cairo_fill(d->cr);
         tinta(d, 0.95);
-        texto(d, e->nombre, ex > x + w - 90 ? ex - 7 : ex + 7, ey, 11, ex > x + w - 90 ? 2 : 0, TRUE);
+        texto(d, *e->indicativo ? e->indicativo : e->nombre, ex > x + w - 90 ? ex - 7 : ex + 7, ey, 11, ex > x + w - 90 ? 2 : 0, TRUE);
     }
     double lx = x;                                   /* la leyenda */
     for (int n = 0; n < 7; n++) {

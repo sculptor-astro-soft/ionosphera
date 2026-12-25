@@ -206,7 +206,7 @@ char *html_a_texto(const char *s, size_t n, size_t max)
 /* WordPress agrega al final de cada resumen «La entrada … se publicó primero en …». */
 static void sacar_cola(char *s)
 {
-    static const char *const C[][2] = { { "La entrada ", " se publicó primero en " }, { "The post ", " appeared first on " }, { "La entrada ", " aparece primero en " } };
+    static const char *const C[][2] = { { "La entrada ", " se publicó primero en " }, { "The post ", " appeared first on " }, { "The post ", " first appeared on " }, { "La entrada ", " aparece primero en " } };
     for (size_t k = 0; k < sizeof C / sizeof *C; k++) {
         char *m = strstr(s, C[k][1]), *a = NULL;
         if (!m) continue;

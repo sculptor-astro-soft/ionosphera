@@ -180,13 +180,13 @@ static void al_pasar(GtkNotebook *n, gpointer hoja, guint k, App *a)
     for (guint i = 0; i < G_N_ELEMENTS(DE_BANDAS); i++) {
         GtkAction *x = gtk_action_group_get_action(a->acciones, DE_BANDAS[i]);
         int va = k == PAG_BANDAS || (k == PAG_DX && i < 2);
-        gtk_action_set_sensitive(x, va);                      /* para las teclas */
-        gtk_action_set_visible(x, va);
+        gtk_action_set_sensitive(x, va);         /* sin esconderlos: la barra cambiaría de alto, y todo saltaría */
     }
     gtk_action_set_sensitive(gtk_action_group_get_action(a->acciones, "GuardarFicha"), k == PAG_CONTACTOS);
     if (k == PAG_BANDAS) gtk_widget_show(a->lista_caja); else gtk_widget_hide(a->lista_caja);
     if (k == PAG_CONTACTOS) gtk_widget_show(a->fichas); else gtk_widget_hide(a->fichas);
     if (k == PAG_NOTICIAS) gtk_widget_show(a->fuentes); else gtk_widget_hide(a->fuentes);
+    app_estado(a, " ");                          /* lo de la pestaña anterior ya no va */
 }
 
 static void ir_a(App *a, int k) { gtk_notebook_set_current_page(GTK_NOTEBOOK(a->paginas), k); }
