@@ -111,7 +111,8 @@ def buscar_ductos(altura_m, m, techo_m=TECHO_M):
     Devuelve un diccionario de arreglos (un valor por punto, NaN donde no hay):
       deficit      cuánto baja M adentro del ducto, en unidades M
       base_m, techo_m, espesor_m
-      de_suelo     True si llega al suelo
+      de_suelo     True si llega al suelo. False también donde no hay ducto: mirar
+                   antes que `deficit` no sea NaN
       frecuencia_mhz  la más baja que queda atrapada
     """
     altura_m = np.asarray(altura_m, dtype=float)
