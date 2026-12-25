@@ -16,6 +16,11 @@ el aire curva la VHF y la UHF más que la Tierra. Usa los archivos que ya bajó
 
 No guarda nada de quien consulta: no recibe consultas.
 
+**Datos para validar (`bajar_validacion.py`).** Baja, para la región del Río de la Plata, los radiosondeos (IGRA, de NOAA),
+el pronóstico del GFS para esas mismas horas y los contactos de WSPR agrupados por hora, banda y localizador, sin
+indicativos. No calcula nada: es la materia prima para medir cuánto aciertan los modelos. El servicio de
+[wspr.live](https://wspr.live/) prohíbe el uso comercial.
+
 ## Cómo se calcula el tropoducting
 
 1. **La refractividad N**, con la presión, la temperatura y la humedad de cada nivel (Rec. UIT-R P.453).
@@ -35,6 +40,7 @@ Python 3.9 o más nuevo. El archivador usa solo la biblioteca estándar; el trop
 ```sh
 python3 prueba_archivar.py          # las pruebas, sin red
 python3 prueba_tropo.py
+python3 prueba_validacion.py
 python3 archivar.py --lista         # qué se baja, de quién y con qué licencia
 IONO_SALIDA=/ruta/a/los/datos python3 archivar.py
 IONO_SALIDA=/ruta/a/los/datos python3 tropo_mundo.py gfs.t12z.0p25.f006.grib2
