@@ -3,6 +3,7 @@
 #include "geo.h"
 
 #include <math.h>
+#include <stddef.h>
 
 #define G (3.14159265358979323846 / 180)
 
@@ -47,4 +48,19 @@ double geo_altura_sol(double t, double lat, double lon)
     double la, lo;
     geo_subsolar(t, &la, &lo);
     return 90 - geo_distancia(lat, lon, la, lo) / RADIO_TIERRA / G;
+}
+
+#define HORIZONTE (-0.833)
+void geo_proximo_sol(double t, double lat, double lon, double *sale, double *pone)
+{
+    double antes = geo_altura_sol(t, lat, lon) - HORIZONTE;
+    *sale = *pone = NAN;
+    for (double u = t + 300; u <= t + 88200; u += 300) {
+        double h = geo_altura_sol(u, lat, lon) - HORIZONTE, a = u - 300, b = u;
+        double *cual = antes < 0 && h >= 0 ? sale : antes >= 0 && h < 0 ? pone : NULL;
+        antes = h;
+        if (!cual || !isnan(*cual)) continue;
+        for (int k = 0; k < 12; k++) { double m = (a + b) / 2; if ((geo_altura_sol(m, lat, lon) - HORIZONTE >= 0) == (cual == sale)) b = m; else a = m; }
+        *cual = b;
+    }
 }

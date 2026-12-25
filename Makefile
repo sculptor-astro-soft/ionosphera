@@ -42,7 +42,7 @@ DEFS    = -DGETTEXT_PACKAGE='"ionosphera"' -DLOCALEDIR='"$(LOCALEDIR)"' -DDATADI
 # core/: sin GTK. bandas, estacion, geo, clima y contacto son propios; profile, json y sas_compat son los comunes de la familia.
 NUCLEO = core/bandas.c core/estacion.c core/geo.c core/clima.c core/contacto.c core/json.c core/sas_compat.c
 CORE   = core/bandas.o core/estacion.o core/geo.o core/clima.o core/contacto.o core/profile.o core/json.o core/sas_compat.o
-SRC    = src/app.o src/vista.o src/climapag.o src/contactos.o src/red.o src/dialogos.o src/ajustes.o src/textos.o src/iconos.o src/splash.o src/i18n.o src/app_icon.o src/sculptor_icons.o
+SRC    = src/app.o src/vista.o src/climapag.o src/contactos.o src/mapadx.o src/red.o src/dialogos.o src/ajustes.o src/textos.o src/iconos.o src/splash.o src/i18n.o src/app_icon.o src/sculptor_icons.o
 
 all: ionosphera nucleo $(MO)
 nucleo: ionosphera-bandas

@@ -19,5 +19,8 @@ void   geo_destino(double lat0, double lon0, double rumbo, double km, double *la
 void   geo_subsolar(double t, double *lat, double *lon);
 /* La altura del Sol (°), sin refracción. */
 double geo_altura_sol(double t, double lat, double lon);
+/* La próxima salida y la próxima puesta del Sol después de t, dentro de 24 horas y media; NAN si no hay. Cuenta la
+ * refracción y el radio del Sol (−0,833°), con el horizonte a nivel. */
+void   geo_proximo_sol(double t, double lat, double lon, double *sale, double *pone);
 
 #endif

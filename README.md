@@ -48,6 +48,18 @@ modo, reportes, nombre, lugar, localizador, QSL y notas.
 - El registro es un archivo ADIF, el formato que usan los programas de radio. Se importa sin repetir y se exporta desde el
   menú **Archivo**. Los campos que Ionosphera no usa se conservan.
 
+### Mapa DX
+
+![El mundo desde una estación en Uruguay](docs/mapa-dx.png)
+
+El mundo en proyección acimutal, con tu estación en el centro: el ángulo es el rumbo de la antena y el largo, la distancia.
+
+- Con un clic, un localizador, coordenadas o un indicativo de tus contactos da el rumbo y la distancia por el camino corto y
+  por el largo, y a qué hora sale y se pone el Sol en las dos puntas.
+- Muestra el día, la noche y la línea gris (el Sol hasta 6° bajo el horizonte) en este momento.
+- Marca tus contactos y escuchas que tienen localizador.
+- La rueda acerca, y se puede guardar como imagen.
+
 ### Clima espacial
 
 Tres pestañas, con los datos del Space Weather Prediction Center de NOAA:
@@ -112,7 +124,7 @@ Sin instalar, hay que decirle dónde están los datos: `IONO_DATOS=data ./ionosp
 | Tecla | Qué hace |
 |---|---|
 | G | ir a una frecuencia: `7150`, `14.2 MHz`, `10.1 GHz` |
-| 1 a 5 | las pestañas |
+| 1 a 6 | las pestañas |
 | C | anotar un contacto o una escucha |
 | Ctrl+S | guardar la ficha |
 | R | actualizar el clima espacial |
@@ -152,7 +164,7 @@ impiden usarlo.
 - **Clima espacial:** NOAA Space Weather Prediction Center, [services.swpc.noaa.gov](https://services.swpc.noaa.gov/)
   (dominio público). Absorción: [documentación de D-RAP](https://www.spaceweather.gov/content/global-d-region-absorption-prediction-documentation).
 - **Registro:** formato [ADIF](https://adif.org) 3.1.6.
-- **Costas:** Natural Earth (dominio público).
+- **Costas y fronteras:** Natural Earth (dominio público).
 - **Países:** nombres de Unicode CLDR (© Unicode, Inc., Unicode License). La región de cada uno sale de las líneas del
   Reglamento de Radiocomunicaciones.
 - **Presentación:** fuentes Marcellus SC y EB Garamond (SIL Open Font License, en `data/fonts`).

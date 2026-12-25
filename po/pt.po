@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Ionosphera\n"
 "Report-Msgid-Bugs-To: https://github.com/sculptor-astro-soft/ionosphera/"
 "issues\n"
-"POT-Creation-Date: 2026-12-25 13:42-0300\n"
+"POT-Creation-Date: 2026-12-25 13:46-0300\n"
 "PO-Revision-Date: 2026-12-25\n"
 "Last-Translator: Sculptor Astro Soft\n"
 "Language-Team: Portuguese\n"
@@ -13,49 +13,49 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: src/app.c:89
+#: src/app.c:91
 msgid "solo oír"
 msgstr "só ouvir"
 
-#: src/app.c:102
+#: src/app.c:104
 msgid "Todavía no hay ninguna."
 msgstr "Ainda não há nenhuma."
 
-#: src/app.c:108
+#: src/app.c:110
 msgid "Sin país"
 msgstr "Sem país"
 
-#: src/app.c:108
+#: src/app.c:110
 msgid "Radioaficionado"
 msgstr "Radioamador"
 
-#: src/app.c:108
+#: src/app.c:110
 msgid "Radioescucha"
 msgstr "Radioescuta"
 
-#: src/app.c:118 src/vista.c:192
+#: src/app.c:120 src/vista.c:192
 #, c-format
 msgid "Región %d de la UIT"
 msgstr "Região %d da UIT"
 
-#: src/app.c:140
+#: src/app.c:142
 msgid "Aficionados"
 msgstr "Amadores"
 
-#: src/app.c:140
+#: src/app.c:142
 msgid "Aficionados (IARU)"
 msgstr "Amadores (IARU)"
 
-#: src/app.c:141
+#: src/app.c:143
 msgid "Radiodifusión"
 msgstr "Radiodifusão"
 
-#: src/app.c:233
+#: src/app.c:239
 #, c-format
 msgid "¿Quitar la estación «%s»?"
 msgstr "Remover a estação “%s”?"
 
-#: src/app.c:272
+#: src/app.c:278
 msgid ""
 "No entiendo esa frecuencia. Por ejemplo: 7150, 14.2 MHz, 10.1 GHz (de 100 "
 "kHz a 100 GHz)"
@@ -63,251 +63,263 @@ msgstr ""
 "Não entendi essa frequência. Por exemplo: 7150, 14.2 MHz, 10.1 GHz (de 100 "
 "kHz a 100 GHz)"
 
-#: src/app.c:350 src/dialogos.c:204
+#: src/app.c:356 src/dialogos.c:204
 msgid "Mi estación"
 msgstr "Minha estação"
 
-#: src/app.c:356
+#: src/app.c:362
 msgid "E_ditar…"
 msgstr "E_ditar…"
 
-#: src/app.c:357
+#: src/app.c:363
 msgid "_Quitar…"
 msgstr "_Remover…"
 
-#: src/app.c:358
+#: src/app.c:364
 msgid "_Nueva…"
 msgstr "_Nova…"
 
-#: src/app.c:392 src/contactos.c:682
+#: src/app.c:398 src/contactos.c:682
 msgid "_Frecuencia:"
 msgstr "_Frequência:"
 
-#: src/app.c:396
+#: src/app.c:402
 msgid "En kHz, o con su unidad: 7150, 14.2 MHz, 10.1 GHz. Enter la busca (G)"
 msgstr "Em kHz, ou com a unidade: 7150, 14.2 MHz, 10.1 GHz. Enter procura (G)"
 
-#: src/app.c:405
+#: src/app.c:411
 msgid "Orientativo. Antes de transmitir, consultá la norma de tu país."
 msgstr "Orientativo. Antes de transmitir, consulte a norma do seu país."
 
-#: src/app.c:416
+#: src/app.c:422
 msgid "_Archivo"
 msgstr "_Arquivo"
 
-#: src/app.c:416
+#: src/app.c:422
 msgid "_Estación"
 msgstr "_Estação"
 
-#: src/app.c:416
+#: src/app.c:422
 msgid "_Ver"
 msgstr "_Ver"
 
-#: src/app.c:417
+#: src/app.c:423
 msgid "_Preferencias"
 msgstr "_Preferências"
 
-#: src/app.c:417
+#: src/app.c:423
 msgid "A_yuda"
 msgstr "A_juda"
 
-#: src/app.c:418
+#: src/app.c:424
 msgid "_Cargar un plan de banda…"
 msgstr "_Carregar um plano de banda…"
 
-#: src/app.c:418
+#: src/app.c:424
 msgid "Cargar un plan de banda (Ctrl+O)"
 msgstr "Carregar um plano de banda (Ctrl+O)"
 
-#: src/app.c:419
+#: src/app.c:425
 msgid "_Guardar una copia del plan de mi país…"
 msgstr "_Salvar uma cópia do plano do meu país…"
 
-#: src/app.c:419
+#: src/app.c:425
 msgid "Para corregirlo o compartirlo"
 msgstr "Para corrigi-lo ou compartilhá-lo"
 
-#: src/app.c:420
+#: src/app.c:426
 msgid "_Quitar mi plan de banda…"
 msgstr "_Remover meu plano de banda…"
 
-#: src/app.c:420
+#: src/app.c:426
 msgid "Volver al que trae el programa, si lo hay"
 msgstr "Voltar ao que vem com o programa, se houver"
 
-#: src/app.c:421
+#: src/app.c:427
 msgid "_Salir"
 msgstr "_Sair"
 
-#: src/app.c:422
+#: src/app.c:428
 msgid "_Nueva estación…"
 msgstr "_Nova estação…"
 
-#: src/app.c:422
+#: src/app.c:428
 msgid "Agregar una estación (N)"
 msgstr "Adicionar uma estação (N)"
 
-#: src/app.c:423
+#: src/app.c:429
 msgid "_Editar mi estación…"
 msgstr "_Editar minha estação…"
 
-#: src/app.c:423
+#: src/app.c:429
 msgid "Editar mi estación (E)"
 msgstr "Editar minha estação (E)"
 
-#: src/app.c:424
+#: src/app.c:430
 msgid "_Bandas"
 msgstr "_Bandas"
 
-#: src/app.c:424
+#: src/app.c:430
 msgid "Los planes de banda (1)"
 msgstr "Os planos de banda (1)"
 
-#: src/app.c:425
+#: src/app.c:431
 msgid "Con_tactos"
 msgstr "Con_tatos"
 
-#: src/app.c:425
+#: src/app.c:431
 msgid "Mis contactos y escuchas (2)"
 msgstr "Meus contatos e escutas (2)"
 
-#: src/app.c:426
+#: src/app.c:432
 msgid "_Ficha de contacto nueva"
 msgstr "_Nova ficha de contato"
 
-#: src/app.c:426
+#: src/app.c:432
 msgid "Anotar un contacto o una escucha (C)"
 msgstr "Anotar um contato ou uma escuta (C)"
 
-#: src/app.c:427
+#: src/app.c:433
 msgid "G_uardar la ficha"
 msgstr "_Salvar a ficha"
 
-#: src/app.c:427
+#: src/app.c:433
 msgid "Guardar la ficha (Ctrl+S)"
 msgstr "Salvar a ficha (Ctrl+S)"
 
-#: src/app.c:428
+#: src/app.c:434
 msgid "_Importar contactos (ADIF)…"
 msgstr "_Importar contatos (ADIF)…"
 
-#: src/app.c:429
+#: src/app.c:435
 msgid "_Exportar contactos (ADIF)…"
 msgstr "_Exportar contatos (ADIF)…"
 
-#: src/app.c:430
+#: src/app.c:436
+msgid "Mapa _DX"
+msgstr "Mapa _DX"
+
+#: src/app.c:436
+msgid "El mundo desde tu estación (3)"
+msgstr "O mundo a partir da sua estação (3)"
+
+#: src/app.c:437
 msgid "Actividad _solar"
 msgstr "Atividade _solar"
 
-#: src/app.c:430
-msgid "La actividad solar (3)"
-msgstr "A atividade solar (3)"
+#: src/app.c:437
+msgid "La actividad solar (4)"
+msgstr "A atividade solar (4)"
 
-#: src/app.c:431
+#: src/app.c:438
 msgid "_Geomagnética"
 msgstr "_Geomagnética"
 
-#: src/app.c:431
-msgid "La actividad geomagnética (4)"
-msgstr "A atividade geomagnética (4)"
+#: src/app.c:438
+msgid "La actividad geomagnética (5)"
+msgstr "A atividade geomagnética (5)"
 
-#: src/app.c:432
+#: src/app.c:439
 msgid "_Ionosfera"
 msgstr "_Ionosfera"
 
-#: src/app.c:432
-msgid "La ionosfera (5)"
-msgstr "A ionosfera (5)"
+#: src/app.c:439
+msgid "La ionosfera (6)"
+msgstr "A ionosfera (6)"
 
-#: src/app.c:433
+#: src/app.c:440
 msgid "Act_ualizar el clima espacial"
 msgstr "At_ualizar o clima espacial"
 
-#: src/app.c:433 src/climapag.c:616
+#: src/app.c:440 src/climapag.c:616
 msgid "Bajar los datos de NOAA ahora (R)"
 msgstr "Baixar os dados da NOAA agora (R)"
 
-#: src/app.c:434
+#: src/app.c:441
 msgid "_Ir a una frecuencia"
 msgstr "_Ir para uma frequência"
 
-#: src/app.c:434
+#: src/app.c:441
 msgid "Ir a una frecuencia (G)"
 msgstr "Ir para uma frequência (G)"
 
-#: src/app.c:435
+#: src/app.c:442
 msgid "_Acercar"
 msgstr "_Aproximar"
 
-#: src/app.c:435
+#: src/app.c:442
 msgid "Acercar (+)"
 msgstr "Aproximar (+)"
 
-#: src/app.c:436
+#: src/app.c:443
 msgid "A_lejar"
 msgstr "A_fastar"
 
-#: src/app.c:436
+#: src/app.c:443
 msgid "Alejar (-)"
 msgstr "Afastar (-)"
 
-#: src/app.c:437
+#: src/app.c:444
 msgid "De onda _larga a onda corta"
 msgstr "De ondas _longas a ondas curtas"
 
-#: src/app.c:437
+#: src/app.c:444
 msgid "De onda larga a onda corta (T)"
 msgstr "De ondas longas a ondas curtas (T)"
 
-#: src/app.c:438
+#: src/app.c:445
 msgid "_Todo, hasta las microondas"
 msgstr "_Tudo, até as micro-ondas"
 
-#: src/app.c:439
+#: src/app.c:446
 msgid "_Preferencias…"
 msgstr "_Preferências…"
 
-#: src/app.c:440
+#: src/app.c:447
 msgid "_Teclas"
 msgstr "_Teclas"
 
-#: src/app.c:441
+#: src/app.c:448
 msgid "_Acerca de Ionosphera"
 msgstr "_Sobre o Ionosphera"
 
-#: src/app.c:443
+#: src/app.c:450
 msgid "Visión _nocturna"
 msgstr "Visão _noturna"
 
-#: src/app.c:443
+#: src/app.c:450
 msgid "Visión nocturna (V)"
 msgstr "Visão noturna (V)"
 
-#: src/app.c:444
+#: src/app.c:451
 msgid "Pantalla _completa"
 msgstr "_Tela cheia"
 
-#: src/app.c:471
+#: src/app.c:478
 msgid "Bandas"
 msgstr "Faixas"
 
-#: src/app.c:473 src/contactos.c:565
+#: src/app.c:480 src/contactos.c:565
 msgid "Contactos"
 msgstr "Contatos"
 
-#: src/app.c:475
+#: src/app.c:481
+msgid "Mapa DX"
+msgstr "Mapa DX"
+
+#: src/app.c:483
 msgid "Actividad solar"
 msgstr "Atividade solar"
 
-#: src/app.c:476
+#: src/app.c:484
 msgid "Geomagnética"
 msgstr "Geomagnética"
 
-#: src/app.c:477
+#: src/app.c:485
 msgid "Ionosfera"
 msgstr "Ionosfera"
 
-#: src/app.c:502
+#: src/app.c:510
 msgid ""
 "uso: ionosphera [--version]\n"
 "En la terminal, sin ventana: ionosphera-bandas"
@@ -315,20 +327,20 @@ msgstr ""
 "uso: ionosphera [--version]\n"
 "No terminal, sem janela: ionosphera-bandas"
 
-#: src/app.c:506
+#: src/app.c:514
 msgid ""
 "No hay pantalla para abrir la ventana. En la terminal: ionosphera-bandas"
 msgstr "Não há tela para abrir a janela. No terminal: ionosphera-bandas"
 
-#: src/app.c:518
+#: src/app.c:526
 msgid "Armando la ventana…"
 msgstr "Montando a janela…"
 
-#: src/app.c:521
+#: src/app.c:529
 msgid "Leyendo los planes de banda…"
 msgstr "Lendo os planos de banda…"
 
-#: src/app.c:528
+#: src/app.c:536
 #, c-format
 msgid "Ionosphera %s — F1 muestra las teclas"
 msgstr "Ionosphera %s — F1 mostra as teclas"
@@ -1289,6 +1301,133 @@ msgstr "Cancelar"
 #: src/i18n.c:130
 msgid "_Aceptar"
 msgstr "_OK"
+
+#: src/mapadx.c:241
+msgid "Poné las coordenadas de tu estación: el mapa va centrado en ella."
+msgstr "Informe as coordenadas da sua estação: o mapa é centrado nela."
+
+#: src/mapadx.c:317
+msgid "N"
+msgstr "N"
+
+#: src/mapadx.c:317
+msgid "E"
+msgstr "L"
+
+#: src/mapadx.c:317
+msgid "S"
+msgstr "S"
+
+#: src/mapadx.c:317
+msgid "O"
+msgstr "O"
+
+#: src/mapadx.c:350
+msgid "Es de día"
+msgstr "É dia"
+
+#: src/mapadx.c:350
+msgid "Está en la línea gris"
+msgstr "Está na linha cinza"
+
+#: src/mapadx.c:350
+msgid "Es de noche"
+msgstr "É noite"
+
+#: src/mapadx.c:351
+#, c-format
+msgid ", el Sol a %.0f°"
+msgstr ", o Sol a %.0f°"
+
+#: src/mapadx.c:356
+#, c-format
+msgid "Sale %s, se pone %s UTC"
+msgstr "Nasce %s, se põe %s UTC"
+
+#: src/mapadx.c:356
+#, c-format
+msgid "Se pone %s, sale %s UTC"
+msgstr "Se põe %s, nasce %s UTC"
+
+#: src/mapadx.c:365
+msgid "Falta la ubicación de tu estación."
+msgstr "Falta a localização da sua estação."
+
+#: src/mapadx.c:366
+msgid "Hacé clic en el mapa, o escribí un destino."
+msgstr "Clique no mapa, ou escreva um destino."
+
+#: src/mapadx.c:374
+msgid "Camino corto"
+msgstr "Caminho curto"
+
+#: src/mapadx.c:377 src/mapadx.c:381
+#, c-format
+msgid "rumbo %.0f°, %.0f km"
+msgstr "rumo %.0f°, %.0f km"
+
+#: src/mapadx.c:378
+msgid "Camino largo"
+msgstr "Caminho longo"
+
+#: src/mapadx.c:382
+msgid "En el destino"
+msgstr "No destino"
+
+#: src/mapadx.c:384
+msgid "En tu estación"
+msgstr "Na sua estação"
+
+#: src/mapadx.c:417
+msgid ""
+"No entiendo ese destino. Un localizador (JN18), coordenadas (48.85, 2.35) o "
+"un indicativo de tus contactos con localizador."
+msgstr ""
+"Não entendo esse destino. Um localizador (JN18), coordenadas (48.85, 2.35) "
+"ou um indicativo dos seus contatos com localizador."
+
+#: src/mapadx.c:453
+#, c-format
+msgid "%s   %.1f°, %.1f°   rumbo %.0f°   %.0f km"
+msgstr "%s   %.1f°, %.1f°   rumo %.0f°   %.0f km"
+
+#: src/mapadx.c:482
+msgid "Guardar el mapa"
+msgstr "Salvar o mapa"
+
+#: src/mapadx.c:496
+#, c-format
+msgid "Mapa guardado en %s"
+msgstr "Mapa salvo em %s"
+
+#: src/mapadx.c:496
+#, c-format
+msgid "No se pudo escribir %s"
+msgstr "Não foi possível escrever %s"
+
+#: src/mapadx.c:502
+msgid "_Destino:"
+msgstr "_Destino:"
+
+#: src/mapadx.c:519
+msgid ""
+"Un localizador (JN18), coordenadas (48.85, 2.35) o un indicativo de tus "
+"contactos. Enter lo busca"
+msgstr ""
+"Um localizador (JN18), coordenadas (48.85, 2.35) ou um indicativo dos seus "
+"contatos. Enter busca"
+
+#: src/mapadx.c:527
+msgid "_Mis contactos y escuchas"
+msgstr "_Meus contatos e escutas"
+
+#: src/mapadx.c:528
+msgid "Los que tienen localizador. Azul: contactos; verde: escuchas"
+msgstr "Os que têm localizador. Azul: contatos; verde: escutas"
+
+#: src/mapadx.c:531
+msgid "_Guardar el mapa…"
+msgstr "_Salvar o mapa…"
 
 #: src/splash.c:179
 #, c-format
