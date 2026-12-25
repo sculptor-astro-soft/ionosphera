@@ -63,7 +63,6 @@ void ajustes_leer(Ajustes *a)
     if (g_key_file_load_from_file(k, p, G_KEY_FILE_NONE, NULL)) {
         a->presentacion = entero(k, "app", "presentacion", 1);
         a->clasico = entero(k, "app", "tema", 0);
-        a->nocturna = entero(k, "app", "nocturna", 0);
         a->clima_solo = entero(k, "app", "clima_solo", 0) != 0;
         char g[32];
         for (int i = 1; g_snprintf(g, sizeof g, "estacion %d", i), g_key_file_has_group(k, g); i++) {
@@ -94,7 +93,7 @@ int ajustes_guardar(const Ajustes *a)
     GKeyFile *k = g_key_file_new();
     g_key_file_set_integer(k, "app", "presentacion", a->presentacion);
     g_key_file_set_integer(k, "app", "tema", a->clasico);
-    g_key_file_set_integer(k, "app", "nocturna", a->nocturna);
+    g_key_file_remove_key(k, "app", "nocturna", NULL);
     g_key_file_set_integer(k, "app", "clima_solo", a->clima_solo);
     g_key_file_set_integer(k, "app", "estacion", a->actual + 1);
     for (guint i = 0; i < a->estaciones->len; i++) {

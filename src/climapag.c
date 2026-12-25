@@ -78,19 +78,17 @@ static void fecha(double t, const char *forma, char *b, size_t n)
 
 /* ---- dibujo ---- */
 
-typedef struct { cairo_t *cr; int noche; GtkWidget *w; } D;
+typedef struct { cairo_t *cr; GtkWidget *w; } D;
 
 static void color(D *d, double r, double g, double b)
 {
-    if (d->noche) cairo_set_source_rgb(d->cr, 0.25 + 0.65 * (0.5 * r + 0.3 * g + 0.2 * b), 0, 0);
-    else cairo_set_source_rgb(d->cr, r, g, b);
+    cairo_set_source_rgb(d->cr, r, g, b);
 }
 
-/* 0 papel, 1 tinta: de noche se invierte solo. */
+/* 0 papel, 1 tinta. */
 static void tinta(D *d, double fuerza)
 {
-    if (d->noche) cairo_set_source_rgb(d->cr, 0.1 + 0.75 * fuerza, 0, 0);
-    else cairo_set_source_rgb(d->cr, 1 - 0.92 * fuerza, 1 - 0.92 * fuerza, 1 - 0.88 * fuerza);
+    cairo_set_source_rgb(d->cr, 1 - 0.92 * fuerza, 1 - 0.92 * fuerza, 1 - 0.88 * fuerza);
 }
 
 /* alin: 0 izquierda, 1 centro, 2 derecha. y es el medio. Devuelve el ancho. */
@@ -130,8 +128,7 @@ static double parrafo(D *d, const char *t, double x, double y, double ancho, int
 static void color_nivel(D *d, int n)
 {
     static const double C[6][3] = { { 0.80, 0.90, 0.80 }, { 0.98, 0.93, 0.62 }, { 0.99, 0.82, 0.45 }, { 0.97, 0.63, 0.36 }, { 0.90, 0.40, 0.32 }, { 0.72, 0.16, 0.20 } };
-    if (d->noche) cairo_set_source_rgb(d->cr, n < 0 ? 0.08 : 0.10 + 0.09 * n, 0, 0);
-    else if (n < 0) cairo_set_source_rgb(d->cr, 0.92, 0.92, 0.91);
+    if (n < 0) cairo_set_source_rgb(d->cr, 0.92, 0.92, 0.91);
     else cairo_set_source_rgb(d->cr, C[n][0], C[n][1], C[n][2]);
 }
 
@@ -143,7 +140,7 @@ static void tarjeta(D *d, double x, double y, double w, double h, int nivel, con
     tinta(d, 0.4);
     cairo_set_line_width(d->cr, 1);
     cairo_stroke(d->cr);
-    if (!esta_viejo && nivel >= 5 && !d->noche) cairo_set_source_rgb(d->cr, 1, 1, 1); else tinta(d, 0.95);
+    if (!esta_viejo && nivel >= 5) cairo_set_source_rgb(d->cr, 1, 1, 1); else tinta(d, 0.95);
     texto(d, titulo, x + w / 2, y + 12, 11, 1, FALSE);
     texto(d, valor, x + w / 2, y + h / 2 + 1, 20, 1, TRUE);
     texto(d, abajo, x + w / 2, y + h - 11, 10, 1, FALSE);
@@ -243,7 +240,7 @@ static void grafico_kp(D *d, double x, double y, double w, double h)
         double xx = x + (q->t - t0) * px, ww = MAX(10800 * px - 1, 1), hh = MAX(q->kp / 9.5 * h, 1);
         int g = q->kp >= 4.99 ? MIN((int)(q->kp + 0.34) - 4, 5) : 0;
         cairo_rectangle(d->cr, xx, y + h - hh, ww, hh);
-        if (g || d->noche) color_nivel(d, g + (d->noche ? 2 : 0) > 5 ? 5 : g + (d->noche ? 2 : 0)); else color(d, 0.55, 0.72, 0.58);
+        if (g) color_nivel(d, g); else color(d, 0.55, 0.72, 0.58);
         cairo_fill(d->cr);
         if (q->pronostico) {
             cairo_save(d->cr);
@@ -341,8 +338,7 @@ static void mapa_absorcion(D *d, double x, double y, double w, double h, double 
             double al = 90 - geo_distancia(la + celda / 2, lo + celda / 2, la0, lo0) / RADIO_TIERRA * 57.29577951, v = haf(f, al);
             int n = 0;
             while (n < 6 && v >= PASO[n + 1]) n++;
-            if (d->noche) cairo_set_source_rgb(d->cr, al <= 0 ? 0.03 : 0.10 + 0.10 * n, 0, 0);
-            else if (al <= 0) cairo_set_source_rgb(d->cr, 0.78, 0.81, 0.87);
+            if (al <= 0) cairo_set_source_rgb(d->cr, 0.78, 0.81, 0.87);
             else cairo_set_source_rgb(d->cr, 0.98 - 0.02 * n, 0.97 - 0.11 * n, 0.90 - 0.13 * n);
             double x0 = floor(MX(lo)), x1 = floor(MX(lo + celda)), y0 = floor(MY(la + celda)), y1 = floor(MY(la));
             cairo_rectangle(d->cr, x0, y0, x1 - x0, y1 - y0);
@@ -378,7 +374,7 @@ static void mapa_absorcion(D *d, double x, double y, double w, double h, double 
         char b[24];
         if (n == 6) g_snprintf(b, sizeof b, "> %.0f MHz", PASO[6]); else g_snprintf(b, sizeof b, "%.0f–%.0f", PASO[n], PASO[n + 1]);
         cairo_rectangle(d->cr, lx + 0.5, y + h + 8.5, 13, 11);
-        if (d->noche) cairo_set_source_rgb(d->cr, 0.10 + 0.10 * n, 0, 0); else cairo_set_source_rgb(d->cr, 0.98 - 0.02 * n, 0.97 - 0.11 * n, 0.90 - 0.13 * n);
+        cairo_set_source_rgb(d->cr, 0.98 - 0.02 * n, 0.97 - 0.11 * n, 0.90 - 0.13 * n);
         cairo_fill_preserve(d->cr);
         tinta(d, 0.4);
         cairo_stroke(d->cr);
@@ -513,10 +509,10 @@ static void pagina_geo(D *d, double an, double al)
 static gboolean al_dibujar(GtkWidget *w, GdkEventExpose *e, gpointer cual)
 {
     static void (*const PAG[N_CLIMA])(D *, double, double) = { pagina_solar, pagina_geo, pagina_ionosfera };
-    D d = { gdk_cairo_create(w->window), P.a->aj.nocturna, w };
+    D d = { gdk_cairo_create(w->window), w };
     gdk_cairo_region(d.cr, e->region);
     cairo_clip(d.cr);
-    if (d.noche) cairo_set_source_rgb(d.cr, 0.03, 0, 0); else cairo_set_source_rgb(d.cr, 1, 1, 1);
+    cairo_set_source_rgb(d.cr, 1, 1, 1);
     cairo_paint(d.cr);
     PAG[GPOINTER_TO_INT(cual)](&d, w->allocation.width, w->allocation.height);
     cairo_destroy(d.cr);

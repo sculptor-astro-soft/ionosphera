@@ -72,22 +72,20 @@ const char *carril_titulo(const App *a, int c)
 
 typedef struct { double r, g, b; } Color;
 
-/* De noche, todo en rojos: se distinguen por el brillo y por el texto. */
-static Color color_modos(unsigned m, int noche)
+static Color color_modos(unsigned m)
 {
-    static const struct { unsigned bit; Color dia; double rojo; } C[] = {
-        { MODO_GUARDA, { 0.62, 0.62, 0.62 }, 0.10 }, { MODO_TODOS, { 0.96, 0.84, 0.55 }, 0.42 }, { MODO_ATV, { 0.86, 0.66, 0.80 }, 0.36 },
-        { MODO_FM | MODO_DV, { 0.76, 0.70, 0.90 }, 0.32 }, { MODO_SSB | MODO_AM, { 0.97, 0.74, 0.58 }, 0.37 }, { MODO_DIGI, { 0.66, 0.84, 0.66 }, 0.27 },
-        { MODO_CW, { 0.62, 0.78, 0.95 }, 0.20 } };
+    static const struct { unsigned bit; Color c; } C[] = {
+        { MODO_GUARDA, { 0.62, 0.62, 0.62 } }, { MODO_TODOS, { 0.96, 0.84, 0.55 } }, { MODO_ATV, { 0.86, 0.66, 0.80 } },
+        { MODO_FM | MODO_DV, { 0.76, 0.70, 0.90 } }, { MODO_SSB | MODO_AM, { 0.97, 0.74, 0.58 } }, { MODO_DIGI, { 0.66, 0.84, 0.66 } },
+        { MODO_CW, { 0.62, 0.78, 0.95 } } };
     for (guint k = 0; k < G_N_ELEMENTS(C); k++)
-        if (m & C[k].bit) return noche ? (Color){ C[k].rojo, 0, 0 } : C[k].dia;
-    return noche ? (Color){ 0.12, 0, 0 } : (Color){ 0.90, 0.90, 0.88 };
+        if (m & C[k].bit) return C[k].c;
+    return (Color){ 0.90, 0.90, 0.88 };
 }
 
 static void tinta(App *a, cairo_t *cr, double fuerza)
 {
-    if (a->aj.nocturna) cairo_set_source_rgb(cr, 0.35 + 0.5 * fuerza, 0, 0);
-    else { double v = 0.55 * (1 - fuerza) + 0.08; cairo_set_source_rgb(cr, v, v, v + 0.04); }
+    { double v = 0.55 * (1 - fuerza) + 0.08; cairo_set_source_rgb(cr, v, v, v + 0.04); }
 }
 
 /* Un texto; devuelve su ancho. En x se centra si `centro`. No dibuja si no entra en `lugar` (0: siempre). */
@@ -160,7 +158,7 @@ static int bloque(App *a, cairo_t *cr, const Fila *f, double y, double alto, Col
         cairo_path_t *borde = cairo_copy_path(cr);
         cairo_new_path(cr);
         for (double d = floor(x / 8) * 8 - alto; d < x + w; d += 8) { cairo_move_to(cr, d, y + alto); cairo_line_to(cr, d + alto, y); }
-        if (a->aj.nocturna) cairo_set_source_rgba(cr, 0, 0, 0, 0.45); else cairo_set_source_rgba(cr, 1, 1, 1, 0.5);
+        cairo_set_source_rgba(cr, 1, 1, 1, 0.5);
         cairo_set_line_width(cr, 2);
         cairo_stroke(cr);
         cairo_restore(cr);
@@ -168,12 +166,12 @@ static int bloque(App *a, cairo_t *cr, const Fila *f, double y, double alto, Col
         cairo_path_destroy(borde);
     }
     if (w > 4) {
-        if (a->aj.nocturna) cairo_set_source_rgb(cr, 0.45, 0, 0); else cairo_set_source_rgba(cr, 0, 0, 0, 0.35);
+        cairo_set_source_rgba(cr, 0, 0, 0, 0.35);
         cairo_set_line_width(cr, 1);
         cairo_stroke(cr);
     } else cairo_new_path(cr);
     double v0 = MAX(x0, 0), v1 = MIN(x1, ancho(a));      /* el texto, en el medio de lo que se ve */
-    if (a->aj.nocturna) cairo_set_source_rgb(cr, 1, 0.25, 0.2); else cairo_set_source_rgb(cr, 0.08, 0.08, 0.12);
+    cairo_set_source_rgb(cr, 0.08, 0.08, 0.12);
     if (v1 - v0 < 5) return 0;
     if (escribir(a, cr, largo, (v0 + v1) / 2, y + alto / 2, 11, 1, v1 - v0, FALSE) > 0) return 1;
     return corto && *corto && escribir(a, cr, corto, (v0 + v1) / 2, y + alto / 2, 11, 1, v1 - v0, FALSE) > 0;
@@ -182,7 +180,7 @@ static int bloque(App *a, cairo_t *cr, const Fila *f, double y, double alto, Col
 static double dibujar_carril(App *a, cairo_t *cr, int c, double y)
 {
     Carril *k = &a->carril[c];
-    int noche = a->aj.nocturna, tramos = 0;
+    int tramos = 0;
     tinta(a, cr, 1);
     double w = escribir(a, cr, carril_titulo(a, c), 6, y + TITULO / 2.0, 12, 0, 0, TRUE);
     tinta(a, cr, 0.5);
@@ -207,8 +205,7 @@ static double dibujar_carril(App *a, cairo_t *cr, int c, double y)
         return y + ALTO_BANDA + SEPARA;
     }
     const Plan *p = &k->plan;
-    Color base = noche ? (Color){ c == CARRIL_UIT ? 0.30 : 0.22, 0, 0 }
-               : c == CARRIL_UIT ? (Color){ 0.90, 0.80, 0.52 } : (Color){ 0.70, 0.78, 0.88 };
+    Color base = c == CARRIL_UIT ? (Color){ 0.90, 0.80, 0.52 } : (Color){ 0.70, 0.78, 0.88 };
     double libre = 0;
     y += NOMBRES;
     for (int i = 0; i < p->n; i++) {
@@ -234,7 +231,7 @@ static double dibujar_carril(App *a, cairo_t *cr, int c, double y)
             double x0 = x_de(a, (double)f->desde), x1 = x_de(a, (double)f->hasta);
             if (x1 < 0 || x0 > ancho(a)) continue;
             char *m = texto_modos(f->modos);
-            bloque(a, cr, f, y, ALTO_TRAMO, color_modos(f->modos, noche), m, NULL, f->modos == MODO_GUARDA);
+            bloque(a, cr, f, y, ALTO_TRAMO, color_modos(f->modos), m, NULL, f->modos == MODO_GUARDA);
             g_free(m);
         }
         y += ALTO_TRAMO;
@@ -247,7 +244,7 @@ static void leyenda(App *a, cairo_t *cr, double y)
     static const unsigned M[] = { MODO_CW, MODO_DIGI, MODO_SSB, MODO_FM | MODO_DV, MODO_ATV, MODO_TODOS, MODO_GUARDA };
     double x = 8;
     for (guint k = 0; k < G_N_ELEMENTS(M); k++) {
-        Color c = color_modos(M[k], a->aj.nocturna);
+        Color c = color_modos(M[k]);
         char *t = M[k] == MODO_GUARDA ? g_strdup(_("guarda")) : texto_modos(M[k]);
         cairo_rectangle(cr, x + 0.5, y - 5.5, 12, 11);
         cairo_set_source_rgb(cr, c.r, c.g, c.b);
@@ -267,7 +264,7 @@ static void raya(App *a, cairo_t *cr, Hz f, double fuerza, double abajo)
 {
     double x = floor(x_de(a, (double)f)) + 0.5;
     if (!f || x < 0 || x > ancho(a)) return;
-    if (a->aj.nocturna) cairo_set_source_rgba(cr, 1, 0.2, 0.1, fuerza); else cairo_set_source_rgba(cr, 0.8, 0.1, 0.05, fuerza);
+    cairo_set_source_rgba(cr, 0.8, 0.1, 0.05, fuerza);
     cairo_set_line_width(cr, 1.4);
     cairo_move_to(cr, x, REGLA - 9);
     cairo_line_to(cr, x, abajo);
@@ -279,7 +276,7 @@ static gboolean al_dibujar(GtkWidget *w, GdkEventExpose *e, App *a)
     cairo_t *cr = gdk_cairo_create(w->window);
     gdk_cairo_region(cr, e->region);
     cairo_clip(cr);
-    if (a->aj.nocturna) cairo_set_source_rgb(cr, 0.03, 0, 0); else cairo_set_source_rgb(cr, 1, 1, 1);
+    cairo_set_source_rgb(cr, 1, 1, 1);
     cairo_paint(cr);
     dibujar_regla(a, cr);
     double y = REGLA + SEPARA;
