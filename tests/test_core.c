@@ -3,6 +3,7 @@
 #include "../core/bandas.h"
 #include "../core/clima.h"
 #include "../core/estacion.h"
+#include "../core/contacto.h"
 #include "../core/geo.h"
 
 #include <locale.h>
@@ -297,6 +298,75 @@ static void clima(void)
     clima_liberar(&c);
 }
 
+/* ---- el registro de contactos ---- */
+
+static void registro(void)
+{
+    Contacto c = { NULL, 0 };
+    char f[9], h[7];
+    int mal;
+    contacto_poner(&c, "call", "CX0TEST");
+    contacto_poner(&c, "QSO_DATE", "20261225");
+    contacto_poner(&c, "TIME_ON", "1530");
+    contacto_poner_frecuencia(&c, 14250500);
+    VER(!strcmp(contacto_dar(&c, "CALL"), "CX0TEST") && !strcmp(contacto_dar(&c, "FREQ"), "14.2505") && !strcmp(contacto_dar(&c, "BAND"), "20m") && !*contacto_dar(&c, "NAME"));
+    VER(contacto_frecuencia(&c) == 14250500 && contacto_hora(&c) == 1798212600);
+    contacto_poner_frecuencia(&c, 14000000);
+    VER(!strcmp(contacto_dar(&c, "FREQ"), "14.0") && contacto_frecuencia(&c) == 14000000);
+    contacto_poner_frecuencia(&c, 9330000);
+    VER(!*contacto_dar(&c, "BAND") && c.n == 4);
+    contacto_poner(&c, "TIME_ON", "2561");
+    VER(isnan(contacto_hora(&c)));
+    contacto_poner(&c, "TIME_ON", "153000");
+    contacto_poner(&c, "NAME", "José Peña");
+    contacto_poner(&c, "NOTES", "una línea\ny <otra>");
+    contacto_poner(&c, "APP_OTRO_COSA", "7");
+
+    VER(adif_fecha("25/12/2026", f) && !strcmp(f, "20261225") && adif_fecha("2026-1-5", f) && !strcmp(f, "20260105") && adif_fecha("20240229", f));
+    VER(!adif_fecha("29/02/2026", f) && !adif_fecha("25/12/26", f) && !adif_fecha("", f) && !adif_fecha("hoy", f) && !adif_fecha("31/11/2026", f) && !adif_fecha("1/2/3/2026", f));
+    VER(adif_hora("21:05", h) && !strcmp(h, "2105") && adif_hora("9:05", h) && !strcmp(h, "0905") && adif_hora("0905", h) && adif_hora("21:05:30", h) && !strcmp(h, "210530"));
+    VER(!adif_hora("24:00", h) && !adif_hora("9", h) && !adif_hora("21:5x", h) && !adif_hora("", h) && !adif_hora("21:0", h));
+
+    /* Ida y vuelta: nada se pierde, ni los campos de otro programa. */
+    Registro r = { NULL, 0 }, q = { NULL, 0 };
+    const char *ruta = "/tmp/ionosphera-prueba.adi";
+    registro_agregar(&r, contacto_copiar(&c));
+    VER(registro_guardar(&r, ruta, "0", 0) && registro_leer(&q, ruta, &mal) == 1 && mal == 0 && q.n == 1 && contacto_igual(&q.v[0], &c));
+    registro_liberar(&q);
+    VER(registro_guardar(&r, ruta, "0", 1) && registro_leer(&q, ruta, &mal) == 1 && !strcmp(contacto_dar(&q.v[0], "NAME"), "Jose Pena"));
+    registro_liberar(&q);
+    remove(ruta);
+    VER(registro_leer(&q, ruta, &mal) == 0 && registro_leer(&q, "/tmp", &mal) == -1);
+
+    /* Lo que escriben otros: sin encabezado, minúsculas, con tipo, latin-1, y el largo en letras en vez de bytes. */
+#define ADI(t) registro_leer_texto(&q, t, sizeof t - 1, &mal)
+    VER(ADI("<call:6>WN4AZY<band:3>20M<mode:4>RTTY<qso_date:8:d>19960513<time_on:4>1305<eor>\r\n<call:5>N6MRQ<eor>") == 2 && mal == 0 && !strcmp(contacto_dar(&q.v[0], "MODE"), "RTTY") && contacto_hora(&q.v[0]) == 831992700);
+    VER(ADI("hola <adif_ver:5>3.1.0 <eoh>\n<CALL:3>AAA <NAME:4>Jos\xE9 <EOR>") == 1 && !strcmp(contacto_dar(&q.v[2], "NAME"), "José"));
+    VER(ADI("x<EOH><NAME:4>José <QTH:6>Buceo  <EOR>") == 1 && !strcmp(contacto_dar(&q.v[3], "NAME"), "José") && !strcmp(contacto_dar(&q.v[3], "QTH"), "Buceo"));
+    VER(ADI("x<EOH><CALL:3>AAA<EOR><CALL:3>BBB<NAME:50>cortado") == 1 && mal == 1);
+    VER(ADI("un texto cualquiera") == -1 && ADI("<html><body>no</body></html>") == -1 && ADI("solo encabezado<EOH>") == 0);
+    VER(ADI("<CALL:-3>AAA<CALL:99999999999>B<CALL:0><EOR>") == 0);
+
+    /* Unir no repite. */
+    registro_agregar(&q, contacto_copiar(&c));
+    int antes = q.n;
+    Contacto d = contacto_copiar(&c);
+    contacto_poner(&d, "TIME_ON", "1530");          /* el mismo minuto, sin los segundos */
+    Registro o = { NULL, 0 };
+    registro_agregar(&o, d);
+    d = contacto_copiar(&c);
+    contacto_poner_frecuencia(&d, 21000000);
+    registro_agregar(&o, d);
+    VER(registro_unir(&q, &o) == 1 && q.n == antes + 1 && o.n == 0);
+    for (int k = 0; k < 200; k++) registro_agregar(&q, contacto_copiar(&c));
+    for (int k = 0; k < 150; k++) registro_quitar(&q, k % 5);
+    for (int k = 0; k < 100; k++) registro_agregar(&q, contacto_copiar(&c));
+    VER(q.n == antes + 151);
+    registro_liberar(&q);
+    registro_liberar(&r);
+    contacto_liberar(&c);
+}
+
 int main(void)
 {
     /* Con coma decimal en el sistema, si está, tiene que dar lo mismo. */
@@ -311,6 +381,7 @@ int main(void)
     setlocale(LC_NUMERIC, "C");      /* json.c lee con strtod: el programa también fija el punto, en i18n_init */
     geometria();
     clima();
+    registro();
     printf("%d comprobaciones, %d mal\n", hechas, malas);
     return malas != 0;
 }

@@ -38,6 +38,16 @@ Una regla de frecuencias, de 100 kHz a 100 GHz, con tres planes uno debajo del o
 
 **Es orientativo: antes de transmitir, consultá la norma de tu país.**
 
+### Contactos
+
+Cada contacto o escucha es una ficha en la lista de la izquierda: indicativo o emisora, fecha y hora en UTC, frecuencia,
+modo, reportes, nombre, lugar, localizador, QSL y notas.
+
+- Con el localizador da la distancia y el rumbo desde tu estación, por el camino corto y por el largo.
+- Al escribir un indicativo avisa si ya lo tenés en otra ficha.
+- El registro es un archivo ADIF, el formato que usan los programas de radio. Se importa sin repetir y se exporta desde el
+  menú **Archivo**. Los campos que Ionosphera no usa se conservan.
+
 ### Clima espacial
 
 Tres pestañas, con los datos del Space Weather Prediction Center de NOAA:
@@ -102,7 +112,9 @@ Sin instalar, hay que decirle dónde están los datos: `IONO_DATOS=data ./ionosp
 | Tecla | Qué hace |
 |---|---|
 | G | ir a una frecuencia: `7150`, `14.2 MHz`, `10.1 GHz` |
-| 1 a 4 | las pestañas |
+| 1 a 5 | las pestañas |
+| C | anotar un contacto o una escucha |
+| Ctrl+S | guardar la ficha |
 | R | actualizar el clima espacial |
 | E, N | editar mi estación, una nueva |
 | Ctrl+O | cargar un plan de banda |
@@ -116,6 +128,8 @@ Sin instalar, hay que decirle dónde están los datos: `IONO_DATOS=data ./ionosp
 
 - `~/.config/ionosphera/desktop.ini`: tus estaciones y preferencias.
 - `~/.config/ionosphera/bandas/`: los planes que cargaste.
+- `~/.local/share/ionosphera/contactos.adi`: tus contactos y escuchas. `contactos.adi.anterior` es la copia anterior al último
+  uso en que lo cambiaste.
 - `~/.cache/ionosphera/noaa/`: los últimos datos de NOAA.
 - Lee, sin cambiarlos, los lugares del perfil común (`~/.config/sculptor-astro-soft/profile.json`), para no volver a
   escribirlos.
@@ -137,6 +151,7 @@ impiden usarlo.
 - **Uruguay:** URSEC, Reglamento del Servicio de Radioaficionados, anexo a la Resolución 322/022.
 - **Clima espacial:** NOAA Space Weather Prediction Center, [services.swpc.noaa.gov](https://services.swpc.noaa.gov/)
   (dominio público). Absorción: [documentación de D-RAP](https://www.spaceweather.gov/content/global-d-region-absorption-prediction-documentation).
+- **Registro:** formato [ADIF](https://adif.org) 3.1.6.
 - **Costas:** Natural Earth (dominio público).
 - **Países:** nombres de Unicode CLDR (© Unicode, Inc., Unicode License). La región de cada uno sale de las líneas del
   Reglamento de Radiocomunicaciones.

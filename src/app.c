@@ -3,6 +3,7 @@
 #include "app.h"
 #include "app_icon.h"
 #include "climapag.h"
+#include "contactos.h"
 #include "i18n.h"
 #include "sculptor_icons.h"
 #include "splash.h"
@@ -149,6 +150,7 @@ void app_estacion_cambio(App *a)
     gtk_action_set_sensitive(gtk_action_group_get_action(a->acciones, "QuitarPlan"), a->carril[CARRIL_PAIS].propio);
     app_elegir(a, a->cursor);
     clima_redibujar();
+    contactos_estacion_cambio();
     if (a->carril[CARRIL_PAIS].hay < 0) app_estado(a, "%s", a->carril[CARRIL_PAIS].err);
 }
 
@@ -167,7 +169,7 @@ void app_elegir(App *a, Hz f)
 
 /* ---- las pestañas ---- */
 
-/* La lista de bandas y el zoom son de la regla. */
+/* Cada pestaña muestra lo suyo a la izquierda y en la barra. */
 static void al_pasar(GtkNotebook *n, gpointer hoja, guint k, App *a)
 {
     static const char *const DE_BANDAS[] = { "Mas", "Menos", "Todo", "Espectro" };
@@ -176,11 +178,18 @@ static void al_pasar(GtkNotebook *n, gpointer hoja, guint k, App *a)
         gtk_action_set_sensitive(x, k == PAG_BANDAS);         /* para las teclas */
         gtk_action_set_visible(x, k == PAG_BANDAS);
     }
+    gtk_action_set_sensitive(gtk_action_group_get_action(a->acciones, "GuardarFicha"), k == PAG_CONTACTOS);
     if (k == PAG_BANDAS) gtk_widget_show(a->lista_caja); else gtk_widget_hide(a->lista_caja);
+    if (k == PAG_CONTACTOS) gtk_widget_show(a->fichas); else gtk_widget_hide(a->fichas);
 }
 
 static void ir_a(App *a, int k) { gtk_notebook_set_current_page(GTK_NOTEBOOK(a->paginas), k); }
 static void ac_p_bandas(GtkAction *x, App *a) { ir_a(a, PAG_BANDAS); }
+static void ac_p_contactos(GtkAction *x, App *a) { ir_a(a, PAG_CONTACTOS); }
+static void ac_contacto(GtkAction *x, App *a) { ir_a(a, PAG_CONTACTOS); contactos_nuevo(a); }
+static void ac_guardar_ficha(GtkAction *x, App *a) { contactos_guardar(); }
+static void ac_importar(GtkAction *x, App *a) { ir_a(a, PAG_CONTACTOS); contactos_importar(a); }
+static void ac_exportar(GtkAction *x, App *a) { contactos_exportar(a); }
 static void ac_p_solar(GtkAction *x, App *a) { ir_a(a, PAG_SOLAR); }
 static void ac_p_geo(GtkAction *x, App *a) { ir_a(a, PAG_GEO); }
 static void ac_p_iono(GtkAction *x, App *a) { ir_a(a, PAG_IONO); }
@@ -201,7 +210,8 @@ static void ac_quitar_plan(GtkAction *x, App *a) { dialogo_quitar_plan(a); }
 static void ac_pref(GtkAction *x, App *a) { dialogo_preferencias(a); aplicar_tema(a); }
 static void ac_teclas(GtkAction *x, App *a) { dialogo_teclas(a); }
 static void ac_acerca(GtkAction *x, App *a) { dialogo_acerca(a); }
-static void ac_salir(GtkAction *x, App *a) { gtk_main_quit(); }
+static void ac_salir(GtkAction *x, App *a) { if (contactos_puede_salir()) gtk_main_quit(); }
+static gboolean al_cerrar(GtkWidget *w, GdkEvent *e, App *a) { return !contactos_puede_salir(); }
 static void ac_ir(GtkAction *x, App *a) { ir_a(a, PAG_BANDAS); gtk_widget_grab_focus(a->entrada); }
 
 static void ac_noche(GtkToggleAction *x, App *a)
@@ -279,11 +289,11 @@ static gboolean al_teclear(GtkWidget *w, GdkEventKey *e, App *a)
 {
     GtkWidget *foco = gtk_window_get_focus(GTK_WINDOW(w));
     if (e->state & (GDK_CONTROL_MASK | GDK_MOD1_MASK)) return FALSE;
-    if (foco && GTK_IS_ENTRY(foco)) {
-        if (e->keyval == GDK_Escape) { gtk_widget_grab_focus(a->area); return TRUE; }
+    if (foco && (GTK_IS_ENTRY(foco) || GTK_IS_TEXT_VIEW(foco))) {
+        if (e->keyval == GDK_Escape) { gtk_window_set_focus(GTK_WINDOW(w), NULL); return TRUE; }
         return FALSE;
     }
-    static const struct { guint k; const char *ac; } K[] = { { '1', "PBandas" }, { '2', "PSolar" }, { '3', "PGeo" }, { '4', "PIono" }, { 'r', "Actualizar" }, { 'g', "Ir" }, { 'e', "Editar" }, { 'n', "Nueva" }, { 't', "Todo" }, { 'v', "Noche" },
+    static const struct { guint k; const char *ac; } K[] = { { '1', "PBandas" }, { '2', "PContactos" }, { '3', "PSolar" }, { '4', "PGeo" }, { '5', "PIono" }, { 'c', "Contacto" }, { 'r', "Actualizar" }, { 'g', "Ir" }, { 'e', "Editar" }, { 'n', "Nueva" }, { 't', "Todo" }, { 'v', "Noche" },
         { GDK_F12, "Noche" }, { '+', "Mas" }, { '=', "Mas" }, { GDK_KP_Add, "Mas" }, { '-', "Menos" }, { GDK_KP_Subtract, "Menos" } };
     guint k = gdk_keyval_to_lower(e->keyval);
     for (guint i = 0; i < G_N_ELEMENTS(K); i++)
@@ -295,9 +305,9 @@ static gboolean al_teclear(GtkWidget *w, GdkEventKey *e, App *a)
 
 static const char UI[] =
     "<ui><menubar name='M'>"
-    "<menu action='MArchivo'><menuitem action='Cargar'/><menuitem action='Copiar'/><menuitem action='QuitarPlan'/><separator/><menuitem action='Salir'/></menu>"
+    "<menu action='MArchivo'><menuitem action='Cargar'/><menuitem action='Copiar'/><menuitem action='QuitarPlan'/><separator/><menuitem action='Contacto'/><menuitem action='GuardarFicha'/><menuitem action='Importar'/><menuitem action='Exportar'/><separator/><menuitem action='Salir'/></menu>"
     "<menu action='MEstacion'><menuitem action='Nueva'/><menuitem action='Editar'/></menu>"
-    "<menu action='MVer'><menuitem action='PBandas'/><menuitem action='PSolar'/><menuitem action='PGeo'/><menuitem action='PIono'/><menuitem action='Actualizar'/><separator/><menuitem action='Ir'/><separator/><menuitem action='Mas'/><menuitem action='Menos'/><menuitem action='Todo'/><menuitem action='Espectro'/>"
+    "<menu action='MVer'><menuitem action='PBandas'/><menuitem action='PContactos'/><menuitem action='PSolar'/><menuitem action='PGeo'/><menuitem action='PIono'/><menuitem action='Actualizar'/><separator/><menuitem action='Ir'/><separator/><menuitem action='Mas'/><menuitem action='Menos'/><menuitem action='Todo'/><menuitem action='Espectro'/>"
     "<separator/><menuitem action='Noche'/><menuitem action='Completa'/></menu>"
     "<menu action='MPref'><menuitem action='Pref'/></menu>"
     "<menu action='MAyuda'><menuitem action='Teclas'/><menuitem action='Acerca'/></menu></menubar>"
@@ -368,6 +378,11 @@ static GtkWidget *armar_izquierda(App *a)
     g_signal_connect(gtk_tree_view_get_selection(GTK_TREE_VIEW(a->lista)), "changed", G_CALLBACK(al_banda), a);
     a->lista_caja = con_barras(a->lista, 0);
     gtk_box_pack_start(GTK_BOX(v), a->lista_caja, TRUE, TRUE, 0);
+    a->fichas = contactos_lista(a);
+    gtk_widget_show_all(a->fichas);
+    gtk_widget_hide(a->fichas);
+    gtk_widget_set_no_show_all(a->fichas, TRUE);
+    gtk_box_pack_start(GTK_BOX(v), a->fichas, TRUE, TRUE, 0);
     gtk_widget_set_size_request(v, 335, -1);
     return v;
 }
@@ -407,9 +422,14 @@ static void armar(App *a)
         { "Nueva", GTK_STOCK_ADD, N_("_Nueva estación…"), NULL, N_("Agregar una estación (N)"), G_CALLBACK(ac_nueva) },
         { "Editar", "io-estacion", N_("_Editar mi estación…"), NULL, N_("Editar mi estación (E)"), G_CALLBACK(ac_editar) },
         { "PBandas", NULL, N_("_Bandas"), NULL, N_("Los planes de banda (1)"), G_CALLBACK(ac_p_bandas) },
-        { "PSolar", NULL, N_("Actividad _solar"), NULL, N_("La actividad solar (2)"), G_CALLBACK(ac_p_solar) },
-        { "PGeo", NULL, N_("_Geomagnética"), NULL, N_("La actividad geomagnética (3)"), G_CALLBACK(ac_p_geo) },
-        { "PIono", NULL, N_("_Ionosfera"), NULL, N_("La ionosfera (4)"), G_CALLBACK(ac_p_iono) },
+        { "PContactos", NULL, N_("Con_tactos"), NULL, N_("Mis contactos y escuchas (2)"), G_CALLBACK(ac_p_contactos) },
+        { "Contacto", GTK_STOCK_ADD, N_("_Ficha de contacto nueva"), "", N_("Anotar un contacto o una escucha (C)"), G_CALLBACK(ac_contacto) },
+        { "GuardarFicha", GTK_STOCK_SAVE, N_("G_uardar la ficha"), "<control>S", N_("Guardar la ficha (Ctrl+S)"), G_CALLBACK(ac_guardar_ficha) },
+        { "Importar", NULL, N_("_Importar contactos (ADIF)…"), NULL, NULL, G_CALLBACK(ac_importar) },
+        { "Exportar", NULL, N_("_Exportar contactos (ADIF)…"), NULL, NULL, G_CALLBACK(ac_exportar) },
+        { "PSolar", NULL, N_("Actividad _solar"), NULL, N_("La actividad solar (3)"), G_CALLBACK(ac_p_solar) },
+        { "PGeo", NULL, N_("_Geomagnética"), NULL, N_("La actividad geomagnética (4)"), G_CALLBACK(ac_p_geo) },
+        { "PIono", NULL, N_("_Ionosfera"), NULL, N_("La ionosfera (5)"), G_CALLBACK(ac_p_iono) },
         { "Actualizar", GTK_STOCK_REFRESH, N_("Act_ualizar el clima espacial"), NULL, N_("Bajar los datos de NOAA ahora (R)"), G_CALLBACK(ac_actualizar) },
         { "Ir", GTK_STOCK_JUMP_TO, N_("_Ir a una frecuencia"), NULL, N_("Ir a una frecuencia (G)"), G_CALLBACK(ac_ir) },
         { "Mas", GTK_STOCK_ZOOM_IN, N_("_Acercar"), NULL, N_("Acercar (+)"), G_CALLBACK(ac_mas) },
@@ -426,6 +446,7 @@ static void armar(App *a)
     gtk_window_set_title(GTK_WINDOW(a->win), "Ionosphera");
     gtk_window_set_default_size(GTK_WINDOW(a->win), 1180, 680);
     g_signal_connect(a->win, "destroy", G_CALLBACK(gtk_main_quit), NULL);
+    g_signal_connect(a->win, "delete-event", G_CALLBACK(al_cerrar), a);
     a->acciones = gtk_action_group_new("main");
     gtk_action_group_set_translation_domain(a->acciones, GETTEXT_PACKAGE);
     gtk_action_group_add_actions(a->acciones, E, G_N_ELEMENTS(E), a);
@@ -446,14 +467,17 @@ static void armar(App *a)
     gtk_paned_pack2(GTK_PANED(hp), nb, TRUE, FALSE);
     gtk_box_pack_start(GTK_BOX(h), vista_crear(a), TRUE, TRUE, 0);
     gtk_box_pack_start(GTK_BOX(h), armar_derecha(a), FALSE, FALSE, 0);
+    gtk_widget_show_all(h);                /* el cuaderno empieza en la primera página visible */
     gtk_notebook_append_page(GTK_NOTEBOOK(nb), h, gtk_label_new(_("Bandas")));
+    a->estado = gtk_statusbar_new();
+    gtk_notebook_append_page(GTK_NOTEBOOK(nb), contactos_pagina(a), gtk_label_new(_("Contactos")));
     clima_empezar(a);
     gtk_notebook_append_page(GTK_NOTEBOOK(nb), clima_crear(CLIMA_SOLAR), gtk_label_new(_("Actividad solar")));
     gtk_notebook_append_page(GTK_NOTEBOOK(nb), clima_crear(CLIMA_GEO), gtk_label_new(_("Geomagnética")));
     gtk_notebook_append_page(GTK_NOTEBOOK(nb), clima_crear(CLIMA_IONO), gtk_label_new(_("Ionosfera")));
     gtk_notebook_set_scrollable(GTK_NOTEBOOK(nb), TRUE);
     g_signal_connect(nb, "switch-page", G_CALLBACK(al_pasar), a);
-    a->estado = gtk_statusbar_new();
+    gtk_action_set_sensitive(gtk_action_group_get_action(a->acciones, "GuardarFicha"), FALSE);
     gtk_box_pack_start(GTK_BOX(v), a->estado, FALSE, FALSE, 0);
     g_signal_connect(a->win, "key-press-event", G_CALLBACK(al_teclear), a);
     sculptor_toolbar_apply(a->barra, a->aj.nocturna);
