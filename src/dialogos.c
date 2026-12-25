@@ -447,7 +447,7 @@ void dialogo_preferencias(App *a)
 void dialogo_teclas(App *a)
 {
     static const char *const K[][2] = {
-        { "1  2  3  4", N_("Bandas, actividad solar, geomagnética, ionosfera") }, { "R", N_("Actualizar el clima espacial") }, { "G", N_("Ir a una frecuencia") }, { "E", N_("Editar mi estación") }, { "N", N_("Una estación nueva") }, { "Ctrl+O", N_("Cargar un plan de banda") },
+        { "1 … 5", N_("Las pestañas") }, { "C", N_("Anotar un contacto o una escucha") }, { "Ctrl+S", N_("Guardar la ficha") }, { "R", N_("Actualizar el clima espacial") }, { "G", N_("Ir a una frecuencia") }, { "E", N_("Editar mi estación") }, { "N", N_("Una estación nueva") }, { "Ctrl+O", N_("Cargar un plan de banda") },
         { "+  -", N_("Acercar y alejar (también la rueda del mouse)") }, { "←  →", N_("Correr la regla (también arrastrando)") },
         { "T", N_("De onda larga a onda corta") }, { "V, F12", N_("Visión nocturna") }, { "F11", N_("Pantalla completa") },
         { "Ctrl+P", N_("Preferencias") }, { "Ctrl+Q", N_("Salir") }, { "F1", N_("Esta lista") } };

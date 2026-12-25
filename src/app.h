@@ -16,7 +16,7 @@ typedef struct {
     int       actual;          /* índice; -1 si no hay */
 } Ajustes;
 
-enum { PAG_BANDAS, PAG_SOLAR, PAG_GEO, PAG_IONO, N_PAGINAS };
+enum { PAG_BANDAS, PAG_CONTACTOS, PAG_SOLAR, PAG_GEO, PAG_IONO, N_PAGINAS };
 
 enum { CARRIL_UIT, CARRIL_IARU, CARRIL_PAIS, N_CARRILES };
 
@@ -29,7 +29,7 @@ typedef struct {
 } Carril;
 
 typedef struct {
-    GtkWidget *win, *barra, *estado, *area, *entrada, *ficha, *resumen, *combo, *lista, *lista_caja, *paginas;
+    GtkWidget *win, *barra, *estado, *area, *entrada, *ficha, *resumen, *combo, *lista, *lista_caja, *fichas, *paginas;
     GtkWidget *b_editar, *b_quitar;
     GtkTreeStore   *bandas;
     GtkActionGroup *acciones;
