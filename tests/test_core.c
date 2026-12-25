@@ -6,6 +6,7 @@
 #include "../core/estacion.h"
 #include "../core/contacto.h"
 #include "../core/geo.h"
+#include "../core/noticias.h"
 
 #include <locale.h>
 #include <math.h>
@@ -401,6 +402,41 @@ static void registro(void)
     contacto_liberar(&c);
 }
 
+/* ---- los feeds de noticias ---- */
+
+static void noticias(void)
+{
+    Feed f;
+    char *t;
+#define LEE(x) feed_leer_texto(x, sizeof x - 1, &f)
+    VER(LEE("<?xml version=\"1.0\"?><rss version=\"2.0\"><channel><title>Un sitio</title><link>https://a.example/</link>"
+            "<item><title>A &amp; B &#8211; &lt;b&gt;C&lt;/b&gt;</title><link> https://a.example/1?x=1&amp;y=2 </link><pubDate>Fri, 25 Dec 2026 17:12:26 +0000</pubDate>"
+            "<description><![CDATA[<p>Uno <a href=\"x>y\">dos</a></p><p>tres</p><p>La entrada <a href=\"z\">A</a> se publicó primero en <a>Un sitio</a>.</p>]]></description>"
+            "<enclosure url=\"https://a.example/a.mp3\" length=\"15717772\" type=\"audio/mpeg\"/></item>"
+            "<item><title><![CDATA[Con </item> adentro]]></title><link>javascript:alert(1)</link></item></channel></rss>"));
+    VER(!strcmp(f.nombre, "Un sitio") && f.n == 2 && !strcmp(f.v[0].titulo, "A & B – C") && !strcmp(f.v[0].enlace, "https://a.example/1?x=1&y=2"));
+    VER(f.v[0].t == 1798218746 && !strcmp(f.v[0].resumen, "Uno dos tres") && a_menos(f.v[0].audio_mb, 15.717772, 1e-9) && !strcmp(f.v[0].audio, "https://a.example/a.mp3"));
+    VER(!strcmp(f.v[1].titulo, "Con adentro") && !*f.v[1].enlace && isnan(f.v[1].t) && !*f.v[1].audio);
+    feed_liberar(&f);
+    VER(LEE("<feed xmlns=\"http://www.w3.org/2005/Atom\"><title>At</title><entry><title type=\"html\">Hola</title><link rel=\"self\" href=\"https://b.example/self\"/>"
+            "<link rel='alternate' href='https://b.example/h'/><updated>2026-12-25T14:12:26-03:00</updated><summary>res</summary></entry></feed>"));
+    VER(f.n == 1 && !strcmp(f.v[0].enlace, "https://b.example/h") && f.v[0].t == 1798218746 && !strcmp(f.v[0].resumen, "res"));
+    feed_liberar(&f);
+    VER(!LEE("<html><body>404</body></html>") && !LEE("") && !LEE("<rss><channel><item><title>cortado"));
+    VER(LEE("<rss><channel></channel></rss>") && f.n == 0);
+    feed_liberar(&f);
+
+    VER(leer_fecha_feed("Thu, 24 Dec 2026 08:17:00 -0600") == 1798121820 && leer_fecha_feed("24 Dec 2026 14:17 GMT") == 1798121820 && leer_fecha_feed("Thu, 24 Dec 26 09:17:00 EST") == 1798121820);
+    VER(leer_fecha_feed("2026-12-24T14:17:00.250Z") == 1798121820 && isnan(leer_fecha_feed("ayer")) && isnan(leer_fecha_feed("")) && isnan(leer_fecha_feed("32 Foo 2026 10:00:00")));
+    static const struct { const char *h, *r; } H[] = { { "a&nbsp;&nbsp;b", "a b" }, { "x<br>y", "x y" }, { "<script>malo()</script>bien", "bien" }, { "1 < 2 & 3", "1 < 2 & 3" }, { "&noexiste; &#x41;", "&noexiste; A" },
+        { "Jos\xE9", "José" }, { "<b>ne</b>gro", "negro" }, { "roto <a href=", "roto" }, { "&#0;&#xD800;x", "x" } };
+    for (size_t k = 0; k < sizeof H / sizeof *H; k++) { t = html_a_texto(H[k].h, strlen(H[k].h), 200); VER(!strcmp(t, H[k].r)); free(t); }
+    t = html_a_texto("ñandú ñandú ñandú", strlen("ñandú ñandú ñandú"), 14);
+    VER(strlen(t) <= 14 && strstr(t, "…"));
+    free(t);
+    VER(enlace_vale("https://a.example/x") && !enlace_vale("file:///etc/passwd") && !enlace_vale("-x http://a.b") && !enlace_vale("https://a.example/x y") && !enlace_vale("http://"));
+}
+
 int main(void)
 {
     /* Con coma decimal en el sistema, si está, tiene que dar lo mismo. */
@@ -418,6 +454,7 @@ int main(void)
     salidas();
     antenas();
     registro();
+    noticias();
     printf("%d comprobaciones, %d mal\n", hechas, malas);
     return malas != 0;
 }

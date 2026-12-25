@@ -86,6 +86,14 @@ Las medidas salen de tablas calculadas con NEC-2 en el vacío (`tools/nec/tablas
 calculados: nadie los construyó todavía. El suelo y lo que haya cerca corren la resonancia, así que conviene cortar un poco más
 largo y ajustar midiendo.
 
+### Noticias
+
+Un lector de feeds RSS y Atom: título, fuente, fecha y el resumen que manda cada sitio. El artículo se abre en el navegador.
+
+- Trae La Galena del Sur, URE, The SWLing Post, ARRL y Amateur Radio Newsline; y, apagadas, AmateurRadio.com y DX-World.
+- Se marcan las que interesan, y se agrega cualquier otra con su dirección.
+- Cada computadora las baja directo de cada sitio, solo al apretar «Actualizar». No baja fotos ni audio.
+
 ## Instalar
 
 | Sistema | Cómo |
@@ -105,7 +113,7 @@ make install    # en /usr/local; PREFIX=/usr para /usr, DESTDIR para armar paque
 ```
 
 Hace falta GTK 2.24 (con Cairo y Pango), zlib, gettext (`msgfmt`) y un compilador de C99. `curl` (o `wget`) se usa solo
-para bajar los datos de clima espacial; sin él, el resto del programa anda igual.
+para bajar los datos de clima espacial y las noticias; sin él, el resto del programa anda igual.
 
 **Si falta algo**, `make` lo avisa antes de compilar y dice qué paquete instalar. Para comprobarlo a mano:
 
@@ -151,7 +159,7 @@ Sin instalar, el programa sale en español: las traducciones al inglés, francé
 
 Todavía no se probó en ningún BSD. Los pasos son los mismos que en las otras aplicaciones de Sculptor Astro Soft.
 
-**FreeBSD** (y GhostBSD), con GNU make. `curl` hace falta para los datos de clima espacial: FreeBSD no trae `curl` ni
+**FreeBSD** (y GhostBSD), con GNU make. `curl` hace falta para el clima espacial y las noticias: FreeBSD no trae `curl` ni
 `wget`.
 
 ```sh
@@ -212,8 +220,8 @@ tus archivos y `--keep-data` los conserva; `--dry-run` muestra lo que borraría.
 
 1. La primera vez pregunta por **tu estación**: el lugar, el país y si sos radioescucha o radioaficionado. Con eso elige
    los planes de banda y centra el Mapa DX. Se cambia con **Estación → Editar mi estación…**
-2. Cada tema es una pestaña. Se pasa de una a otra con las teclas 1 a 7 o desde el menú **Ver**.
-3. Para el clima espacial hay que apretar **Actualizar**.
+2. Cada tema es una pestaña. Se pasa de una a otra con las teclas 1 a 8 o desde el menú **Ver**.
+3. Para el clima espacial y las noticias hay que apretar **Actualizar**.
 4. Un contacto o una escucha se anota con **C**, desde cualquier pestaña, y se guarda con Enter o Ctrl+S.
 
 ### Línea de comandos
@@ -232,10 +240,10 @@ Sin instalar, hay que decirle dónde están los datos: `IONO_DATOS=data ./ionosp
 | Tecla | Qué hace |
 |---|---|
 | G | ir a una frecuencia: `7150`, `14.2 MHz`, `10.1 GHz` |
-| 1 a 7 | las pestañas |
+| 1 a 8 | las pestañas |
 | C | anotar un contacto o una escucha |
 | Ctrl+S | guardar la ficha |
-| R | actualizar el clima espacial |
+| R | actualizar el clima espacial, o las noticias en su pestaña |
 | E, N | editar mi estación, una nueva |
 | Ctrl+O | cargar un plan de banda |
 | + y −, rueda | acercar y alejar |
@@ -251,6 +259,8 @@ Sin instalar, hay que decirle dónde están los datos: `IONO_DATOS=data ./ionosp
 | La copia anterior del registro | `~/.local/share/ionosphera/contactos.adi.anterior`: como estaba antes de los cambios de la última sesión |
 | Estaciones y preferencias | `~/.config/ionosphera/desktop.ini` |
 | Planes de banda que cargaste | `~/.config/ionosphera/bandas/` |
+| Fuentes de noticias | `~/.config/ionosphera/noticias.ini` |
+| Últimas noticias bajadas | `~/.cache/ionosphera/noticias/` (se puede borrar) |
 | Últimos datos de NOAA | `~/.cache/ionosphera/noaa/` (se puede borrar) |
 | Datos del programa | `data/` junto al código, o `$PREFIX/share/ionosphera` |
 
@@ -273,6 +283,7 @@ impiden usarlo.
 - **Uruguay:** URSEC, Reglamento del Servicio de Radioaficionados, anexo a la Resolución 322/022.
 - **Clima espacial:** NOAA Space Weather Prediction Center, [services.swpc.noaa.gov](https://services.swpc.noaa.gov/)
   (dominio público). Absorción: [documentación de D-RAP](https://www.spaceweather.gov/content/global-d-region-absorption-prediction-documentation).
+- **Noticias:** cada una es de su autor y de su sitio. Ionosphera muestra el resumen del feed y enlaza al original.
 - **Antenas:** calculadas con [nec2c](https://www.qsl.net/5b4az/), de Neoklis Kyriazis (dominio público), que es NEC-2 en C.
   El programa no lo incluye ni lo necesita.
 - **Registro:** formato [ADIF](https://adif.org) 3.1.6.
