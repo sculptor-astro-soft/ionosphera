@@ -72,6 +72,8 @@ int clima_leer_rayos(Clima *c, const JVal *j)
     return 1;
 }
 
+int kp_medido(const KpTramo *q, double ahora) { return !q->pronostico && q->t + 10800 <= ahora; }
+
 int clima_leer_kp(Clima *c, const JVal *j)
 {
     if (!lista(j)) return 0;

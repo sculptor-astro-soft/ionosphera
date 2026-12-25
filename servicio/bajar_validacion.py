@@ -43,8 +43,8 @@ IGRA = "https://www.ncei.noaa.gov/data/integrated-global-radiosonde-archive"
 NOMADS = "https://nomads.ncep.noaa.gov/cgi-bin/filter_gfs_0p25.pl"
 # https://wspr.live: gratis, prohibido el uso comercial, 20 consultas por minuto.
 WSPR = "https://db1.wspr.live/"
-WSPR_BANDAS = (3, 7, 10, 14, 21, 28)
-WSPR_DIAS = 14
+# Días por banda: en las bajas hay pocos contactos (en 80 m, 4 filas en 14 días).
+WSPR_DIAS = {1: 90, 3: 90, 7: 45, 10: 30, 14: 14, 21: 30, 28: 14}
 CAMPO_LOCALIZADOR = "GF"   # Uruguay, el Río de la Plata y el sur de Brasil
 SOL = "https://services.swpc.noaa.gov/json/solar-cycle/"
 
@@ -170,7 +170,7 @@ def bajar_gfs(carpeta, horas):
 # WSPR
 # ------------------------------------------------------------
 
-def consulta_wspr(banda, dias=WSPR_DIAS, campo=CAMPO_LOCALIZADOR):
+def consulta_wspr(banda, dias, campo=CAMPO_LOCALIZADOR):
     """Agrupado en el servidor: no se bajan indicativos ni contactos sueltos."""
     return ("SELECT toStartOfHour(time) AS hora, band, substring(tx_loc,1,4) AS tx, substring(rx_loc,1,4) AS rx, "
             "count() AS n, round(avg(snr),1) AS snr, round(avg(power),1) AS dbm, round(avg(distance)) AS km "
@@ -181,10 +181,10 @@ def consulta_wspr(banda, dias=WSPR_DIAS, campo=CAMPO_LOCALIZADOR):
 
 
 def bajar_wspr(carpeta):
-    for banda in WSPR_BANDAS:
+    for banda, dias in WSPR_DIAS.items():
         time.sleep(PAUSA_S)
         try:
-            datos = comun.bajar(WSPR + "?query=" + urllib.parse.quote(consulta_wspr(banda)), timeout=180)
+            datos = comun.bajar(WSPR + "?query=" + urllib.parse.quote(consulta_wspr(banda, dias)), timeout=180)
             if not datos.startswith(b'"hora"'):
                 raise OSError("respuesta inesperada: %r" % datos[:120])
             comun.escribir_bytes(carpeta / ("banda_%02d.csv.gz" % banda), comun.comprimir(datos))

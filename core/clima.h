@@ -31,6 +31,9 @@ int  clima_leer_escalas(Clima *c, const JVal *j);
 int  clima_leer_velocidad(Clima *c, const JVal *j);
 int  clima_leer_campo(Clima *c, const JVal *j);
 int  clima_leer_flujo(Clima *c, const JVal *j);
+/* ¿Es una medida? NOAA marca «observed» todos los tramos del día, también los que todavía no pasaron (visto el
+ * 25-dic-2026): además de lo que dice, el tramo tiene que haber terminado. */
+int  kp_medido(const KpTramo *q, double ahora);
 void clima_iniciar(Clima *c);
 void clima_liberar(Clima *c);
 

@@ -48,9 +48,10 @@ class Validacion(unittest.TestCase):
         u = v.url_gfs(utc(2026, 12, 25, 0), 24)
         self.assertIn("dir=%2Fgfs.20261224%2F00%2Fatmos", u)
         self.assertIn("file=gfs.t00z.pgrb2.0p25.f024", u)
-        q = v.consulta_wspr(14)
+        q = v.consulta_wspr(14, 30)
         self.assertNotIn("sign", q)
         self.assertIn("band = 14", q)
+        self.assertIn("INTERVAL 30 DAY", q)
 
 
 if __name__ == "__main__":

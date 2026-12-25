@@ -46,8 +46,9 @@ static int clima(const char *dir)
     }
     if (c.n_kp) {
         int med = 0, ult = -1;
-        for (int i = 0; i < c.n_kp; i++) if (!c.kp[i].pronostico) { med++; ult = i; }
-        printf("  Kp: %d medidos y %d pronosticados", med, c.n_kp - med);
+        double ahora = (double)time(NULL);
+        for (int i = 0; i < c.n_kp; i++) if (kp_medido(&c.kp[i], ahora)) { med++; ult = i; }
+        printf("  Kp: %d medidos y %d en curso o pronosticados", med, c.n_kp - med);
         if (ult >= 0) printf("; el último medido, %.2f, %s", c.kp[ult].kp, hora(c.kp[ult].t));
         printf("\n");
     }
