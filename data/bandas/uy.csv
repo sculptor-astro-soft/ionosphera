@@ -1,0 +1,150 @@
+# nombre: Uruguay
+# codigo: UY
+# capa: pais
+# region: 2
+# fuente: URSEC, Reglamento del Servicio de Radioaficionados, anexo a la Resolución 322/022
+# norma: 2023-03-01
+# revisado: 2026-12-25
+# categorias: Inicial,General,Superior
+#
+# Bandas y estado: numeral 13.1. Tramos y modos (recomendados): 14.1. Potencias: 15.2; la categoría que no se nombra no
+# puede usar la banda. BLU va como SSB, digimodos como DIGI y voz digital como DV.
+# En 3 cm, la tabla de potencias empieza en 10,00 GHz y la de atribuciones en 10,10: vale la de atribuciones.
+# https://www.gub.uy/unidad-reguladora-servicios-comunicaciones/
+tipo;desde_khz;hasta_khz;servicio;banda;estado;modos;ancho_hz;potencias;nota
+banda;135.7;137.8;aficionados;2200 m;secundario;;;Superior=1 PIRE;
+tramo;135.7;137.8;aficionados;2200 m;;TODOS;;;
+banda;472;479;aficionados;630 m;secundario;;;Superior=1 PIRE;
+tramo;472;479;aficionados;630 m;;CW,DIGI;;;
+banda;1800;2000;aficionados;160 m;primario;;;General=600 PEP,Superior=1500 PEP;
+tramo;1800;1810;aficionados;160 m;;DIGI;;;
+tramo;1810;1840;aficionados;160 m;;CW;;;
+tramo;1840;1850;aficionados;160 m;;CW,SSB,DIGI;;;
+tramo;1850;2000;aficionados;160 m;;TODOS;;;
+banda;3500;4000;aficionados;80 m;primario;;;Inicial=100 PEP,General=600 PEP,Superior=1500 PEP;
+tramo;3500;3570;aficionados;80 m;;CW;;;
+tramo;3570;3600;aficionados;80 m;;CW,DIGI;;;
+tramo;3600;4000;aficionados;80 m;;TODOS;;;
+banda;5351.5;5366.5;aficionados;60 m;secundario;;;Superior=25 PIRE;
+tramo;5351.5;5354;aficionados;60 m;;CW,DIGI;;;
+tramo;5354;5366;aficionados;60 m;;TODOS;;;
+tramo;5366;5366.5;aficionados;60 m;;CW,DIGI;;;
+banda;7000;7300;aficionados;40 m;primario;;;Inicial=100 PEP,General=600 PEP,Superior=1500 PEP;
+tramo;7000;7040;aficionados;40 m;;CW;;;
+tramo;7040;7050;aficionados;40 m;;CW,DIGI;;;
+tramo;7050;7300;aficionados;40 m;;TODOS;;;
+banda;10100;10150;aficionados;30 m;secundario;;;Superior=200 PEP;
+tramo;10100;10130;aficionados;30 m;;CW;;;
+tramo;10130;10150;aficionados;30 m;;CW,DIGI;;;
+banda;14000;14350;aficionados;20 m;primario;;;General=600 PEP,Superior=1500 PEP;
+tramo;14000;14070;aficionados;20 m;;CW;;;
+tramo;14070;14099;aficionados;20 m;;CW,DIGI;;;
+tramo;14099;14101;aficionados;20 m;;CW;;;
+tramo;14101;14350;aficionados;20 m;;TODOS;;;
+banda;18068;18168;aficionados;17 m;primario;;;Superior=1500 PEP;
+tramo;18068;18095;aficionados;17 m;;CW;;;
+tramo;18095;18109;aficionados;17 m;;CW,DIGI;;;
+tramo;18109;18111;aficionados;17 m;;CW;;;
+tramo;18111;18168;aficionados;17 m;;TODOS;;;
+banda;21000;21450;aficionados;15 m;primario;;;General=600 PEP,Superior=1500 PEP;
+tramo;21000;21070;aficionados;15 m;;CW;;;
+tramo;21070;21120;aficionados;15 m;;CW,DIGI;;;
+tramo;21120;21149;aficionados;15 m;;TODOS;;;
+tramo;21149;21151;aficionados;15 m;;CW;;;
+tramo;21151;21450;aficionados;15 m;;TODOS;;;
+banda;24890;24990;aficionados;12 m;primario;;;Superior=1500 PEP;
+tramo;24890;24915;aficionados;12 m;;CW;;;
+tramo;24915;24929;aficionados;12 m;;CW,DIGI;;;
+tramo;24929;24931;aficionados;12 m;;CW;;;
+tramo;24931;24990;aficionados;12 m;;TODOS;;;
+banda;28000;29700;aficionados;10 m;primario;;;Inicial=100 PEP,General=600 PEP,Superior=1500 PEP;
+tramo;28000;28070;aficionados;10 m;;CW;;;
+tramo;28070;28190;aficionados;10 m;;CW,DIGI;;;
+tramo;28190;28225;aficionados;10 m;;CW;;;
+tramo;28225;29520;aficionados;10 m;;TODOS;;;
+tramo;29520;29700;aficionados;10 m;;FM,DV;;;
+banda;50000;54000;aficionados;6 m;primario;;;General=500 PEP,Superior=1000 PEP;
+tramo;50000;50100;aficionados;6 m;;CW;;;
+tramo;50100;50125;aficionados;6 m;;CW,SSB;;;
+tramo;50125;50400;aficionados;6 m;;CW,SSB,DIGI;;;
+tramo;50400;51000;aficionados;6 m;;TODOS;;;
+tramo;51000;51110;aficionados;6 m;;CW,SSB;;;
+tramo;51110;52000;aficionados;6 m;;FM,DV;;;
+tramo;52000;52100;aficionados;6 m;;FM,DV;;;
+tramo;52100;54000;aficionados;6 m;;TODOS;;;
+banda;144000;148000;aficionados;2 m;primario;;;Inicial=50 PEP,General=50 PEP,Superior=100 PEP;Superior: hasta 1 kW PEP en rebote lunar
+tramo;144000;144025;aficionados;2 m;;TODOS;;;
+tramo;144025;144110;aficionados;2 m;;CW;;;
+tramo;144110;144150;aficionados;2 m;;CW,DIGI;;;
+tramo;144150;144180;aficionados;2 m;;CW,SSB,DIGI;;;
+tramo;144180;144275;aficionados;2 m;;CW,SSB;;;
+tramo;144275;144300;aficionados;2 m;;CW;;;
+tramo;144300;144360;aficionados;2 m;;CW,SSB;;;
+tramo;144360;144400;aficionados;2 m;;DIGI;;;
+tramo;144400;144500;aficionados;2 m;;CW,DIGI;;;
+tramo;144500;144600;aficionados;2 m;;TODOS;;;
+tramo;144600;145000;aficionados;2 m;;FM,DV;;;
+tramo;145000;145200;aficionados;2 m;;TODOS;;;
+tramo;145200;145500;aficionados;2 m;;FM,DV;;;
+tramo;145500;146000;aficionados;2 m;;TODOS;;;
+tramo;146000;148000;aficionados;2 m;;FM,DV;;;
+banda;220000;225000;aficionados;1,25 m;primario;;;Inicial=50 PEP,General=100 PEP,Superior=100 PEP;Superior: hasta 30 dBW PIRE en rebote lunar
+tramo;220000;222000;aficionados;1,25 m;;TODOS;;;
+tramo;222000;222050;aficionados;1,25 m;;CW,DIGI;;;
+tramo;222050;222060;aficionados;1,25 m;;CW;;;
+tramo;222060;222070;aficionados;1,25 m;;CW,DIGI;;;
+tramo;222070;222100;aficionados;1,25 m;;CW,SSB,DIGI;;;
+tramo;222100;222150;aficionados;1,25 m;;CW,SSB;;;
+tramo;222150;222250;aficionados;1,25 m;;TODOS;;;
+tramo;222250;222520;aficionados;1,25 m;;FM,DV;;;
+tramo;222520;223700;aficionados;1,25 m;;TODOS;;;
+tramo;223700;223750;aficionados;1,25 m;;FM,DV;;;
+tramo;223750;225000;aficionados;1,25 m;;FM,DV;;;
+banda;430000;440000;aficionados;70 cm;secundario;;;Inicial=50 PEP,General=50 PEP,Superior=100 PEP;Superior: hasta 1 kW PEP en rebote lunar
+tramo;430000;432000;aficionados;70 cm;;ATV,DIGI;;;
+tramo;432000;432025;aficionados;70 cm;;CW;;;
+tramo;432025;432100;aficionados;70 cm;;CW,DIGI;;;
+tramo;432100;432300;aficionados;70 cm;;CW,SSB,FM;;;
+tramo;432300;432400;aficionados;70 cm;;CW,FM;;;
+tramo;432400;432420;aficionados;70 cm;;CW,FM,DIGI;;;
+tramo;432420;433000;aficionados;70 cm;;CW,SSB,FM,DIGI;;;
+tramo;433000;433050;aficionados;70 cm;;DIGI;;;
+tramo;433050;433100;aficionados;70 cm;;TODOS;;;
+tramo;433100;440000;aficionados;70 cm;;TODOS;;;
+banda;915000;928000;aficionados;33 cm;secundario;;;Inicial=4 PEP,General=4 PEP,Superior=10 PEP;Superior: hasta 1 kW PEP en rebote lunar
+tramo;915000;928000;aficionados;33 cm;;TODOS;;;
+banda;1240000;1300000;aficionados;23 cm;secundario;;;General=4 PEP,Superior=10 PEP;Superior: hasta 1 kW PEP en rebote lunar
+tramo;1240000;1246000;aficionados;23 cm;;ATV;;;
+tramo;1246000;1248000;aficionados;23 cm;;FM,DV;;;
+tramo;1248000;1252000;aficionados;23 cm;;DIGI;;;
+tramo;1252000;1258000;aficionados;23 cm;;ATV;;;
+tramo;1258000;1260000;aficionados;23 cm;;FM,DV;;;
+tramo;1260000;1270000;aficionados;23 cm;;TODOS;;;
+tramo;1270000;1276000;aficionados;23 cm;;FM,DV;;;
+tramo;1276000;1282000;aficionados;23 cm;;ATV;;;
+tramo;1282000;1288000;aficionados;23 cm;;FM,DV;;;
+tramo;1288000;1294000;aficionados;23 cm;;TODOS;;;
+tramo;1294000;1295000;aficionados;23 cm;;FM,DV;;;
+tramo;1295000;1295800;aficionados;23 cm;;TODOS;;;
+tramo;1295800;1296080;aficionados;23 cm;;CW,SSB,DIGI;;;
+tramo;1296080;1296200;aficionados;23 cm;;CW,SSB;;;
+tramo;1296200;1296400;aficionados;23 cm;;CW,DIGI;;;
+tramo;1296400;1297000;aficionados;23 cm;;TODOS;;;
+tramo;1297000;1300000;aficionados;23 cm;;DIGI;;;
+banda;2400000;2450000;aficionados;13 cm;secundario;;;Inicial=4 PEP,General=4 PEP,Superior=10 PEP;
+tramo;2400000;2450000;aficionados;13 cm;;TODOS;;;
+banda;5725000;5850000;aficionados;5 cm;secundario;;;Inicial=4 PEP,General=4 PEP,Superior=10 PEP;Superior: hasta 1 kW PEP en rebote lunar
+tramo;5725000;5850000;aficionados;5 cm;;TODOS;;;
+banda;10100000;10150000;aficionados;3 cm;secundario;;;Superior=10 PEP;Superior: hasta 1 kW PEP en rebote lunar
+banda;10350000;10450000;aficionados;3 cm;secundario;;;Superior=10 PEP;Superior: hasta 1 kW PEP en rebote lunar
+tramo;10100000;10150000;aficionados;3 cm;;TODOS;;;
+tramo;10350000;10450000;aficionados;3 cm;;TODOS;;;
+banda;24000000;24050000;aficionados;1,2 cm;primario;;;Superior=10 PEP;
+banda;24050000;24250000;aficionados;1,2 cm;secundario;;;Superior=10 PEP;
+tramo;24000000;24250000;aficionados;1,2 cm;;TODOS;;;
+banda;47000000;47200000;aficionados;6 mm;primario;;;Superior=10 PEP;
+tramo;47000000;47200000;aficionados;6 mm;;TODOS;;;
+banda;76000000;77500000;aficionados;4 mm;secundario;;;Superior=10 PEP;
+banda;77500000;78000000;aficionados;4 mm;primario;;;Superior=10 PEP;
+banda;78000000;81500000;aficionados;4 mm;secundario;;;Superior=10 PEP;
+tramo;76000000;81500000;aficionados;4 mm;;TODOS;;;

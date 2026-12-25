@@ -1,0 +1,191 @@
+# nombre: IARU, Región 2 (América)
+# codigo: IARU-R2
+# capa: iaru
+# region: 2
+# fuente: IARU Región 2, plan de banda de septiembre de 2020
+# revisado: 2026-12-25
+#
+# Es una recomendación voluntaria: manda la norma de cada país. Las notas están resumidas con palabras nuestras; las
+# frecuencias sueltas de las notas van en kHz. Falta de 23 cm para arriba.
+# En el original hay tramos superpuestos (80 m y 2 m) y huecos (6 m), y quedaron así. El límite «18095-15105» de 17 m es
+# una errata evidente: va 18105.
+# El estado es el de la UIT para la Región 2, según las notas del mismo plan.
+# https://www.iaru.org/wp-content/uploads/2020/10/IARU-Region-2-Band-plan.pdf
+tipo;desde_khz;hasta_khz;servicio;banda;estado;modos;ancho_hz;potencias;nota
+banda;135.7;137.8;aficionados;2200 m;secundario;;;;
+tramo;135.7;137.8;aficionados;2200 m;;TODOS;200;;estaciones automáticas de datos
+banda;472;479;aficionados;630 m;secundario;;;;
+tramo;472;479;aficionados;630 m;;CW,DIGI;500;;estaciones automáticas de datos
+banda;1800;2000;aficionados;160 m;primario;;;;
+tramo;1800;1810;aficionados;160 m;;DIGI;500;;
+tramo;1810;1830;aficionados;160 m;;CW;200;;QRP: 1812
+tramo;1830;1839;aficionados;160 m;;CW;200;;prioridad para contactos entre continentes
+tramo;1839;1840;aficionados;160 m;;CW,DIGI;200;;prioridad para contactos entre continentes, estaciones automáticas de datos
+tramo;1840;1843;aficionados;160 m;;CW,SSB,DIGI;2700;;prioridad para contactos entre continentes, digital hasta 200 Hz
+tramo;1843;1850;aficionados;160 m;;CW,SSB;2700;;prioridad para contactos entre continentes
+tramo;1850;2000;aficionados;160 m;;TODOS;2700;;AM hasta 6 kHz, QRP en SSB: 1910
+banda;3500;4000;aficionados;80 m;primario;;;;
+tramo;3500;3510;aficionados;80 m;;CW;200;;prioridad para contactos entre continentes
+tramo;3510;3560;aficionados;80 m;;CW;200;;preferido en concursos, CW lenta: 3555
+tramo;3560;3570;aficionados;80 m;;CW;200;;QRP: 3560
+tramo;3570;3580;aficionados;80 m;;CW,DIGI;200;;
+tramo;3580;3590;aficionados;80 m;;CW,DIGI;500;;
+tramo;3590;3600;aficionados;80 m;;CW,DIGI;500;;estaciones automáticas de datos
+tramo;3600;3625;aficionados;80 m;;TODOS;2700;;estaciones automáticas de datos, AM hasta 6 kHz
+tramo;3600;3650;aficionados;80 m;;TODOS;2700;;preferido en concursos
+tramo;3650;3700;aficionados;80 m;;TODOS;2700;;QRP en SSB: 3690
+tramo;3700;3775;aficionados;80 m;;TODOS;2700;;preferido en concursos, imagen: 3735, emergencias: 3750
+tramo;3775;3800;aficionados;80 m;;TODOS;2700;;prioridad para contactos entre continentes
+tramo;3800;3875;aficionados;80 m;;TODOS;2700;;
+tramo;3875;3900;aficionados;80 m;;TODOS;2700;;AM hasta 6 kHz, imagen: 3845, AM: 3885
+tramo;3900;4000;aficionados;80 m;;TODOS;2700;;emergencias: 3985
+banda;5351.5;5366.5;aficionados;60 m;secundario;;;;
+tramo;5351.5;5354;aficionados;60 m;;CW,DIGI;500;;
+tramo;5354;5366;aficionados;60 m;;TODOS;2700;;
+tramo;5366;5366.5;aficionados;60 m;;CW,DIGI;20;;estaciones automáticas de datos
+banda;7000;7300;aficionados;40 m;primario;;;;
+tramo;7000;7025;aficionados;40 m;;CW;200;;prioridad para contactos entre continentes
+tramo;7025;7040;aficionados;40 m;;CW;200;;QRP: 7030
+tramo;7040;7047;aficionados;40 m;;CW,DIGI;500;;
+tramo;7047;7050;aficionados;40 m;;CW,DIGI;500;;estaciones automáticas de datos
+tramo;7050;7053;aficionados;40 m;;TODOS;2700;;estaciones automáticas de datos
+tramo;7053;7060;aficionados;40 m;;TODOS;2700;;emergencias: 7060
+tramo;7060;7100;aficionados;40 m;;TODOS;2700;;preferido en concursos, voz digital: 7070, QRP en SSB: 7090
+tramo;7100;7130;aficionados;40 m;;TODOS;2700;;AM hasta 6 kHz
+tramo;7130;7200;aficionados;40 m;;TODOS;2700;;AM hasta 6 kHz, preferido en concursos, imagen: 7165
+tramo;7200;7300;aficionados;40 m;;TODOS;2700;;AM hasta 6 kHz, emergencias: 7240 y 7275, QRP en SSB: 7285, AM: 7290
+banda;10100;10150;aficionados;30 m;secundario;;;;
+tramo;10100;10130;aficionados;30 m;;CW;200;;QRP: 10116
+tramo;10130;10140;aficionados;30 m;;CW,DIGI;500;;estaciones automáticas de datos
+tramo;10140;10150;aficionados;30 m;;CW,DIGI;2700;;
+banda;14000;14350;aficionados;20 m;primario;;;;
+tramo;14000;14025;aficionados;20 m;;CW;200;;prioridad para contactos entre continentes
+tramo;14025;14060;aficionados;20 m;;CW;200;;preferido en concursos, CW lenta: 14055
+tramo;14060;14070;aficionados;20 m;;CW;200;;QRP: 14060
+tramo;14070;14089;aficionados;20 m;;CW,DIGI;500;;
+tramo;14089;14099;aficionados;20 m;;CW,DIGI;500;;estaciones automáticas de datos
+tramo;14099;14101;aficionados;20 m;;CW;200;;solo los radiofaros internacionales (IBP)
+tramo;14101;14112;aficionados;20 m;;TODOS;2700;;estaciones automáticas de datos
+tramo;14112;14190;aficionados;20 m;;TODOS;2700;;preferido en concursos
+tramo;14190;14200;aficionados;20 m;;TODOS;2700;;prioridad para contactos entre continentes, preferido en concursos
+tramo;14200;14285;aficionados;20 m;;TODOS;2700;;preferido en concursos, imagen: 14230, QRP en SSB: 14285
+tramo;14285;14300;aficionados;20 m;;TODOS;2700;;AM hasta 6 kHz, AM: 14285
+tramo;14300;14350;aficionados;20 m;;TODOS;2700;;emergencias: 14300
+banda;18068;18168;aficionados;17 m;primario;;;;
+tramo;18068;18095;aficionados;17 m;;CW;200;;QRP: 18086
+tramo;18095;18105;aficionados;17 m;;CW,DIGI;500;;
+tramo;18105;18109;aficionados;17 m;;CW,DIGI;500;;estaciones automáticas de datos
+tramo;18109;18111;aficionados;17 m;;CW;200;;solo los radiofaros internacionales (IBP)
+tramo;18111;18120;aficionados;17 m;;TODOS;2700;;estaciones automáticas de datos
+tramo;18120;18168;aficionados;17 m;;TODOS;2700;;QRP: 18130, emergencias: 18160
+banda;21000;21450;aficionados;15 m;primario;;;;
+tramo;21000;21070;aficionados;15 m;;CW;200;;QRP: 21060
+tramo;21070;21090;aficionados;15 m;;CW,DIGI;500;;
+tramo;21090;21110;aficionados;15 m;;CW,DIGI;500;;estaciones automáticas de datos
+tramo;21110;21120;aficionados;15 m;;CW,DIGI;2700;;estaciones automáticas de datos
+tramo;21120;21149;aficionados;15 m;;TODOS;500;;
+tramo;21149;21151;aficionados;15 m;;CW;200;;solo los radiofaros internacionales (IBP)
+tramo;21151;21380;aficionados;15 m;;TODOS;2700;;QRP en SSB: 21285, imagen: 21340, emergencias: 21360
+tramo;21380;21450;aficionados;15 m;;TODOS;2700;;AM hasta 6 kHz
+banda;24890;24990;aficionados;12 m;primario;;;;
+tramo;24890;24915;aficionados;12 m;;CW;200;;QRP: 24906
+tramo;24915;24925;aficionados;12 m;;CW,DIGI;500;;
+tramo;24925;24929;aficionados;12 m;;CW,DIGI;500;;estaciones automáticas de datos
+tramo;24929;24931;aficionados;12 m;;CW;200;;solo los radiofaros internacionales (IBP)
+tramo;24931;24940;aficionados;12 m;;TODOS;2700;;estaciones automáticas de datos
+tramo;24940;24990;aficionados;12 m;;TODOS;2700;;QRP en SSB: 24950
+banda;28000;29700;aficionados;10 m;primario;;;;
+tramo;28000;28070;aficionados;10 m;;CW;200;;CW lenta: 28055, QRP: 28060
+tramo;28070;28120;aficionados;10 m;;CW,DIGI;500;;
+tramo;28120;28150;aficionados;10 m;;CW,DIGI;500;;estaciones automáticas de datos
+tramo;28150;28190;aficionados;10 m;;CW,DIGI;500;;
+tramo;28190;28225;aficionados;10 m;;CW;200;;radiofaros, de 28199 a 28201 solo los internacionales (IBP)
+tramo;28225;28300;aficionados;10 m;;TODOS;2700;;radiofaros
+tramo;28300;28320;aficionados;10 m;;TODOS;2700;;estaciones automáticas de datos
+tramo;28320;29000;aficionados;10 m;;TODOS;2700;;voz digital: 28330, QRP en SSB: 28360, imagen: 28680
+tramo;29000;29200;aficionados;10 m;;TODOS;6000;;preferido para AM
+tramo;29200;29300;aficionados;10 m;;TODOS;6000;;estaciones automáticas de datos
+tramo;29300;29510;aficionados;10 m;;TODOS;6000;;satélites
+tramo;29510;29520;aficionados;10 m;;GUARDA;;;
+tramo;29520;29590;aficionados;10 m;;FM,DV;6000;;solo entradas de repetidoras
+tramo;29590;29620;aficionados;10 m;;FM,DV;6000;;llamada en FM: 29600
+tramo;29620;29700;aficionados;10 m;;FM,DV;6000;;salidas de repetidoras
+banda;50000;54000;aficionados;6 m;primario;;;;
+tramo;50000;50100;aficionados;6 m;;CW;500;;radiofaros
+tramo;50100;50125;aficionados;6 m;;CW,SSB;2700;;prioridad para contactos entre continentes, llamada: 50110
+tramo;50125;50400;aficionados;6 m;;CW,SSB,DIGI;2700;;PSK: 50305
+tramo;50400;50500;aficionados;6 m;;TODOS;2700;;radiofaros, AM hasta 6 kHz
+tramo;50500;50600;aficionados;6 m;;TODOS;2700;;estaciones automáticas de datos, AM hasta 6 kHz
+tramo;50600;50800;aficionados;6 m;;TODOS;12000;;estaciones automáticas de datos
+tramo;50800;51000;aficionados;6 m;;TODOS;12000;;admite radiocontrol
+tramo;51000;51110;aficionados;6 m;;CW,SSB;2700;;prioridad para contactos entre continentes
+tramo;51110;51480;aficionados;6 m;;FM,DV;12000;;solo entradas de repetidoras
+tramo;51500;51600;aficionados;6 m;;FM,DV;12000;;simplex
+tramo;51620;51980;aficionados;6 m;;FM,DV;12000;;salidas de repetidoras
+tramo;52000;52100;aficionados;6 m;;FM,DV;12000;;pasarelas de voz por Internet
+tramo;52100;54000;aficionados;6 m;;TODOS;12000;;
+banda;144000;148000;aficionados;2 m;primario;;;;
+tramo;144000;144025;aficionados;2 m;;TODOS;2700;;satélites
+tramo;144000;144110;aficionados;2 m;;CW;500;;rebote lunar, señales débiles
+tramo;144110;144150;aficionados;2 m;;CW,DIGI;2700;;rebote lunar, señales débiles
+tramo;144150;144180;aficionados;2 m;;CW,SSB,DIGI;2700;;señales débiles
+tramo;144180;144275;aficionados;2 m;;CW,SSB;2700;;señales débiles, llamada: 144200
+tramo;144275;144300;aficionados;2 m;;CW;500;;radiofaros
+tramo;144300;144360;aficionados;2 m;;CW,SSB;2700;;llamada: 144300
+tramo;144360;144400;aficionados;2 m;;DIGI;12000;;estaciones automáticas de datos, APRS: 144390
+tramo;144400;144500;aficionados;2 m;;CW,DIGI;500;;radiofaros
+tramo;144500;144600;aficionados;2 m;;;;;según el uso local
+tramo;144600;144900;aficionados;2 m;;FM,DV;12000;;solo entradas de repetidoras
+tramo;144900;145000;aficionados;2 m;;FM,DV;12000;;señales débiles
+tramo;145000;145100;aficionados;2 m;;TODOS;12000;;estaciones automáticas de datos, pasarelas de voz por Internet
+tramo;145100;145200;aficionados;2 m;;;;;según el uso local
+tramo;145200;145500;aficionados;2 m;;FM,DV;12000;;salidas de repetidoras
+tramo;145500;145790;aficionados;2 m;;TODOS;12000;;
+tramo;145790;145800;aficionados;2 m;;GUARDA;;;
+tramo;145800;146000;aficionados;2 m;;TODOS;12000;;solo satélites
+tramo;146000;146390;aficionados;2 m;;FM,DV;12000;;solo entradas de repetidoras
+tramo;146390;146600;aficionados;2 m;;FM,DV;12000;;llamada en FM: 146520
+tramo;146600;146990;aficionados;2 m;;FM,DV;12000;;salidas de repetidoras
+tramo;146990;147400;aficionados;2 m;;FM,DV;12000;;solo entradas de repetidoras
+tramo;147400;147590;aficionados;2 m;;FM,DV;12000;;
+tramo;147590;148000;aficionados;2 m;;FM,DV;12000;;salidas de repetidoras
+banda;220000;225000;aficionados;1,25 m;primario;;;;
+tramo;220000;222000;aficionados;1,25 m;;TODOS;12000;;estaciones automáticas de datos
+tramo;222000;222050;aficionados;1,25 m;;CW,DIGI;500;;rebote lunar, señales débiles
+tramo;222050;222060;aficionados;1,25 m;;CW;500;;radiofaros
+tramo;222060;222070;aficionados;1,25 m;;CW,DIGI;500;;radiofaros
+tramo;222070;222100;aficionados;1,25 m;;CW,SSB,DIGI;500;;señales débiles, llamada: 222100
+tramo;222100;222150;aficionados;1,25 m;;CW,SSB;2700;;señales débiles
+tramo;222150;222250;aficionados;1,25 m;;;;;según el uso local
+tramo;222250;223380;aficionados;1,25 m;;FM,DV;12000;;solo entradas de repetidoras
+tramo;223380;223520;aficionados;1,25 m;;FM,DV;12000;;
+tramo;223520;223640;aficionados;1,25 m;;TODOS;12000;;estaciones automáticas de datos
+tramo;223640;223700;aficionados;1,25 m;;TODOS;12000;;estaciones automáticas de datos, enlaces de repetidoras
+tramo;223700;223750;aficionados;1,25 m;;FM,DV;12000;;estaciones automáticas de datos, pasarelas de voz por Internet
+tramo;223750;223850;aficionados;1,25 m;;FM,DV;12000;;según el uso local
+tramo;223850;225000;aficionados;1,25 m;;FM,DV;12000;;salidas de repetidoras
+banda;420000;450000;aficionados;70 cm;secundario;;;;
+tramo;420000;426000;aficionados;70 cm;;ATV;;;
+tramo;426000;432000;aficionados;70 cm;;ATV;;;
+tramo;432000;432025;aficionados;70 cm;;CW;500;;rebote lunar
+tramo;432025;432100;aficionados;70 cm;;CW,DIGI;500;;rebote lunar, señales débiles
+tramo;432100;432300;aficionados;70 cm;;CW,SSB;2700;;señales débiles, llamada: 432100
+tramo;432300;432400;aficionados;70 cm;;CW;500;;radiofaros
+tramo;432400;432420;aficionados;70 cm;;CW,DIGI;2700;;radiofaros
+tramo;432420;433000;aficionados;70 cm;;CW,SSB,DIGI;2700;;
+tramo;433000;433050;aficionados;70 cm;;DIGI;12000;;estaciones automáticas de datos
+tramo;433050;433100;aficionados;70 cm;;TODOS;12000;;pasarelas de voz por Internet
+tramo;433100;435000;aficionados;70 cm;;;;;según el uso local
+tramo;435000;438000;aficionados;70 cm;;TODOS;;;solo satélites
+tramo;438000;450000;aficionados;70 cm;;;;;según el uso local
+banda;902000;928000;aficionados;33 cm;secundario;;;;
+tramo;902000;902075;aficionados;33 cm;;;;;según el uso local
+tramo;902075;902125;aficionados;33 cm;;CW,SSB;2700;;señales débiles, llamada: 902100
+tramo;902125;903000;aficionados;33 cm;;FM,DV;12000;;entradas de repetidoras
+tramo;903000;903100;aficionados;33 cm;;CW,SSB,DIGI;2700;;señales débiles, radiofaros
+tramo;903100;903400;aficionados;33 cm;;CW,SSB;2700;;señales débiles, llamada: 903100
+tramo;903400;909000;aficionados;33 cm;;TODOS;;;uso mixto y enlaces de control
+tramo;909000;927000;aficionados;33 cm;;TODOS;;;banda ancha y televisión
+tramo;927000;927075;aficionados;33 cm;;;;;según el uso local
+tramo;927075;927125;aficionados;33 cm;;FM,DV;;;simplex
+tramo;927125;928000;aficionados;33 cm;;FM,DV;;;salidas de repetidoras
