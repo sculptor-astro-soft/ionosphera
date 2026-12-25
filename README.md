@@ -88,37 +88,133 @@ largo y ajustar midiendo.
 
 ## Instalar
 
+| Sistema | Cómo |
+|---|---|
+| **GNU/Linux**: Slackware, Debian, Ubuntu, Fedora… | [compilando](#gnulinux) |
+| **BSD**: FreeBSD (y GhostBSD), NetBSD | [compilando con `gmake`](#bsd) |
+| **Windows** | todavía no hay instalador |
+
+Ionosphera no viene con el instalador de la suite Sculptor Observatorium: se instala aparte.
+
 ### Compilar desde el código
 
 ```sh
-git clone https://github.com/sculptor-astro-soft/ionosphera
-cd ionosphera
-make
-make test            # pruebas del núcleo; no necesitan GTK
-./ionosphera         # se puede usar sin instalar, en español
-sudo make install    # en /usr/local; con PREFIX=… en otro lado
+make            # el programa y la herramienta de terminal
+make test       # las pruebas del núcleo (no necesitan GTK ni conexión)
+make install    # en /usr/local; PREFIX=/usr para /usr, DESTDIR para armar paquetes
 ```
 
-Las traducciones (inglés, francés y portugués) se ven después de instalar. Para bajar los datos hace falta `curl` o
-`wget`.
+Hace falta GTK 2.24 (con Cairo y Pango), zlib, gettext (`msgfmt`) y un compilador de C99. `curl` (o `wget`) se usa solo
+para bajar los datos de clima espacial; sin él, el resto del programa anda igual.
+
+**Si falta algo**, `make` lo avisa antes de compilar y dice qué paquete instalar. Para comprobarlo a mano:
+
+```sh
+pkg-config --modversion gtk+-2.0      # tiene que decir 2.24.x
+msgfmt --version                      # viene con gettext
+```
+
+Otras formas de compilar:
+
+- `make nucleo` compila solo `ionosphera-bandas`, sin GTK.
+- `make asan` repite las pruebas con AddressSanitizer y UBSan.
 
 #### GNU/Linux
 
-- **Slackware 15.0:** en una instalación completa está todo.
-- **Debian y Ubuntu:** `sudo apt install build-essential pkg-config libgtk2.0-dev zlib1g-dev gettext git`
-- **Fedora:** `sudo dnf install gcc make pkgconf-pkg-config gtk2-devel zlib-devel gettext git`
+**Slackware 15.0** (también de 32 bits): en una instalación completa está todo.
+
+```sh
+git clone https://github.com/sculptor-astro-soft/ionosphera.git
+cd ionosphera
+make
+make test
+su -c "make install"       # o ./ionosphera sin instalar
+```
+
+**Debian y Ubuntu:**
+
+```sh
+sudo apt install build-essential pkg-config libgtk2.0-dev zlib1g-dev gettext git curl
+git clone https://github.com/sculptor-astro-soft/ionosphera.git
+cd ionosphera
+make
+make test
+sudo make install          # o ./ionosphera sin instalar
+```
+
+**Fedora:** `sudo dnf install gcc make pkgconf-pkg-config gtk2-devel zlib-devel gettext git curl`, y los mismos pasos.
+
+Sin instalar, el programa sale en español: las traducciones al inglés, francés y portugués se ven después de
+`make install`.
 
 #### BSD
 
-Con `gmake` en lugar de `make`. **FreeBSD:** `pkg install gtk2 pkgconf gettext-tools gmake git`. **NetBSD:**
-`pkgin install gtk2+ pkg-config gettext-tools gmake git`. Todavía no se probó en los BSD.
+Todavía no se probó en ningún BSD. Los pasos son los mismos que en las otras aplicaciones de Sculptor Astro Soft.
+
+**FreeBSD** (y GhostBSD), con GNU make. `curl` hace falta para los datos de clima espacial: FreeBSD no trae `curl` ni
+`wget`.
+
+```sh
+pkg install gtk2 pkgconf gettext-tools gmake git curl
+git clone https://github.com/sculptor-astro-soft/ionosphera.git
+cd ionosphera
+gmake
+gmake test
+gmake install              # en /usr/local (como root, o con sudo o doas)
+```
+
+**NetBSD**, con los paquetes de pkgsrc (`pkgin`) y GNU make. GTK y gettext quedan en `/usr/pkg`, y el Makefile los busca
+ahí solo:
+
+```sh
+pkgin install gtk2+ pkg-config gettext-tools gmake git curl
+git clone https://github.com/sculptor-astro-soft/ionosphera.git
+cd ionosphera
+gmake
+gmake test
+gmake install              # en /usr/local, como root (su, sudo o doas)
+```
+
+**OpenBSD y DragonFly:** lo mismo, con GTK 2 de sus paquetes (en OpenBSD, `pkg_add gtk+2 gettext-tools gmake git curl`) y
+`gmake`.
+
+### Actualizar
+
+En la carpeta donde lo clonaste:
+
+```sh
+git pull
+make
+sudo make install
+```
+
+Tus estaciones, planes y contactos no se tocan.
 
 ### Desinstalar
 
-`./uninstall.sh`, o `PREFIX/share/ionosphera/uninstall.sh`. Borra el programa y pregunta por tus archivos. Nunca toca lo
-que comparten las aplicaciones de Sculptor Astro Soft.
+```sh
+./uninstall.sh                               # desde el código fuente
+/usr/local/share/ionosphera/uninstall.sh     # sin el código: make install deja una copia
+```
+
+Borra **solo Ionosphera**: el programa, sus datos, las traducciones, la entrada del menú, el ícono y la documentación.
+Después **pregunta si se borran también tus archivos** (`~/.local/share/ionosphera`, donde está **tu registro de
+contactos**, `~/.config/ionosphera` y `~/.cache/ionosphera`); por omisión se conservan. Si hace falta, pide `sudo` (o
+`doas`) solo; los archivos que borra son los del usuario que lo llamó.
+
+**Nunca toca lo que comparten todas las aplicaciones de Sculptor Astro Soft** (`~/.config/sculptor-astro-soft`: el idioma y
+el perfil del observador).
+
+Busca solo dónde está instalado (si no, en `/usr/local`); para otro lugar, `--prefix`. Sin preguntas: `--purge` borra también
+tus archivos y `--keep-data` los conserva; `--dry-run` muestra lo que borraría. `make uninstall` borra solo lo instalado.
 
 ## Uso
+
+1. La primera vez pregunta por **tu estación**: el lugar, el país y si sos radioescucha o radioaficionado. Con eso elige
+   los planes de banda y centra el Mapa DX. Se cambia con **Estación → Editar mi estación…**
+2. Cada tema es una pestaña. Se pasa de una a otra con las teclas 1 a 7 o desde el menú **Ver**.
+3. Para el clima espacial hay que apretar **Actualizar**.
+4. Un contacto o una escucha se anota con **C**, desde cualquier pestaña, y se guarda con Enter o Ctrl+S.
 
 ### Línea de comandos
 
@@ -149,15 +245,18 @@ Sin instalar, hay que decirle dónde están los datos: `IONO_DATOS=data ./ionosp
 
 ## Datos y archivos
 
-- `~/.config/ionosphera/desktop.ini`: tus estaciones y preferencias.
-- `~/.config/ionosphera/bandas/`: los planes que cargaste.
-- `~/.local/share/ionosphera/contactos.adi`: tus contactos y escuchas. `contactos.adi.anterior` es la copia anterior al último
-  uso en que lo cambiaste.
-- `~/.cache/ionosphera/noaa/`: los últimos datos de NOAA.
-- Lee, sin cambiarlos, los lugares del perfil común (`~/.config/sculptor-astro-soft/profile.json`), para no volver a
-  escribirlos.
-- El idioma se elige una vez para todas las aplicaciones de Sculptor Astro Soft y se guarda en
-  `~/.config/sculptor-astro-soft/`.
+| Qué | Dónde |
+|---|---|
+| Contactos y escuchas (ADIF) | `~/.local/share/ionosphera/contactos.adi`. Conviene incluirlo en tus respaldos |
+| La copia anterior del registro | `~/.local/share/ionosphera/contactos.adi.anterior`: como estaba antes de los cambios de la última sesión |
+| Estaciones y preferencias | `~/.config/ionosphera/desktop.ini` |
+| Planes de banda que cargaste | `~/.config/ionosphera/bandas/` |
+| Últimos datos de NOAA | `~/.cache/ionosphera/noaa/` (se puede borrar) |
+| Datos del programa | `data/` junto al código, o `$PREFIX/share/ionosphera` |
+
+Lee, sin cambiarlos, los lugares del perfil común (`~/.config/sculptor-astro-soft/profile.json`), para no volver a
+escribirlos. El idioma se elige una vez para todas las aplicaciones de Sculptor Astro Soft y se guarda en
+`~/.config/sculptor-astro-soft/`.
 
 ### Hacer un plan de banda
 
