@@ -20,7 +20,7 @@ Todavía no hay ningún pronóstico publicado.
 ### Mi estación
 
 El lugar (coordenadas o localizador Maidenhead), el país, y si sos radioescucha o radioaficionado, con indicativo y
-categoría opcionales. Se pueden tener varias. **Todo queda en tu computadora: el programa no usa la red.**
+categoría opcionales. Se pueden tener varias. **Todo queda en tu computadora.**
 
 ### Planes de banda
 
@@ -38,6 +38,20 @@ Una regla de frecuencias, de 100 kHz a 100 GHz, con tres planes uno debajo del o
 
 **Es orientativo: antes de transmitir, consultá la norma de tu país.**
 
+### Clima espacial
+
+Tres pestañas, con los datos del Space Weather Prediction Center de NOAA:
+
+- **Actividad solar:** rayos X de las últimas 24 horas, apagones de radio (R), tormentas de radiación (S), flujo de
+  10,7 cm y el pronóstico de tres días.
+- **Geomagnética:** tormentas (G), índice Kp medido y pronosticado, viento solar y campo magnético (Bz, Bt).
+- **Ionosfera:** un mapa de la absorción que causan los rayos X en la capa D, calculada acá con la fórmula de D-RAP, y lo
+  que pierde cada banda en tu estación. No incluye la absorción normal del día ni la de las tormentas de radiación.
+
+**El programa no se conecta por su cuenta:** baja los datos cuando apretás «Actualizar», o cada 10 minutos si lo marcás.
+No manda tu ubicación ni tu indicativo; NOAA ve tu dirección IP, como con cualquier página. Lo último que bajó queda
+guardado, y cada dato dice de cuándo es.
+
 ## Instalar
 
 ### Compilar desde el código
@@ -51,7 +65,8 @@ make test            # pruebas del núcleo; no necesitan GTK
 sudo make install    # en /usr/local; con PREFIX=… en otro lado
 ```
 
-Las traducciones (inglés, francés y portugués) se ven después de instalar.
+Las traducciones (inglés, francés y portugués) se ven después de instalar. Para bajar los datos hace falta `curl` o
+`wget`.
 
 #### GNU/Linux
 
@@ -87,6 +102,8 @@ Sin instalar, hay que decirle dónde están los datos: `IONO_DATOS=data ./ionosp
 | Tecla | Qué hace |
 |---|---|
 | G | ir a una frecuencia: `7150`, `14.2 MHz`, `10.1 GHz` |
+| 1 a 4 | las pestañas |
+| R | actualizar el clima espacial |
 | E, N | editar mi estación, una nueva |
 | Ctrl+O | cargar un plan de banda |
 | + y −, rueda | acercar y alejar |
@@ -99,6 +116,7 @@ Sin instalar, hay que decirle dónde están los datos: `IONO_DATOS=data ./ionosp
 
 - `~/.config/ionosphera/desktop.ini`: tus estaciones y preferencias.
 - `~/.config/ionosphera/bandas/`: los planes que cargaste.
+- `~/.cache/ionosphera/noaa/`: los últimos datos de NOAA.
 - Lee, sin cambiarlos, los lugares del perfil común (`~/.config/sculptor-astro-soft/profile.json`), para no volver a
   escribirlos.
 - El idioma se elige una vez para todas las aplicaciones de Sculptor Astro Soft y se guarda en
@@ -117,6 +135,9 @@ impiden usarlo.
 - **Radiodifusión:** UIT-R, [bandas de radiodifusión](https://www.itu.int/en/ITU-R/terrestrial/broadcast/Pages/Bands.aspx).
 - **Recomendado:** IARU Región 2, [plan de banda de septiembre de 2020](https://www.iaru.org/wp-content/uploads/2020/10/IARU-Region-2-Band-plan.pdf).
 - **Uruguay:** URSEC, Reglamento del Servicio de Radioaficionados, anexo a la Resolución 322/022.
+- **Clima espacial:** NOAA Space Weather Prediction Center, [services.swpc.noaa.gov](https://services.swpc.noaa.gov/)
+  (dominio público). Absorción: [documentación de D-RAP](https://www.spaceweather.gov/content/global-d-region-absorption-prediction-documentation).
+- **Costas:** Natural Earth (dominio público).
 - **Países:** nombres de Unicode CLDR (© Unicode, Inc., Unicode License). La región de cada uno sale de las líneas del
   Reglamento de Radiocomunicaciones.
 - **Presentación:** fuentes Marcellus SC y EB Garamond (SIL Open Font License, en `data/fonts`).

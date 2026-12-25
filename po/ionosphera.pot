@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: Ionosphera\n"
 "Report-Msgid-Bugs-To: https://github.com/sculptor-astro-soft/ionosphera/"
 "issues\n"
-"POT-Creation-Date: 2026-12-25 13:19-0300\n"
+"POT-Creation-Date: 2026-12-25 13:33-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,232 +18,552 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: src/app.c:86
+#: src/app.c:88
 msgid "solo oír"
 msgstr ""
 
-#: src/app.c:99
+#: src/app.c:101
 msgid "Todavía no hay ninguna."
 msgstr ""
 
-#: src/app.c:105
+#: src/app.c:107
 msgid "Sin país"
 msgstr ""
 
-#: src/app.c:105
+#: src/app.c:107
 msgid "Radioaficionado"
 msgstr ""
 
-#: src/app.c:105
+#: src/app.c:107
 msgid "Radioescucha"
 msgstr ""
 
-#: src/app.c:115
+#: src/app.c:117 src/vista.c:192
 #, c-format
 msgid "Región %d de la UIT"
 msgstr ""
 
-#: src/app.c:137
+#: src/app.c:139
 msgid "Aficionados"
 msgstr ""
 
-#: src/app.c:137
+#: src/app.c:139
 msgid "Aficionados (IARU)"
 msgstr ""
 
-#: src/app.c:138
+#: src/app.c:140
 msgid "Radiodifusión"
 msgstr ""
 
-#: src/app.c:199
+#: src/app.c:220
 #, c-format
 msgid "¿Quitar la estación «%s»?"
 msgstr ""
 
-#: src/app.c:238
+#: src/app.c:259
 msgid ""
 "No entiendo esa frecuencia. Por ejemplo: 7150, 14.2 MHz, 10.1 GHz (de 100 "
 "kHz a 100 GHz)"
 msgstr ""
 
-#: src/app.c:316 src/dialogos.c:204
+#: src/app.c:337 src/dialogos.c:204
 msgid "Mi estación"
 msgstr ""
 
-#: src/app.c:322
+#: src/app.c:343
 msgid "E_ditar…"
 msgstr ""
 
-#: src/app.c:323
+#: src/app.c:344
 msgid "_Quitar…"
 msgstr ""
 
-#: src/app.c:324
+#: src/app.c:345
 msgid "_Nueva…"
 msgstr ""
 
-#: src/app.c:352
+#: src/app.c:374
 msgid "_Frecuencia:"
 msgstr ""
 
-#: src/app.c:356
+#: src/app.c:378
 msgid "En kHz, o con su unidad: 7150, 14.2 MHz, 10.1 GHz. Enter la busca (G)"
 msgstr ""
 
-#: src/app.c:365
+#: src/app.c:387
 msgid "Orientativo. Antes de transmitir, consultá la norma de tu país."
 msgstr ""
 
-#: src/app.c:376
+#: src/app.c:398
 msgid "_Archivo"
 msgstr ""
 
-#: src/app.c:376
+#: src/app.c:398
 msgid "_Estación"
 msgstr ""
 
-#: src/app.c:376
+#: src/app.c:398
 msgid "_Ver"
 msgstr ""
 
-#: src/app.c:377
+#: src/app.c:399
 msgid "_Preferencias"
 msgstr ""
 
-#: src/app.c:377
+#: src/app.c:399
 msgid "A_yuda"
 msgstr ""
 
-#: src/app.c:378
+#: src/app.c:400
 msgid "_Cargar un plan de banda…"
 msgstr ""
 
-#: src/app.c:378
+#: src/app.c:400
 msgid "Cargar un plan de banda (Ctrl+O)"
 msgstr ""
 
-#: src/app.c:379
+#: src/app.c:401
 msgid "_Guardar una copia del plan de mi país…"
 msgstr ""
 
-#: src/app.c:379
+#: src/app.c:401
 msgid "Para corregirlo o compartirlo"
 msgstr ""
 
-#: src/app.c:380
+#: src/app.c:402
 msgid "_Quitar mi plan de banda…"
 msgstr ""
 
-#: src/app.c:380
+#: src/app.c:402
 msgid "Volver al que trae el programa, si lo hay"
 msgstr ""
 
-#: src/app.c:381
+#: src/app.c:403
 msgid "_Salir"
 msgstr ""
 
-#: src/app.c:382
+#: src/app.c:404
 msgid "_Nueva estación…"
 msgstr ""
 
-#: src/app.c:382
+#: src/app.c:404
 msgid "Agregar una estación (N)"
 msgstr ""
 
-#: src/app.c:383
+#: src/app.c:405
 msgid "_Editar mi estación…"
 msgstr ""
 
-#: src/app.c:383
+#: src/app.c:405
 msgid "Editar mi estación (E)"
 msgstr ""
 
-#: src/app.c:384
+#: src/app.c:406
+msgid "_Bandas"
+msgstr ""
+
+#: src/app.c:406
+msgid "Los planes de banda (1)"
+msgstr ""
+
+#: src/app.c:407
+msgid "Actividad _solar"
+msgstr ""
+
+#: src/app.c:407
+msgid "La actividad solar (2)"
+msgstr ""
+
+#: src/app.c:408
+msgid "_Geomagnética"
+msgstr ""
+
+#: src/app.c:408
+msgid "La actividad geomagnética (3)"
+msgstr ""
+
+#: src/app.c:409
+msgid "_Ionosfera"
+msgstr ""
+
+#: src/app.c:409
+msgid "La ionosfera (4)"
+msgstr ""
+
+#: src/app.c:410
+msgid "Act_ualizar el clima espacial"
+msgstr ""
+
+#: src/app.c:410 src/climapag.c:616
+msgid "Bajar los datos de NOAA ahora (R)"
+msgstr ""
+
+#: src/app.c:411
 msgid "_Ir a una frecuencia"
 msgstr ""
 
-#: src/app.c:384
+#: src/app.c:411
 msgid "Ir a una frecuencia (G)"
 msgstr ""
 
-#: src/app.c:385
+#: src/app.c:412
 msgid "_Acercar"
 msgstr ""
 
-#: src/app.c:385
+#: src/app.c:412
 msgid "Acercar (+)"
 msgstr ""
 
-#: src/app.c:386
+#: src/app.c:413
 msgid "A_lejar"
 msgstr ""
 
-#: src/app.c:386
+#: src/app.c:413
 msgid "Alejar (-)"
 msgstr ""
 
-#: src/app.c:387
+#: src/app.c:414
 msgid "De onda _larga a onda corta"
 msgstr ""
 
-#: src/app.c:387
+#: src/app.c:414
 msgid "De onda larga a onda corta (T)"
 msgstr ""
 
-#: src/app.c:388
+#: src/app.c:415
 msgid "_Todo, hasta las microondas"
 msgstr ""
 
-#: src/app.c:389
+#: src/app.c:416
 msgid "_Preferencias…"
 msgstr ""
 
-#: src/app.c:390
+#: src/app.c:417
 msgid "_Teclas"
 msgstr ""
 
-#: src/app.c:391
+#: src/app.c:418
 msgid "_Acerca de Ionosphera"
 msgstr ""
 
-#: src/app.c:393
+#: src/app.c:420
 msgid "Visión _nocturna"
 msgstr ""
 
-#: src/app.c:393
+#: src/app.c:420
 msgid "Visión nocturna (V)"
 msgstr ""
 
-#: src/app.c:394
+#: src/app.c:421
 msgid "Pantalla _completa"
 msgstr ""
 
-#: src/app.c:417
+#: src/app.c:446
 msgid "Bandas"
 msgstr ""
 
-#: src/app.c:442
+#: src/app.c:448
+msgid "Actividad solar"
+msgstr ""
+
+#: src/app.c:449
+msgid "Geomagnética"
+msgstr ""
+
+#: src/app.c:450
+msgid "Ionosfera"
+msgstr ""
+
+#: src/app.c:475
 msgid ""
 "uso: ionosphera [--version]\n"
 "En la terminal, sin ventana: ionosphera-bandas"
 msgstr ""
 
-#: src/app.c:446
+#: src/app.c:479
 msgid ""
 "No hay pantalla para abrir la ventana. En la terminal: ionosphera-bandas"
 msgstr ""
 
-#: src/app.c:458
+#: src/app.c:491
 msgid "Armando la ventana…"
 msgstr ""
 
-#: src/app.c:461
+#: src/app.c:494
 msgid "Leyendo los planes de banda…"
 msgstr ""
 
-#: src/app.c:468
+#: src/app.c:501
 #, c-format
 msgid "Ionosphera %s — F1 muestra las teclas"
+msgstr ""
+
+#: src/climapag.c:62
+msgid "(la hora de la PC está atrasada)"
+msgstr ""
+
+#: src/climapag.c:63
+msgid "recién"
+msgstr ""
+
+#: src/climapag.c:64
+#, c-format
+msgid "hace %d min"
+msgstr ""
+
+#: src/climapag.c:65
+#, c-format
+msgid "hace %d h"
+msgstr ""
+
+#: src/climapag.c:66
+#, c-format
+msgid "hace %d días"
+msgstr ""
+
+#: src/climapag.c:165 src/climapag.c:222 src/climapag.c:238 src/climapag.c:477
+msgid "sin dato"
+msgstr ""
+
+#: src/climapag.c:184
+msgid "Rayos X del Sol, 24 horas (UTC)"
+msgstr ""
+
+#: src/climapag.c:228
+msgid "Índice Kp: lo medido, y lo que pronostica NOAA (rayado)"
+msgstr ""
+
+#: src/climapag.c:273
+msgid "Sin apagones de radio."
+msgstr ""
+
+#: src/climapag.c:274
+msgid ""
+"R1: la onda corta se debilita un poco en el lado de día, con cortes "
+"ocasionales."
+msgstr ""
+
+#: src/climapag.c:275
+msgid ""
+"R2: apagón limitado de onda corta en el lado de día, por decenas de minutos."
+msgstr ""
+
+#: src/climapag.c:276
+msgid ""
+"R3: apagón amplio de onda corta en el lado de día, por cerca de una hora."
+msgstr ""
+
+#: src/climapag.c:277
+msgid ""
+"R4: apagón de onda corta en casi todo el lado de día, por una o dos horas."
+msgstr ""
+
+#: src/climapag.c:278
+msgid "R5: apagón total de onda corta en el lado de día, por varias horas."
+msgstr ""
+
+#: src/climapag.c:294
+msgid "Sin tormenta: el campo magnético está tranquilo o apenas movido."
+msgstr ""
+
+#: src/climapag.c:295
+msgid "G1, tormenta menor: la onda corta puede debilitarse en latitudes altas."
+msgstr ""
+
+#: src/climapag.c:296
+msgid "G2, moderada: la onda corta se debilita en latitudes altas."
+msgstr ""
+
+#: src/climapag.c:297
+msgid "G3, fuerte: la onda corta puede cortarse por ratos."
+msgstr ""
+
+#: src/climapag.c:298
+msgid "G4, severa: la propagación en onda corta es esporádica."
+msgstr ""
+
+#: src/climapag.c:299
+msgid ""
+"G5, extrema: la onda corta puede ser imposible en muchas zonas, por uno o "
+"dos días."
+msgstr ""
+
+#: src/climapag.c:397
+msgid ""
+"Absorción por los rayos X, en la capa D: hasta qué frecuencia se pierde 1 dB "
+"o más"
+msgstr ""
+
+#: src/climapag.c:400
+msgid ""
+"Hace falta un dato de rayos X de la última media hora. Apretá «Actualizar»."
+msgstr ""
+
+#: src/climapag.c:408
+#, c-format
+msgid "Con el Sol en lo más alto: %.1f MHz."
+msgstr ""
+
+#: src/climapag.c:409
+msgid "Los rayos X están tan bajos que no agregan absorción."
+msgstr ""
+
+#: src/climapag.c:413
+msgid "En tu estación es de noche: los rayos X no llegan."
+msgstr ""
+
+#: src/climapag.c:415
+#, c-format
+msgid ""
+"En tu estación, con el Sol a %.0f°: %.1f MHz. Lo que pierde cada banda ahí:"
+msgstr ""
+
+#: src/climapag.c:429
+msgid "Poné las coordenadas de tu estación para verla ahí."
+msgstr ""
+
+#: src/climapag.c:433
+msgid "Es para un viaje vertical de ida y vuelta: en un salto oblicuo es más."
+msgstr ""
+
+#: src/climapag.c:434
+msgid ""
+"Solo cuenta los rayos X; la absorción normal del día y la de las tormentas "
+"de radiación van aparte. Cálculo: fórmula de D-RAP, de NOAA."
+msgstr ""
+
+#: src/climapag.c:443
+msgid "R1–R2"
+msgstr ""
+
+#: src/climapag.c:443
+msgid "R3 o más"
+msgstr ""
+
+#: src/climapag.c:443
+msgid "S1 o más"
+msgstr ""
+
+#: src/climapag.c:445
+msgid "Pronóstico de NOAA, tres días"
+msgstr ""
+
+#: src/climapag.c:447
+msgid "Lo más alto del día"
+msgstr ""
+
+#: src/climapag.c:458
+msgid "sin tormenta"
+msgstr ""
+
+#: src/climapag.c:469
+msgid "Fechas en UTC."
+msgstr ""
+
+#: src/climapag.c:469
+msgid ""
+"Probabilidad de cada día, en UTC. R: apagones de radio. S: tormenta de "
+"radiación, que corta la onda corta en los polos."
+msgstr ""
+
+#: src/climapag.c:477
+msgid "Rayos X, ahora"
+msgstr ""
+
+#: src/climapag.c:478
+msgid "Apagón de radio"
+msgstr ""
+
+#: src/climapag.c:479
+msgid "Tormenta de radiación"
+msgstr ""
+
+#: src/climapag.c:480
+msgid "Flujo solar, 10,7 cm"
+msgstr ""
+
+#: src/climapag.c:485 src/climapag.c:506
+msgid "Qué quiere decir"
+msgstr ""
+
+#: src/climapag.c:487
+msgid "No hay un dato reciente de rayos X."
+msgstr ""
+
+#: src/climapag.c:488
+msgid ""
+"Una fulguración llega a la Tierra en 8 minutos y afecta solo al lado de día. "
+"Cuanto más alto el flujo de 10,7 cm, mejor suelen andar las bandas altas."
+msgstr ""
+
+#: src/climapag.c:498
+msgid "Tormenta, ahora"
+msgstr ""
+
+#: src/climapag.c:499
+msgid "Kp, último tramo"
+msgstr ""
+
+#: src/climapag.c:500
+msgid "Viento solar, km/s"
+msgstr ""
+
+#: src/climapag.c:501
+msgid "Bz, nT"
+msgstr ""
+
+#: src/climapag.c:502
+msgid "Bt, nT"
+msgstr ""
+
+#: src/climapag.c:508
+msgid "No hay un dato reciente."
+msgstr ""
+
+#: src/climapag.c:509
+msgid ""
+"El viento y el campo se miden a un millón y medio de kilómetros, hacia el "
+"Sol: avisan con menos de una hora. Con Bz negativo por un rato largo, la "
+"tormenta crece."
+msgstr ""
+
+#: src/climapag.c:532
+#, c-format
+msgid "Datos de NOAA SWPC, bajados %s."
+msgstr ""
+
+#: src/climapag.c:533
+msgid ""
+"Los datos son de NOAA. Se baja solo lo que ves acá: tu ubicación y tu "
+"indicativo no se mandan."
+msgstr ""
+
+#: src/climapag.c:548
+msgid "No se pudo bajar nada: ¿hay conexión?"
+msgstr ""
+
+#: src/climapag.c:548
+msgid "Faltó una parte."
+msgstr ""
+
+#: src/climapag.c:554
+msgid "Hace falta curl o wget."
+msgstr ""
+
+#: src/climapag.c:559
+msgid "Bajando los datos de NOAA…"
+msgstr ""
+
+#: src/climapag.c:615
+msgid "_Actualizar"
+msgstr ""
+
+#: src/climapag.c:615
+msgid "_Solo, cada 10 minutos"
+msgstr ""
+
+#: src/climapag.c:618
+msgid "Mientras el programa esté abierto"
 msgstr ""
 
 #: src/dialogos.c:93
@@ -270,7 +590,7 @@ msgstr ""
 msgid "No entiendo el localizador. Son 4 o 6 caracteres, como GF15 o GF15wc."
 msgstr ""
 
-#: src/dialogos.c:204 src/dialogos.c:448
+#: src/dialogos.c:204 src/dialogos.c:450
 msgid "Una estación nueva"
 msgstr ""
 
@@ -359,178 +679,186 @@ msgstr ""
 msgid "Planes de banda (*.csv)"
 msgstr ""
 
-#: src/dialogos.c:313 src/dialogos.c:448
+#: src/dialogos.c:313 src/dialogos.c:450
 msgid "Cargar un plan de banda"
 msgstr ""
 
-#: src/dialogos.c:324 src/dialogos.c:331
+#: src/dialogos.c:325 src/dialogos.c:332
 msgid "Ese archivo no se puede usar como plan de banda."
 msgstr ""
 
-#: src/dialogos.c:330
+#: src/dialogos.c:331
 #, c-format
 msgid ""
 "El código «%s» no es de un país (dos letras, como UY), ni IARU-R1 o UIT-R1."
 msgstr ""
 
-#: src/dialogos.c:341
+#: src/dialogos.c:342
 #, c-format
 msgid "¿Usar «%s»?"
 msgstr ""
 
-#: src/dialogos.c:343
+#: src/dialogos.c:344
 #, c-format
 msgid ""
 "Código: %s\n"
 "Fuente: %s"
 msgstr ""
 
-#: src/dialogos.c:344
+#: src/dialogos.c:345
 msgid "Reemplaza al que habías cargado antes."
 msgstr ""
 
-#: src/dialogos.c:345
+#: src/dialogos.c:346
 #, c-format
 msgid ""
 "Para revisar (no impide usarlo):\n"
 "%s"
 msgstr ""
 
-#: src/dialogos.c:348
+#: src/dialogos.c:349
 msgid "_Usar"
-msgstr ""
-
-#: src/dialogos.c:359
-#, c-format
-msgid "Guardado. Se ve cuando la estación está en %s."
 msgstr ""
 
 #: src/dialogos.c:360
 #, c-format
+msgid "Guardado. Se ve cuando la estación está en %s."
+msgstr ""
+
+#: src/dialogos.c:361
+#, c-format
 msgid "Se está usando «%s»."
 msgstr ""
 
-#: src/dialogos.c:362
+#: src/dialogos.c:363
 msgid "No se pudo guardar el plan."
 msgstr ""
 
-#: src/dialogos.c:378
+#: src/dialogos.c:379
 msgid "Guardar una copia del plan"
 msgstr ""
 
-#: src/dialogos.c:389
+#: src/dialogos.c:391
 #, c-format
 msgid "Copia guardada en %s. Se corrige con cualquier editor de texto."
 msgstr ""
 
-#: src/dialogos.c:390
+#: src/dialogos.c:392
 msgid "No se pudo guardar la copia."
 msgstr ""
 
-#: src/dialogos.c:405
+#: src/dialogos.c:407
 msgid "¿Quitar el plan que cargaste?"
 msgstr ""
 
-#: src/dialogos.c:406
+#: src/dialogos.c:408
 #, c-format
 msgid "Se borra %s. El archivo desde el que lo cargaste no se toca."
 msgstr ""
 
-#: src/dialogos.c:411
+#: src/dialogos.c:413
 msgid "No se pudo borrar."
 msgstr ""
 
-#: src/dialogos.c:421 src/dialogos.c:451
+#: src/dialogos.c:423 src/dialogos.c:453
 msgid "Preferencias"
 msgstr ""
 
-#: src/dialogos.c:426 src/i18n.c:134
+#: src/dialogos.c:428 src/i18n.c:134
 msgid "Idioma:"
 msgstr ""
 
-#: src/dialogos.c:428
+#: src/dialogos.c:430
 msgid "Mostrar la _presentación al iniciar"
 msgstr ""
 
-#: src/dialogos.c:428
+#: src/dialogos.c:430
 msgid "Tema _clásico (Motif / NeXT)"
 msgstr ""
 
-#: src/dialogos.c:448
+#: src/dialogos.c:450
+msgid "Bandas, actividad solar, geomagnética, ionosfera"
+msgstr ""
+
+#: src/dialogos.c:450
+msgid "Actualizar el clima espacial"
+msgstr ""
+
+#: src/dialogos.c:450
 msgid "Ir a una frecuencia"
 msgstr ""
 
-#: src/dialogos.c:448
+#: src/dialogos.c:450
 msgid "Editar mi estación"
 msgstr ""
 
-#: src/dialogos.c:449
+#: src/dialogos.c:451
 msgid "Acercar y alejar (también la rueda del mouse)"
 msgstr ""
 
-#: src/dialogos.c:449
+#: src/dialogos.c:451
 msgid "Correr la regla (también arrastrando)"
 msgstr ""
 
-#: src/dialogos.c:450
+#: src/dialogos.c:452
 msgid "De onda larga a onda corta"
 msgstr ""
 
-#: src/dialogos.c:450
+#: src/dialogos.c:452
 msgid "Visión nocturna"
 msgstr ""
 
-#: src/dialogos.c:450
+#: src/dialogos.c:452
 msgid "Pantalla completa"
 msgstr ""
 
-#: src/dialogos.c:451
+#: src/dialogos.c:453
 msgid "Salir"
 msgstr ""
 
-#: src/dialogos.c:451
+#: src/dialogos.c:453
 msgid "Esta lista"
 msgstr ""
 
-#: src/dialogos.c:452
+#: src/dialogos.c:454
 msgid "Teclas"
 msgstr ""
 
-#: src/dialogos.c:469
+#: src/dialogos.c:471
 msgid "Acerca de Ionosphera"
 msgstr ""
 
-#: src/dialogos.c:482
+#: src/dialogos.c:484
 #, c-format
 msgid "versión %s"
 msgstr ""
 
-#: src/dialogos.c:489
+#: src/dialogos.c:491
 msgid ""
 "Utilidades para el radioaficionado y el radioescucha. Radiodifusión: UIT-R. "
 "Recomendaciones: IARU Región 2 (2020). Uruguay: URSEC, Resolución 322/022. "
 "Nombres de los países: Unicode CLDR."
 msgstr ""
 
-#: src/dialogos.c:491
+#: src/dialogos.c:493
 msgid "Desarrollo"
 msgstr ""
 
-#: src/dialogos.c:491
+#: src/dialogos.c:493
 msgid "Código fuente"
 msgstr ""
 
-#: src/dialogos.c:491
+#: src/dialogos.c:493
 msgid "Apoyá el desarrollo"
 msgstr ""
 
-#: src/dialogos.c:492
+#: src/dialogos.c:494
 msgid ""
 "Es software libre (GPL v3 o posterior): gratis, y lo seguirá siendo. Si te "
 "resulta útil, podés apoyar su desarrollo con una contribución voluntaria."
 msgstr ""
 
-#: src/dialogos.c:494
+#: src/dialogos.c:496
 msgid "Contribuir con PayPal"
 msgstr ""
 
@@ -760,77 +1088,77 @@ msgstr ""
 msgid "Permitido en tu país"
 msgstr ""
 
-#: src/vista.c:194
+#: src/vista.c:200
 #, c-format
 msgid "No se pudo leer: %s"
 msgstr ""
 
-#: src/vista.c:195
+#: src/vista.c:201
 msgid "Decí dónde está tu estación para verlo."
 msgstr ""
 
-#: src/vista.c:196
+#: src/vista.c:202
 #, c-format
 msgid "No hay plan de %s. Podés cargar uno desde el menú Archivo."
 msgstr ""
 
-#: src/vista.c:197
+#: src/vista.c:203
 #, c-format
 msgid "Todavía no está el de la Región %d."
 msgstr ""
 
-#: src/vista.c:245
+#: src/vista.c:251
 msgid "guarda"
 msgstr ""
 
-#: src/vista.c:257
+#: src/vista.c:263
 msgid "Rayado: servicio secundario, que no puede interferir al primario"
 msgstr ""
 
-#: src/vista.c:305
+#: src/vista.c:311
 msgid "No se pudo leer el plan."
 msgstr ""
 
-#: src/vista.c:305
+#: src/vista.c:311
 msgid "Sin plan."
 msgstr ""
 
-#: src/vista.c:307
+#: src/vista.c:313
 msgid "Fuera de sus bandas."
 msgstr ""
 
-#: src/vista.c:309
+#: src/vista.c:315
 msgid ", primario"
 msgstr ""
 
-#: src/vista.c:309
+#: src/vista.c:315
 msgid ", secundario"
 msgstr ""
 
-#: src/vista.c:319
+#: src/vista.c:325
 msgid "sin modo fijado"
 msgstr ""
 
-#: src/vista.c:322
+#: src/vista.c:328
 #, c-format
 msgid ", hasta %d Hz de ancho"
 msgstr ""
 
-#: src/vista.c:335
+#: src/vista.c:341
 #, c-format
 msgid ""
 "\n"
 "<b>%s: hasta %g W %s</b>"
 msgstr ""
 
-#: src/vista.c:336
+#: src/vista.c:342
 #, c-format
 msgid ""
 "\n"
 "<b>%s: no puede transmitir acá</b>"
 msgstr ""
 
-#: src/vista.c:343
+#: src/vista.c:349
 msgid ""
 "De 7200 a 7300 kHz, en las regiones 1 y 3 es de radiodifusión: se pueden oír "
 "emisoras de esos lugares."

@@ -1,7 +1,9 @@
 /* Pruebas del núcleo: sin GTK y sin red. Los planes de texto de acá son inventados para la prueba; los de data/bandas se
  * comparan con números leídos en cada fuente. */
 #include "../core/bandas.h"
+#include "../core/clima.h"
 #include "../core/estacion.h"
+#include "../core/geo.h"
 
 #include <locale.h>
 #include <math.h>
@@ -230,6 +232,71 @@ static void estacion(void)
     VER(!strcmp(pais_nombre(pais_buscar("DE"), "es"), "Alemania") && !strcmp(pais_nombre(pais_buscar("DE"), "xx"), "Germany"));
 }
 
+static int a_menos(double a, double b, double e) { return fabs(a - b) <= e; }
+
+static void geometria(void)
+{
+    double la, lo;
+    /* Contra el elipsoide WGS 84 (GeographicLib): en la esfera, distancia al 0,6 % y rumbo a 0,3°. */
+    static const double D[][6] = { { -34.9, -56.16, 40.4, -3.7, 9920.0, 37.30 }, { -34.9, -56.16, 35.7, 139.7, 18582.4, 278.07 }, { -34.9, -56.16, -33.9, 151.2, 11874.9, 203.41 } };
+    for (int k = 0; k < 3; k++) {
+        const double *d = D[k];
+        VER(a_menos(geo_distancia(d[0], d[1], d[2], d[3]) / d[4], 1, 0.006) && a_menos(geo_rumbo(d[0], d[1], d[2], d[3]), d[5], 0.8));
+        geo_destino(d[0], d[1], geo_rumbo(d[0], d[1], d[2], d[3]), geo_distancia(d[0], d[1], d[2], d[3]), &la, &lo);
+        VER(a_menos(la, d[2], 1e-6) && a_menos(lo, d[3], 1e-6));             /* ida y vuelta */
+    }
+    VER(geo_distancia(10, 20, 10, 20) == 0 && a_menos(geo_distancia(0, 0, 0, 180), MEDIA_VUELTA, 1e-6));
+    VER(a_menos(geo_rumbo(0, 0, 10, 0), 0, 1e-9) && a_menos(geo_rumbo(0, 0, 0, 10), 90, 1e-9) && a_menos(geo_rumbo(0, 170, 0, -170), 90, 1e-9));
+    /* El Sol, contra astropy (de 2026 a 2035). */
+    static const double S[][3] = { { 1798214400, -23.381, -59.968 }, { 1774008000, -0.046, 1.859 }, { 1813536000, 23.436, -179.584 }, { 2075178600, -4.687, 79.633 } };
+    for (int k = 0; k < 4; k++) {
+        geo_subsolar(S[k][0], &la, &lo);
+        VER(a_menos(la, S[k][1], 0.02) && a_menos(lo, S[k][2], 0.02));
+        VER(a_menos(geo_altura_sol(S[k][0], la, lo), 90, 1e-5) && a_menos(geo_altura_sol(S[k][0], -la, lo > 0 ? lo - 180 : lo + 180), -90, 1e-5));
+    }
+}
+
+static int con_json(Clima *c, int (*f)(Clima *, const JVal *), const char *t)
+{
+    JVal *j = json_parse(t);
+    int r = j ? f(c, j) : 0;
+    if (j) json_free(j);
+    return r;
+}
+
+/* Los números de acá son inventados para la prueba; los nombres de los campos son los de NOAA. */
+static void clima(void)
+{
+    Clima c;
+    char b[16];
+    VER(leer_hora("1970-01-01T00:00:00Z") == 0 && leer_hora("2026-12-25T16:00:00Z") == 1798214400);
+    VER(leer_hora("2024-02-29 12:30:15.123") == 1709209815 && isnan(leer_hora("ayer")) && isnan(leer_hora(NULL)) && isnan(leer_hora("2026-13-01T00:00:00")));
+    VER(!strcmp(clase_rayos(3.24e-6, b, sizeof b), "C3.2") && !strcmp(clase_rayos(1e-4, b, sizeof b), "X1.0") && !strcmp(clase_rayos(2.5e-3, b, sizeof b), "X25.0"));
+    VER(!strcmp(clase_rayos(9.99e-7, b, sizeof b), "C1.0") && !strcmp(clase_rayos(5e-9, b, sizeof b), "A0.5") && !strcmp(clase_rayos(NAN, b, sizeof b), "—"));
+    VER(nivel_r(9.9e-6) == 0 && nivel_r(1e-5) == 1 && nivel_r(5e-5) == 2 && nivel_r(1e-4) == 3 && nivel_r(1e-3) == 4 && nivel_r(2e-3) == 5 && nivel_r(NAN) == 0);
+    /* La tabla que da NOAA en la documentación de D-RAP; su fórmula la ajusta a unos 2 MHz. */
+    VER(a_menos(haf(1e-5, 90), 15, 1e-9) && a_menos(haf(1e-4, 90), 25, 1e-9) && a_menos(haf(5e-5, 90), 20, 2.1) && a_menos(haf(5e-4, 90), 30, 2.1));
+    VER(haf(1e-4, 0) == 0 && haf(1e-4, -10) == 0 && a_menos(haf(1e-4, 30), 25 * pow(0.5, 0.75), 1e-9) && haf(1e-8, 90) == 0 && haf(NAN, 90) == 0);
+    VER(a_menos(absorcion_db(20, 20), 1, 1e-12) && a_menos(absorcion_db(20, 5), 8, 1e-9) && absorcion_db(0, 5) == 0);
+
+    clima_iniciar(&c);
+    VER(con_json(&c, clima_leer_rayos, "[{\"time_tag\":\"2026-01-01T00:01:00Z\",\"flux\":2e-6,\"energy\":\"0.1-0.8nm\"},{\"time_tag\":\"2026-01-01T00:01:00Z\",\"flux\":9,\"energy\":\"0.05-0.4nm\"},"
+                 "{\"time_tag\":\"2026-01-01T00:00:00Z\",\"flux\":0,\"energy\":\"0.1-0.8nm\"}]"));
+    VER(c.n_rayos == 2 && isnan(c.rayos[0].v) && c.rayos[1].v == 2e-6 && c.rayos[1].t - c.rayos[0].t == 60);
+    VER(!con_json(&c, clima_leer_rayos, "[]") && !con_json(&c, clima_leer_rayos, "{\"error\":1}") && !con_json(&c, clima_leer_rayos, "[{\"otra\":1}]") && c.n_rayos == 2);
+    VER(con_json(&c, clima_leer_kp, "[{\"time_tag\":\"2026-01-01T03:00:00\",\"kp\":4.00,\"observed\":\"predicted\",\"noaa_scale\":null},{\"time_tag\":\"2026-01-01T00:00:00\",\"kp\":1.67,\"observed\":\"observed\",\"noaa_scale\":null},"
+                 "{\"time_tag\":\"2026-01-01T06:00:00\",\"kp\":null}]"));
+    VER(c.n_kp == 2 && c.kp[0].kp == 1.67 && !c.kp[0].pronostico && c.kp[1].pronostico);
+    VER(con_json(&c, clima_leer_velocidad, "[{\"proton_speed\": 400, \"time_tag\": \"2026-01-01T00:00:00Z\"}]") && c.velocidad.v == 400);
+    VER(con_json(&c, clima_leer_campo, "[{\"bt\": 4, \"bz_gsm\": -3, \"time_tag\": \"2026-01-01T00:00:00Z\"}]") && c.bt.v == 4 && c.bz.v == -3);
+    VER(!con_json(&c, clima_leer_campo, "[{\"bt\": 9, \"bz_gsm\": null, \"time_tag\": \"2026-01-01T00:00:00Z\"}]") && c.bt.v == 4);
+#define RSG(r, m, s, g) "{\"DateStamp\":\"2026-01-01\",\"TimeStamp\":\"00:00:00\",\"R\":{\"Scale\":" r ",\"MinorProb\":" m ",\"MajorProb\":" m "},\"S\":{\"Scale\":" r ",\"Prob\":" s "},\"G\":{\"Scale\":" g "}}"
+    VER(con_json(&c, clima_leer_escalas, "{\"0\":" RSG("\"2\"", "null", "null", "\"1\"") ",\"1\":" RSG("null", "\"35\"", "\"5\"", "\"3\"") "}"));
+    VER(c.ahora.r == 2 && c.ahora.g == 1 && c.ahora.p_r12 == -1 && c.dia[0].r == -1 && c.dia[0].p_r12 == 35 && c.dia[0].p_s1 == 5 && c.dia[0].g == 3 && !c.dia[1].hay && !c.ayer.hay);
+    VER(!con_json(&c, clima_leer_escalas, "[]") && !con_json(&c, clima_leer_escalas, "{\"0\":{}}") && c.ahora.r == 2);
+    clima_liberar(&c);
+}
+
 int main(void)
 {
     /* Con coma decimal en el sistema, si está, tiene que dar lo mismo. */
@@ -241,6 +308,9 @@ int main(void)
     datos();
     frecuencias();
     estacion();
+    setlocale(LC_NUMERIC, "C");      /* json.c lee con strtod: el programa también fija el punto, en i18n_init */
+    geometria();
+    clima();
     printf("%d comprobaciones, %d mal\n", hechas, malas);
     return malas != 0;
 }
