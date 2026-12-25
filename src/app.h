@@ -16,7 +16,7 @@ typedef struct {
     int       actual;          /* índice; -1 si no hay */
 } Ajustes;
 
-enum { PAG_BANDAS, PAG_CONTACTOS, PAG_SOLAR, PAG_GEO, PAG_IONO, N_PAGINAS };
+enum { PAG_BANDAS, PAG_CONTACTOS, PAG_DX, PAG_SOLAR, PAG_GEO, PAG_IONO, N_PAGINAS };
 
 enum { CARRIL_UIT, CARRIL_IARU, CARRIL_PAIS, N_CARRILES };
 

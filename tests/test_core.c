@@ -298,6 +298,18 @@ static void clima(void)
     clima_liberar(&c);
 }
 
+/* Salida y puesta del Sol, contra astropy (altura del centro −0,833°). */
+static void salidas(void)
+{
+    double s, p;
+    geo_proximo_sol(1798156800, -34.9, -56.16, &s, &p);
+    VER(a_menos(s, 1798187380, 30) && a_menos(p, 1798239580, 30));
+    geo_proximo_sol(1781049600, 48.85, 2.35, &s, &p);
+    VER(a_menos(s, 1781063240, 30) && a_menos(p, 1781121180, 30));
+    geo_proximo_sol(1798156800, 70, 25, &s, &p);
+    VER(isnan(s) && isnan(p));                       /* noche polar */
+}
+
 /* ---- el registro de contactos ---- */
 
 static void registro(void)
@@ -381,6 +393,7 @@ int main(void)
     setlocale(LC_NUMERIC, "C");      /* json.c lee con strtod: el programa también fija el punto, en i18n_init */
     geometria();
     clima();
+    salidas();
     registro();
     printf("%d comprobaciones, %d mal\n", hechas, malas);
     return malas != 0;
