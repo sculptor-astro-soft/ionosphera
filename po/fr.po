@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: Ionosphera\n"
 "Report-Msgid-Bugs-To: https://github.com/sculptor-astro-soft/ionosphera/"
 "issues\n"
-"POT-Creation-Date: 2026-12-25 13:46-0300\n"
+"POT-Creation-Date: 2026-12-25 13:50-0300\n"
 "PO-Revision-Date: 2026-12-25\n"
 "Last-Translator: Sculptor Astro Soft\n"
 "Language-Team: French\n"
@@ -13,49 +13,308 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: src/app.c:91
+#: src/antenas.c:19
+msgid "Dipolo de media onda"
+msgstr "Dipôle demi-onde"
+
+#: src/antenas.c:19
+msgid "V invertida, 120° en el vértice"
+msgstr "V inversé, 120° au sommet"
+
+#: src/antenas.c:19
+msgid "V invertida, 90° en el vértice"
+msgstr "V inversé, 90° au sommet"
+
+#: src/antenas.c:19
+msgid "Vertical ¼ de onda, 4 radiales horizontales"
+msgstr "Verticale ¼ d'onde, 4 radians horizontaux"
+
+#: src/antenas.c:20
+msgid "Vertical ¼ de onda, 4 radiales a 45°"
+msgstr "Verticale ¼ d'onde, 4 radians à 45°"
+
+#: src/antenas.c:20
+msgid "Cuadro de onda completa"
+msgstr "Cadre carré onde entière"
+
+#: src/antenas.c:20
+msgid "Delta de onda completa"
+msgstr "Delta onde entière"
+
+#: src/antenas.c:20
+msgid "Yagi de 3 elementos"
+msgstr "Yagi à 3 éléments"
+
+#: src/antenas.c:20
+msgid "Yagi de 5 elementos"
+msgstr "Yagi à 5 éléments"
+
+#: src/antenas.c:164
+msgid "Reflector"
+msgstr "Réflecteur"
+
+#: src/antenas.c:164
+msgid "Excitado"
+msgstr "Élément alimenté"
+
+#: src/antenas.c:164
+msgid "Director 1"
+msgstr "Directeur 1"
+
+#: src/antenas.c:164
+msgid "Director 2"
+msgstr "Directeur 2"
+
+#: src/antenas.c:164
+msgid "Director 3"
+msgstr "Directeur 3"
+
+#: src/antenas.c:176
+msgid "Falta la frecuencia: por ejemplo 7100, 14.2 MHz."
+msgstr "Il manque la fréquence : par exemple 7100, 14.2 MHz."
+
+#: src/antenas.c:177
+msgid "Falta el diámetro del conductor, en milímetros."
+msgstr "Il manque le diamètre du conducteur, en millimètres."
+
+#: src/antenas.c:178
+msgid "El acortamiento va de 0.8 a 1; con alambre desnudo es 1."
+msgstr "Le raccourcissement va de 0.8 à 1 ; avec du fil nu, c'est 1."
+
+#: src/antenas.c:181
+#, c-format
+msgid ""
+"Con ese diámetro no hay cálculo. En esta frecuencia vale de %.2g a %.3g mm."
+msgstr ""
+"Pas de calcul pour ce diamètre. À cette fréquence, il est valable de %.2g à "
+"%.3g mm."
+
+#: src/antenas.c:182
+#, c-format
+msgid ""
+"Con ese diámetro no hay cálculo. En esta frecuencia, la Yagi vale de %.2g a "
+"%.3g mm."
+msgstr ""
+"Pas de calcul pour ce diamètre. À cette fréquence, la Yagi est valable de "
+"%.2g à %.3g mm."
+
+#: src/antenas.c:186
+#, c-format
+msgid "<b>Largo total: %s</b>, cada rama %s"
+msgstr "<b>Longueur totale : %s</b>, chaque brin %s"
+
+#: src/antenas.c:187
+#, c-format
+msgid "<b>Irradiante: %s</b>, y cada radial igual"
+msgstr "<b>Brin rayonnant : %s</b>, et chaque radian pareil"
+
+#: src/antenas.c:188
+#, c-format
+msgid "<b>Perímetro: %s</b>, cada lado %s"
+msgstr "<b>Périmètre : %s</b>, chaque côté %s"
+
+#: src/antenas.c:193
+#, c-format
+msgid "%s: <b>%s</b>, a %s del reflector"
+msgstr "%s : <b>%s</b>, à %s du réflecteur"
+
+#: src/antenas.c:195
+#, c-format
+msgid ""
+"\n"
+"Ganancia %.1f dBi (%.1f dBd), adelante/atrás %.0f dB"
+msgstr ""
+"\n"
+"Gain %.1f dBi (%.1f dBd), avant/arrière %.0f dB"
+
+#: src/antenas.c:196
+#, c-format
+msgid ""
+"\n"
+"En resonancia, unos %.0f Ω"
+msgstr ""
+"\n"
+"À la résonance, environ %.0f Ω"
+
+#: src/antenas.c:198
+#, c-format
+msgid ": con cable de 50 Ω, ROE %.1f; hace falta adaptar"
+msgstr " : avec du câble de 50 Ω, ROS %.1f ; il faut adapter"
+
+#: src/antenas.c:198
+#, c-format
+msgid ": con cable de 50 Ω, ROE %.1f"
+msgstr " : avec du câble de 50 Ω, ROS %.1f"
+
+#: src/antenas.c:200
+#, c-format
+msgid ""
+"\n"
+"Longitud de onda: %s"
+msgstr ""
+"\n"
+"Longueur d'onde : %s"
+
+#: src/antenas.c:208
+#, c-format
+msgid ""
+"¼ de onda: <b>%s</b>\n"
+"½ onda: <b>%s</b>"
+msgstr ""
+"¼ d'onde : <b>%s</b>\n"
+"½ onde : <b>%s</b>"
+
+#: src/antenas.c:209
+msgid "Entre 0 y 1: está en la hoja del cable."
+msgstr "Entre 0 et 1 : c'est dans la fiche du câble."
+
+#: src/antenas.c:214
+msgid "ROE <b>infinita</b>: vuelve todo"
+msgstr "ROS <b>infini</b> : tout revient"
+
+#: src/antenas.c:215
+msgid "ROE <b>1.00</b>: no vuelve nada"
+msgstr "ROS <b>1.00</b> : rien ne revient"
+
+#: src/antenas.c:215
+#, c-format
+msgid "ROE <b>%.2f</b>, pérdida de retorno %.1f dB"
+msgstr "ROS <b>%.2f</b>, perte de retour %.1f dB"
+
+#: src/antenas.c:220
+#, c-format
+msgid "PIRE <b>%.4g W</b>; PRA (sobre un dipolo) %.4g W"
+msgstr "PIRE <b>%.4g W</b> ; PAR (sur un dipôle) %.4g W"
+
+#: src/antenas.c:274
+msgid "El conductor"
+msgstr "Le conducteur"
+
+#: src/antenas.c:275 src/app.c:401 src/contactos.c:682
+msgid "_Frecuencia:"
+msgstr "_Fréquence :"
+
+#: src/antenas.c:275 src/contactos.c:663
+msgid "En kHz, o con su unidad: 7150, 14.2 MHz"
+msgstr "En kHz, ou avec l'unité : 7150, 14.2 MHz"
+
+#: src/antenas.c:276
+msgid "_Diámetro (mm):"
+msgstr "_Diamètre (mm) :"
+
+#: src/antenas.c:276
+msgid "Del alambre o del caño, sin la aislación"
+msgstr "Du fil ou du tube, sans l'isolant"
+
+#: src/antenas.c:277
+msgid "Acorta_miento:"
+msgstr "Raccourcisse_ment :"
+
+#: src/antenas.c:277
+msgid ""
+"1 si el alambre está desnudo. La aislación acorta la antena; cuánto, depende "
+"del forro: se sabe midiendo la primera"
+msgstr ""
+"1 si le fil est nu. L'isolant raccourcit l'antenne ; de combien dépend de la "
+"gaine : on le sait en mesurant la première"
+
+#: src/antenas.c:278
+msgid "El cable"
+msgstr "Le câble"
+
+#: src/antenas.c:279
+msgid "Factor de _velocidad:"
+msgstr "Facteur de _vélocité :"
+
+#: src/antenas.c:279
+msgid "De la hoja del cable: 0.66 es lo habitual con polietileno macizo"
+msgstr "Dans la fiche du câble : 0.66 est habituel avec du polyéthylène plein"
+
+#: src/antenas.c:280
+msgid "ROE con un vatímetro"
+msgstr "ROS avec un wattmètre"
+
+#: src/antenas.c:281
+msgid "Potencia di_recta (W):"
+msgstr "Puissance di_recte (W) :"
+
+#: src/antenas.c:282
+msgid "Potencia re_flejada (W):"
+msgstr "Puissance ré_fléchie (W) :"
+
+#: src/antenas.c:283
+msgid "Potencia irradiada"
+msgstr "Puissance rayonnée"
+
+#: src/antenas.c:284
+msgid "Pote_ncia (W):"
+msgstr "Puissa_nce (W) :"
+
+#: src/antenas.c:285
+msgid "_Pérdida de la línea (dB):"
+msgstr "_Perte de la ligne (dB) :"
+
+#: src/antenas.c:286
+msgid "_Ganancia (dBi):"
+msgstr "_Gain (dBi) :"
+
+#: src/antenas.c:286
+msgid "Un dipolo en el vacío tiene 2.15 dBi"
+msgstr "Un dipôle dans le vide a 2.15 dBi"
+
+#: src/antenas.c:299
+msgid ""
+"Calculado con NEC-2 en el vacío. El suelo, el mástil y lo que haya cerca lo "
+"corren: cortá un poco más largo y ajustá midiendo. En las Yagi, los "
+"elementos van aislados del soporte y sin pasar por adentro de metal."
+msgstr ""
+"Calculé avec NEC-2 dans le vide. Le sol, le mât et ce qui est proche le "
+"décalent : coupez un peu plus long et ajustez en mesurant. Dans les Yagi, "
+"les éléments sont isolés du support et ne traversent pas de métal."
+
+#: src/app.c:93
 msgid "solo oír"
 msgstr "écoute seule"
 
-#: src/app.c:104
+#: src/app.c:106
 msgid "Todavía no hay ninguna."
 msgstr "Aucune pour l'instant."
 
-#: src/app.c:110
+#: src/app.c:112
 msgid "Sin país"
 msgstr "Sans pays"
 
-#: src/app.c:110
+#: src/app.c:112
 msgid "Radioaficionado"
 msgstr "Radioamateur"
 
-#: src/app.c:110
+#: src/app.c:112
 msgid "Radioescucha"
 msgstr "Écouteur (SWL)"
 
-#: src/app.c:120 src/vista.c:192
+#: src/app.c:122 src/vista.c:192
 #, c-format
 msgid "Región %d de la UIT"
 msgstr "Région %d de l'UIT"
 
-#: src/app.c:142
+#: src/app.c:144
 msgid "Aficionados"
 msgstr "Amateurs"
 
-#: src/app.c:142
+#: src/app.c:144
 msgid "Aficionados (IARU)"
 msgstr "Amateurs (IARU)"
 
-#: src/app.c:143
+#: src/app.c:145
 msgid "Radiodifusión"
 msgstr "Radiodiffusion"
 
-#: src/app.c:239
+#: src/app.c:242
 #, c-format
 msgid "¿Quitar la estación «%s»?"
 msgstr "Retirer la station « %s » ?"
 
-#: src/app.c:278
+#: src/app.c:281
 msgid ""
 "No entiendo esa frecuencia. Por ejemplo: 7150, 14.2 MHz, 10.1 GHz (de 100 "
 "kHz a 100 GHz)"
@@ -63,266 +322,274 @@ msgstr ""
 "Fréquence non comprise. Par exemple : 7150, 14.2 MHz, 10.1 GHz (de 100 kHz à "
 "100 GHz)"
 
-#: src/app.c:356 src/dialogos.c:204
+#: src/app.c:359 src/dialogos.c:204
 msgid "Mi estación"
 msgstr "Ma station"
 
-#: src/app.c:362
+#: src/app.c:365
 msgid "E_ditar…"
 msgstr "Mo_difier…"
 
-#: src/app.c:363
+#: src/app.c:366
 msgid "_Quitar…"
 msgstr "_Retirer…"
 
-#: src/app.c:364
+#: src/app.c:367
 msgid "_Nueva…"
 msgstr "_Nouvelle…"
 
-#: src/app.c:398 src/contactos.c:682
-msgid "_Frecuencia:"
-msgstr "_Fréquence :"
-
-#: src/app.c:402
+#: src/app.c:405
 msgid "En kHz, o con su unidad: 7150, 14.2 MHz, 10.1 GHz. Enter la busca (G)"
 msgstr ""
 "En kHz, ou avec son unité : 7150, 14.2 MHz, 10.1 GHz. Entrée la cherche (G)"
 
-#: src/app.c:411
+#: src/app.c:414
 msgid "Orientativo. Antes de transmitir, consultá la norma de tu país."
 msgstr ""
 "À titre indicatif. Avant d'émettre, consultez la réglementation de votre "
 "pays."
 
-#: src/app.c:422
+#: src/app.c:425
 msgid "_Archivo"
 msgstr "_Fichier"
 
-#: src/app.c:422
+#: src/app.c:425
 msgid "_Estación"
 msgstr "_Station"
 
-#: src/app.c:422
+#: src/app.c:425
 msgid "_Ver"
 msgstr "_Affichage"
 
-#: src/app.c:423
+#: src/app.c:426
 msgid "_Preferencias"
 msgstr "_Préférences"
 
-#: src/app.c:423
+#: src/app.c:426
 msgid "A_yuda"
 msgstr "_Aide"
 
-#: src/app.c:424
+#: src/app.c:427
 msgid "_Cargar un plan de banda…"
 msgstr "_Charger un plan de bandes…"
 
-#: src/app.c:424
+#: src/app.c:427
 msgid "Cargar un plan de banda (Ctrl+O)"
 msgstr "Charger un plan de bandes (Ctrl+O)"
 
-#: src/app.c:425
+#: src/app.c:428
 msgid "_Guardar una copia del plan de mi país…"
 msgstr "_Enregistrer une copie du plan de mon pays…"
 
-#: src/app.c:425
+#: src/app.c:428
 msgid "Para corregirlo o compartirlo"
 msgstr "Pour le corriger ou le partager"
 
-#: src/app.c:426
+#: src/app.c:429
 msgid "_Quitar mi plan de banda…"
 msgstr "_Retirer mon plan de bandes…"
 
-#: src/app.c:426
+#: src/app.c:429
 msgid "Volver al que trae el programa, si lo hay"
 msgstr "Revenir à celui du programme, s'il existe"
 
-#: src/app.c:427
+#: src/app.c:430
 msgid "_Salir"
 msgstr "_Quitter"
 
-#: src/app.c:428
+#: src/app.c:431
 msgid "_Nueva estación…"
 msgstr "_Nouvelle station…"
 
-#: src/app.c:428
+#: src/app.c:431
 msgid "Agregar una estación (N)"
 msgstr "Ajouter une station (N)"
 
-#: src/app.c:429
+#: src/app.c:432
 msgid "_Editar mi estación…"
 msgstr "_Modifier ma station…"
 
-#: src/app.c:429
+#: src/app.c:432
 msgid "Editar mi estación (E)"
 msgstr "Modifier ma station (E)"
 
-#: src/app.c:430
+#: src/app.c:433
 msgid "_Bandas"
 msgstr "_Bandes"
 
-#: src/app.c:430
+#: src/app.c:433
 msgid "Los planes de banda (1)"
 msgstr "Les plans de bande (1)"
 
-#: src/app.c:431
+#: src/app.c:434
 msgid "Con_tactos"
 msgstr "Con_tacts"
 
-#: src/app.c:431
+#: src/app.c:434
 msgid "Mis contactos y escuchas (2)"
 msgstr "Mes contacts et écoutes (2)"
 
-#: src/app.c:432
+#: src/app.c:435
 msgid "_Ficha de contacto nueva"
 msgstr "_Nouvelle fiche de contact"
 
-#: src/app.c:432
+#: src/app.c:435
 msgid "Anotar un contacto o una escucha (C)"
 msgstr "Noter un contact ou une écoute (C)"
 
-#: src/app.c:433
+#: src/app.c:436
 msgid "G_uardar la ficha"
 msgstr "_Enregistrer la fiche"
 
-#: src/app.c:433
+#: src/app.c:436
 msgid "Guardar la ficha (Ctrl+S)"
 msgstr "Enregistrer la fiche (Ctrl+S)"
 
-#: src/app.c:434
+#: src/app.c:437
 msgid "_Importar contactos (ADIF)…"
 msgstr "_Importer des contacts (ADIF)…"
 
-#: src/app.c:435
+#: src/app.c:438
 msgid "_Exportar contactos (ADIF)…"
 msgstr "E_xporter les contacts (ADIF)…"
 
-#: src/app.c:436
+#: src/app.c:439
 msgid "Mapa _DX"
 msgstr "Carte _DX"
 
-#: src/app.c:436
+#: src/app.c:439
 msgid "El mundo desde tu estación (3)"
 msgstr "Le monde depuis votre station (3)"
 
-#: src/app.c:437
+#: src/app.c:440
 msgid "Actividad _solar"
 msgstr "Activité _solaire"
 
-#: src/app.c:437
+#: src/app.c:440
 msgid "La actividad solar (4)"
 msgstr "L'activité solaire (4)"
 
-#: src/app.c:438
+#: src/app.c:441
 msgid "_Geomagnética"
 msgstr "_Géomagnétique"
 
-#: src/app.c:438
+#: src/app.c:441
 msgid "La actividad geomagnética (5)"
 msgstr "L'activité géomagnétique (5)"
 
-#: src/app.c:439
+#: src/app.c:442
 msgid "_Ionosfera"
 msgstr "_Ionosphère"
 
-#: src/app.c:439
+#: src/app.c:442
 msgid "La ionosfera (6)"
 msgstr "L'ionosphère (6)"
 
-#: src/app.c:440
+#: src/app.c:443
+msgid "A_ntenas"
+msgstr "A_ntennes"
+
+#: src/app.c:443
+msgid "Medidas de antenas (7)"
+msgstr "Dimensions d'antennes (7)"
+
+#: src/app.c:444
 msgid "Act_ualizar el clima espacial"
 msgstr "Mettre à jo_ur la météo de l'espace"
 
-#: src/app.c:440 src/climapag.c:616
+#: src/app.c:444 src/climapag.c:616
 msgid "Bajar los datos de NOAA ahora (R)"
 msgstr "Télécharger les données de la NOAA maintenant (R)"
 
-#: src/app.c:441
+#: src/app.c:445
 msgid "_Ir a una frecuencia"
 msgstr "_Aller à une fréquence"
 
-#: src/app.c:441
+#: src/app.c:445
 msgid "Ir a una frecuencia (G)"
 msgstr "Aller à une fréquence (G)"
 
-#: src/app.c:442
+#: src/app.c:446
 msgid "_Acercar"
 msgstr "_Zoomer"
 
-#: src/app.c:442
+#: src/app.c:446
 msgid "Acercar (+)"
 msgstr "Zoomer (+)"
 
-#: src/app.c:443
+#: src/app.c:447
 msgid "A_lejar"
 msgstr "_Dézoomer"
 
-#: src/app.c:443
+#: src/app.c:447
 msgid "Alejar (-)"
 msgstr "Zoom arrière (-)"
 
-#: src/app.c:444
+#: src/app.c:448
 msgid "De onda _larga a onda corta"
 msgstr "Des grandes ondes aux ondes _courtes"
 
-#: src/app.c:444
+#: src/app.c:448
 msgid "De onda larga a onda corta (T)"
 msgstr "Des grandes ondes aux ondes courtes (T)"
 
-#: src/app.c:445
+#: src/app.c:449
 msgid "_Todo, hasta las microondas"
 msgstr "_Tout, jusqu'aux micro-ondes"
 
-#: src/app.c:446
+#: src/app.c:450
 msgid "_Preferencias…"
 msgstr "_Préférences…"
 
-#: src/app.c:447
+#: src/app.c:451
 msgid "_Teclas"
 msgstr "_Touches"
 
-#: src/app.c:448
+#: src/app.c:452
 msgid "_Acerca de Ionosphera"
 msgstr "À _propos d'Ionosphera"
 
-#: src/app.c:450
+#: src/app.c:454
 msgid "Visión _nocturna"
 msgstr "Vision _nocturne"
 
-#: src/app.c:450
+#: src/app.c:454
 msgid "Visión nocturna (V)"
 msgstr "Vision nocturne (V)"
 
-#: src/app.c:451
+#: src/app.c:455
 msgid "Pantalla _completa"
 msgstr "Plein é_cran"
 
-#: src/app.c:478
+#: src/app.c:482
 msgid "Bandas"
 msgstr "Bandes"
 
-#: src/app.c:480 src/contactos.c:565
+#: src/app.c:484 src/contactos.c:565
 msgid "Contactos"
 msgstr "Contacts"
 
-#: src/app.c:481
+#: src/app.c:485
 msgid "Mapa DX"
 msgstr "Carte DX"
 
-#: src/app.c:483
+#: src/app.c:487
 msgid "Actividad solar"
 msgstr "Activité solaire"
 
-#: src/app.c:484
+#: src/app.c:488
 msgid "Geomagnética"
 msgstr "Géomagnétique"
 
-#: src/app.c:485
+#: src/app.c:489
 msgid "Ionosfera"
 msgstr "Ionosphère"
 
-#: src/app.c:510
+#: src/app.c:490
+msgid "Antenas"
+msgstr "Antennes"
+
+#: src/app.c:515
 msgid ""
 "uso: ionosphera [--version]\n"
 "En la terminal, sin ventana: ionosphera-bandas"
@@ -330,21 +597,21 @@ msgstr ""
 "usage : ionosphera [--version]\n"
 "Dans le terminal, sans fenêtre : ionosphera-bandas"
 
-#: src/app.c:514
+#: src/app.c:519
 msgid ""
 "No hay pantalla para abrir la ventana. En la terminal: ionosphera-bandas"
 msgstr ""
 "Pas d'écran pour ouvrir la fenêtre. Dans le terminal : ionosphera-bandas"
 
-#: src/app.c:526
+#: src/app.c:531
 msgid "Armando la ventana…"
 msgstr "Construction de la fenêtre…"
 
-#: src/app.c:529
+#: src/app.c:534
 msgid "Leyendo los planes de banda…"
 msgstr "Lecture des plans de bandes…"
 
-#: src/app.c:536
+#: src/app.c:541
 #, c-format
 msgid "Ionosphera %s — F1 muestra las teclas"
 msgstr "Ionosphera %s — F1 affiche les touches"
@@ -899,10 +1166,6 @@ msgstr "Temps universel (UTC)"
 #: src/contactos.c:662
 msgid "Tiempo universal (UTC). Opcional"
 msgstr "Temps universel (UTC). Facultatif"
-
-#: src/contactos.c:663
-msgid "En kHz, o con su unidad: 7150, 14.2 MHz"
-msgstr "En kHz, ou avec l'unité : 7150, 14.2 MHz"
 
 #: src/contactos.c:672 src/dialogos.c:212
 msgid "_Nombre:"
