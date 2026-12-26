@@ -944,6 +944,7 @@ GtkWidget *ondacorta_pagina(void)
         else gtk_tree_view_column_add_attribute(c, r, "text", COL[k].col);
         if (COL[k].col == S_SENAL) {
             GtkCellRenderer *b = gtk_cell_renderer_pixbuf_new();
+            gtk_cell_renderer_set_fixed_size(b, 21, -1);       /* si no, al medir una lista todavía sin señal queda sin lugar */
             gtk_cell_layout_pack_start(GTK_CELL_LAYOUT(c), b, FALSE);
             gtk_cell_layout_reorder(GTK_CELL_LAYOUT(c), b, 0);
             gtk_tree_view_column_set_cell_data_func(c, b, dibujar_barras, NULL, NULL);
