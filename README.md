@@ -60,6 +60,24 @@ El mundo en proyección acimutal, con tu estación en el centro: el ángulo es e
 - Marca tus contactos y escuchas que tienen localizador.
 - La rueda acerca, y se puede guardar como imagen.
 
+### Onda corta
+
+![Qué hay en la banda de 31 metros](docs/onda-corta.png)
+
+Qué emisoras están al aire ahora, a otra hora o en todo el día, según los horarios de la temporada.
+
+- Se busca por emisora, lugar, idioma o banda, o por lo que marca tu radio, con 5 kHz para cada lado.
+- Dice el idioma, el horario, desde dónde transmite y hacia dónde, y la distancia y el rumbo desde tu estación. Si el HFCC lo
+  publica, también la potencia y el acimut de la antena.
+- El mapa muestra los transmisores de la lista: un clic elige el más cercano.
+- «Anotar la escucha» abre una ficha en Contactos con los datos ya puestos.
+
+**Es lo que dice el horario:** no asegura que transmita, ni que se oiga desde tu lugar. Las dudosas o irregulares llevan un «?».
+Los nombres de idiomas y países están en inglés, como los escribe EiBi.
+
+Cada computadora baja los horarios directo de EiBi y del HFCC, solo al apretar «Actualizar». Quedan guardados y sirven sin
+conexión.
+
 ### Clima espacial
 
 Tres pestañas, con los datos del Space Weather Prediction Center de NOAA:
@@ -262,6 +280,7 @@ Sin instalar, hay que decirle dónde están los datos: `IONO_DATOS=data ./ionosp
 | Fuentes de noticias | `~/.config/ionosphera/noticias.ini` |
 | Últimas noticias bajadas | `~/.cache/ionosphera/noticias/` (se puede borrar) |
 | Últimos datos de NOAA | `~/.cache/ionosphera/noaa/` (se puede borrar) |
+| Horarios de onda corta | `~/.cache/ionosphera/emisoras/` (se puede borrar) |
 | Datos del programa | `data/` junto al código, o `$PREFIX/share/ionosphera` |
 
 Lee, sin cambiarlos, los lugares del perfil común (`~/.config/sculptor-astro-soft/profile.json`), para no volver a
@@ -287,6 +306,9 @@ impiden usarlo.
 - **Antenas:** calculadas con [nec2c](https://www.qsl.net/5b4az/), de Neoklis Kyriazis (dominio público), que es NEC-2 en C.
   El programa no lo incluye ni lo necesita.
 - **Registro:** formato [ADIF](https://adif.org) 3.1.6.
+- **Horarios de onda corta:** EiBi, de Eike Bierwirth ([eibispace.de](http://www.eibispace.de/)), que permite usarlos, copiarlos
+  y distribuirlos. La potencia y el acimut son del HFCC ([hfcc.org](https://new.hfcc.org/data/)): el programa los baja directo y
+  no los redistribuye.
 - **Costas y fronteras:** Natural Earth (dominio público).
 - **Países:** nombres de Unicode CLDR (© Unicode, Inc., Unicode License). La región de cada uno sale de las líneas del
   Reglamento de Radiocomunicaciones.

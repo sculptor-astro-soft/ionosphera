@@ -7,6 +7,7 @@
 #include "app.h"
 #include "climapag.h"
 #include "i18n.h"
+#include "mundo.h"
 #include "red.h"
 #include "../core/clima.h"
 #include "../core/geo.h"
@@ -34,7 +35,6 @@ static struct {
     Clima      c;
     GtkWidget *area[N_CLIMA], *estado[N_CLIMA], *boton[N_CLIMA], *solo[N_CLIMA];
     int        sinc;                  /* se está copiando la tilde de una pestaña a las otras */
-    GPtrArray *costa;                 /* de GArray de puntos (lon, lat) */
     int        pendientes, fallas;
     double     bajado;                /* cuándo terminó la última bajada buena; 0 si nunca */
 } P;
@@ -299,32 +299,6 @@ static const char *efecto_g(int g)
 
 /* ---- la Tierra, para el mapa de absorción ---- */
 
-static void leer_costa(void)
-{
-    char *r = g_build_filename(dir_datos(), "map", "world.txt", NULL), *t = NULL;
-    P.costa = g_ptr_array_new();
-    if (g_file_get_contents(r, &t, NULL, NULL)) {
-        char **l = g_strsplit(t, "\n", -1);
-        for (int i = 0; l[i]; i++) {
-            if (strncmp(l[i], "L ", 2)) continue;
-            char **q = g_strsplit(l[i] + 2, " ", -1);
-            GArray *a = g_array_new(FALSE, FALSE, 2 * sizeof(double));
-            for (int k = 0; q[k]; k++) {
-                char *fin;
-                double c[2] = { g_ascii_strtod(q[k], &fin), 0 };
-                if (*fin != ',') continue;
-                c[1] = g_ascii_strtod(fin + 1, NULL);
-                g_array_append_vals(a, c, 1);
-            }
-            g_ptr_array_add(P.costa, a);
-            g_strfreev(q);
-        }
-        g_strfreev(l);
-    }
-    g_free(t);
-    g_free(r);
-}
-
 /* La frecuencia que pierde 1 dB, en cada lugar del mundo. */
 static void mapa_absorcion(D *d, double x, double y, double w, double h, double f)
 {
@@ -353,12 +327,7 @@ static void mapa_absorcion(D *d, double x, double y, double w, double h, double 
     }
     tinta(d, 0.65);
     cairo_set_line_width(d->cr, 0.8);
-    for (guint i = 0; i < P.costa->len; i++) {
-        const GArray *a = g_ptr_array_index(P.costa, i);
-        const double (*c)[2] = (const double (*)[2])(const void *)a->data;
-        for (guint k = 0; k < a->len; k++) if (k) cairo_line_to(d->cr, MX(c[k][0]), MY(c[k][1])); else cairo_move_to(d->cr, MX(c[k][0]), MY(c[k][1]));
-        cairo_stroke(d->cr);
-    }
+    mundo_costa(d->cr, x, y, w, h);
     cairo_rectangle(d->cr, x + 0.5, y + 0.5, w - 1, h - 1);
     tinta(d, 0.4);
     cairo_stroke(d->cr);
@@ -600,7 +569,6 @@ void clima_empezar(App *a)
 {
     P.a = a;
     clima_iniciar(&P.c);
-    leer_costa();
     for (int k = 0; k < N_FUENTES; k++) {
         char *r = ruta(k);
         struct stat st;

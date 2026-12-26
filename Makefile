@@ -39,10 +39,10 @@ LINGUAS = en fr pt
 MO      = $(LINGUAS:%=locale/%/LC_MESSAGES/ionosphera.mo)
 DEFS    = -DGETTEXT_PACKAGE='"ionosphera"' -DLOCALEDIR='"$(LOCALEDIR)"' -DDATADIR='"$(DATADIR)"'
 
-# core/: sin GTK. bandas, estacion, geo, clima, contacto, antena y noticias son propios; profile, json y sas_compat son los comunes de la familia.
-NUCLEO = core/bandas.c core/estacion.c core/geo.c core/clima.c core/contacto.c core/antena.c core/noticias.c core/json.c core/sas_compat.c
-CORE   = core/bandas.o core/estacion.o core/geo.o core/clima.o core/contacto.o core/antena.o core/noticias.o core/profile.o core/json.o core/sas_compat.o
-SRC    = src/app.o src/vista.o src/climapag.o src/contactos.o src/mapadx.o src/antenas.o src/noticiaspag.o src/red.o src/dialogos.o src/ajustes.o src/textos.o src/iconos.o src/splash.o src/i18n.o src/app_icon.o src/sculptor_icons.o
+# core/: sin GTK. bandas, estacion, geo, clima, contacto, antena, noticias y emisoras son propios; profile, json y sas_compat son los comunes de la familia.
+NUCLEO = core/bandas.c core/estacion.c core/geo.c core/clima.c core/contacto.c core/antena.c core/noticias.c core/emisoras.c core/json.c core/sas_compat.c
+CORE   = core/bandas.o core/estacion.o core/geo.o core/clima.o core/contacto.o core/antena.o core/noticias.o core/emisoras.o core/profile.o core/json.o core/sas_compat.o
+SRC    = src/app.o src/vista.o src/climapag.o src/contactos.o src/mapadx.o src/antenas.o src/noticiaspag.o src/ondacorta.o src/mundo.o src/red.o src/dialogos.o src/ajustes.o src/textos.o src/iconos.o src/splash.o src/i18n.o src/app_icon.o src/sculptor_icons.o
 
 all: ionosphera nucleo $(MO)
 nucleo: ionosphera-bandas
@@ -57,7 +57,7 @@ src/%.o: src/%.c src/*.h core/*.h
 	$(CC) $(CPPFLAGS) $(CFLAGS) -Wno-deprecated-declarations $(DEFS) $(GTK_CFLAGS) -c -o $@ $<
 
 ionosphera-bandas: tools/bandas.c $(NUCLEO) core/*.h
-	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -DDATADIR='"$(DATADIR)"' -o $@ tools/bandas.c $(NUCLEO) -lm
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -DDATADIR='"$(DATADIR)"' -o $@ tools/bandas.c $(NUCLEO) -lz -lm
 
 locale/%/LC_MESSAGES/ionosphera.mo: po/%.po
 	@mkdir -p $(dir $@)
@@ -71,14 +71,14 @@ update-po: pot
 	for l in $(LINGUAS); do msgmerge -q --backup=none -U po/$$l.po po/ionosphera.pot; msgattrib --no-obsolete -o po/$$l.po po/$$l.po; done
 
 tests/test_core: tests/test_core.c $(NUCLEO) core/*.h
-	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ tests/test_core.c $(NUCLEO) -lm
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ tests/test_core.c $(NUCLEO) -lz -lm
 
 test: tests/test_core
 	./tests/test_core
 
 asan:
 	$(CC) $(CPPFLAGS) -std=gnu99 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
-	    -o tests/test_core_asan tests/test_core.c $(NUCLEO) -lm
+	    -o tests/test_core_asan tests/test_core.c $(NUCLEO) -lz -lm
 	./tests/test_core_asan
 
 # Sin «install -D» (GNU): así también anda con el install de los BSD.

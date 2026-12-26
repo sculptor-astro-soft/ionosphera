@@ -8,6 +8,7 @@
 #include "i18n.h"
 #include "mapadx.h"
 #include "noticiaspag.h"
+#include "ondacorta.h"
 #include "sculptor_icons.h"
 #include "splash.h"
 #include "splash_img.h"
@@ -155,6 +156,7 @@ void app_estacion_cambio(App *a)
     clima_redibujar();
     contactos_estacion_cambio();
     mapadx_redibujar();
+    ondacorta_estacion_cambio();
     if (a->carril[CARRIL_PAIS].hay < 0) app_estado(a, "%s", a->carril[CARRIL_PAIS].err);
 }
 
@@ -186,6 +188,7 @@ static void al_pasar(GtkNotebook *n, gpointer hoja, guint k, App *a)
     if (k == PAG_BANDAS) gtk_widget_show(a->lista_caja); else gtk_widget_hide(a->lista_caja);
     if (k == PAG_CONTACTOS) gtk_widget_show(a->fichas); else gtk_widget_hide(a->fichas);
     if (k == PAG_NOTICIAS) gtk_widget_show(a->fuentes); else gtk_widget_hide(a->fuentes);
+    if (k == PAG_EMISORAS) { gtk_widget_show(a->buscador); ondacorta_al_ver(); } else gtk_widget_hide(a->buscador);
     app_estado(a, " ");                          /* lo de la pestaña anterior ya no va */
 }
 
@@ -201,9 +204,14 @@ static void ac_p_antenas(GtkAction *x, App *a) { ir_a(a, PAG_ANTENAS); }
 static void ac_p_solar(GtkAction *x, App *a) { ir_a(a, PAG_SOLAR); }
 static void ac_p_geo(GtkAction *x, App *a) { ir_a(a, PAG_GEO); }
 static void ac_p_iono(GtkAction *x, App *a) { ir_a(a, PAG_IONO); }
+static void ac_p_emisoras(GtkAction *x, App *a) { ir_a(a, PAG_EMISORAS); }
 static void ac_p_noticias(GtkAction *x, App *a) { ir_a(a, PAG_NOTICIAS); }
 /* Lo de la pestaña que se está viendo. */
-static void ac_actualizar(GtkAction *x, App *a) { if (gtk_notebook_get_current_page(GTK_NOTEBOOK(a->paginas)) == PAG_NOTICIAS) noticias_actualizar(); else clima_actualizar(); }
+static void ac_actualizar(GtkAction *x, App *a)
+{
+    int k = gtk_notebook_get_current_page(GTK_NOTEBOOK(a->paginas));
+    if (k == PAG_NOTICIAS) noticias_actualizar(); else if (k == PAG_EMISORAS) ondacorta_actualizar(); else clima_actualizar();
+}
 
 /* ---- acciones ---- */
 
@@ -297,7 +305,7 @@ static gboolean al_teclear(GtkWidget *w, GdkEventKey *e, App *a)
         if (e->keyval == GDK_Escape) { gtk_window_set_focus(GTK_WINDOW(w), NULL); return TRUE; }
         return FALSE;
     }
-    static const struct { guint k; const char *ac; } K[] = { { '1', "PBandas" }, { '2', "PContactos" }, { '3', "PDx" }, { '4', "PSolar" }, { '5', "PGeo" }, { '6', "PIono" }, { '7', "PAntenas" }, { '8', "PNoticias" }, { 'c', "Contacto" }, { 'r', "Actualizar" }, { 'g', "Ir" }, { 'e', "Editar" }, { 'n', "Nueva" }, { 't', "Todo" },
+    static const struct { guint k; const char *ac; } K[] = { { '1', "PBandas" }, { '2', "PContactos" }, { '3', "PDx" }, { '4', "PEmisoras" }, { '5', "PSolar" }, { '6', "PGeo" }, { '7', "PIono" }, { '8', "PAntenas" }, { '9', "PNoticias" }, { 'c', "Contacto" }, { 'r', "Actualizar" }, { 'g', "Ir" }, { 'e', "Editar" }, { 'n', "Nueva" }, { 't', "Todo" },
         { '+', "Mas" }, { '=', "Mas" }, { GDK_KP_Add, "Mas" }, { '-', "Menos" }, { GDK_KP_Subtract, "Menos" } };
     guint k = gdk_keyval_to_lower(e->keyval);
     for (guint i = 0; i < G_N_ELEMENTS(K); i++)
@@ -311,7 +319,7 @@ static const char UI[] =
     "<ui><menubar name='M'>"
     "<menu action='MArchivo'><menuitem action='Cargar'/><menuitem action='Copiar'/><menuitem action='QuitarPlan'/><separator/><menuitem action='Contacto'/><menuitem action='GuardarFicha'/><menuitem action='Importar'/><menuitem action='Exportar'/><separator/><menuitem action='Salir'/></menu>"
     "<menu action='MEstacion'><menuitem action='Nueva'/><menuitem action='Editar'/></menu>"
-    "<menu action='MVer'><menuitem action='PBandas'/><menuitem action='PContactos'/><menuitem action='PDx'/><menuitem action='PSolar'/><menuitem action='PGeo'/><menuitem action='PIono'/><menuitem action='PAntenas'/><menuitem action='PNoticias'/><separator/><menuitem action='Actualizar'/><separator/><menuitem action='Ir'/><separator/><menuitem action='Mas'/><menuitem action='Menos'/><menuitem action='Todo'/><menuitem action='Espectro'/>"
+    "<menu action='MVer'><menuitem action='PBandas'/><menuitem action='PContactos'/><menuitem action='PDx'/><menuitem action='PEmisoras'/><menuitem action='PSolar'/><menuitem action='PGeo'/><menuitem action='PIono'/><menuitem action='PAntenas'/><menuitem action='PNoticias'/><separator/><menuitem action='Actualizar'/><separator/><menuitem action='Ir'/><separator/><menuitem action='Mas'/><menuitem action='Menos'/><menuitem action='Todo'/><menuitem action='Espectro'/>"
     "<separator/><menuitem action='Completa'/></menu>"
     "<menu action='MPref'><menuitem action='Pref'/></menu>"
     "<menu action='MAyuda'><menuitem action='Teclas'/><menuitem action='Acerca'/></menu></menubar>"
@@ -392,6 +400,11 @@ static GtkWidget *armar_izquierda(App *a)
     gtk_widget_hide(a->fuentes);
     gtk_widget_set_no_show_all(a->fuentes, TRUE);
     gtk_box_pack_start(GTK_BOX(v), a->fuentes, TRUE, TRUE, 0);
+    a->buscador = ondacorta_buscador(a);
+    gtk_widget_show_all(a->buscador);
+    gtk_widget_hide(a->buscador);
+    gtk_widget_set_no_show_all(a->buscador, TRUE);
+    gtk_box_pack_start(GTK_BOX(v), a->buscador, TRUE, TRUE, 0);
     gtk_widget_set_size_request(v, 335, -1);
     return v;
 }
@@ -437,12 +450,13 @@ static void armar(App *a)
         { "Importar", NULL, N_("_Importar contactos (ADIF)…"), NULL, NULL, G_CALLBACK(ac_importar) },
         { "Exportar", NULL, N_("_Exportar contactos (ADIF)…"), NULL, NULL, G_CALLBACK(ac_exportar) },
         { "PDx", NULL, N_("Mapa _DX"), NULL, N_("El mundo desde tu estación (3)"), G_CALLBACK(ac_p_dx) },
-        { "PSolar", NULL, N_("Actividad _solar"), NULL, N_("La actividad solar (4)"), G_CALLBACK(ac_p_solar) },
-        { "PGeo", NULL, N_("_Geomagnética"), NULL, N_("La actividad geomagnética (5)"), G_CALLBACK(ac_p_geo) },
-        { "PIono", NULL, N_("_Ionosfera"), NULL, N_("La ionosfera (6)"), G_CALLBACK(ac_p_iono) },
-        { "PAntenas", NULL, N_("A_ntenas"), NULL, N_("Medidas de antenas (7)"), G_CALLBACK(ac_p_antenas) },
-        { "PNoticias", NULL, N_("N_oticias"), NULL, N_("Noticias de radio (8)"), G_CALLBACK(ac_p_noticias) },
-        { "Actualizar", GTK_STOCK_REFRESH, N_("Act_ualizar"), NULL, N_("Bajar ahora las noticias, si estás en su pestaña, o el clima espacial (R)"), G_CALLBACK(ac_actualizar) },
+        { "PEmisoras", NULL, N_("Onda _corta"), NULL, N_("Qué emisoras están al aire (4)"), G_CALLBACK(ac_p_emisoras) },
+        { "PSolar", NULL, N_("Actividad _solar"), NULL, N_("La actividad solar (5)"), G_CALLBACK(ac_p_solar) },
+        { "PGeo", NULL, N_("_Geomagnética"), NULL, N_("La actividad geomagnética (6)"), G_CALLBACK(ac_p_geo) },
+        { "PIono", NULL, N_("_Ionosfera"), NULL, N_("La ionosfera (7)"), G_CALLBACK(ac_p_iono) },
+        { "PAntenas", NULL, N_("A_ntenas"), NULL, N_("Medidas de antenas (8)"), G_CALLBACK(ac_p_antenas) },
+        { "PNoticias", NULL, N_("N_oticias"), NULL, N_("Noticias de radio (9)"), G_CALLBACK(ac_p_noticias) },
+        { "Actualizar", GTK_STOCK_REFRESH, N_("Act_ualizar"), NULL, N_("Bajar ahora lo de la pestaña: los horarios, las noticias o el clima espacial (R)"), G_CALLBACK(ac_actualizar) },
         { "Ir", GTK_STOCK_JUMP_TO, N_("_Ir a una frecuencia"), NULL, N_("Ir a una frecuencia (G)"), G_CALLBACK(ac_ir) },
         { "Mas", GTK_STOCK_ZOOM_IN, N_("_Acercar"), NULL, N_("Acercar (+)"), G_CALLBACK(ac_mas) },
         { "Menos", GTK_STOCK_ZOOM_OUT, N_("A_lejar"), NULL, N_("Alejar (-)"), G_CALLBACK(ac_menos) },
@@ -483,6 +497,7 @@ static void armar(App *a)
     a->estado = gtk_statusbar_new();
     gtk_notebook_append_page(GTK_NOTEBOOK(nb), contactos_pagina(a), gtk_label_new(_("Contactos")));
     gtk_notebook_append_page(GTK_NOTEBOOK(nb), mapadx_crear(a), gtk_label_new(_("Mapa DX")));
+    gtk_notebook_append_page(GTK_NOTEBOOK(nb), ondacorta_pagina(), gtk_label_new(_("Onda corta")));
     clima_empezar(a);
     gtk_notebook_append_page(GTK_NOTEBOOK(nb), clima_crear(CLIMA_SOLAR), gtk_label_new(_("Actividad solar")));
     gtk_notebook_append_page(GTK_NOTEBOOK(nb), clima_crear(CLIMA_GEO), gtk_label_new(_("Geomagnética")));
