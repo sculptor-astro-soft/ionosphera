@@ -56,6 +56,7 @@ void ajustes_leer(Ajustes *a)
 {
     memset(a, 0, sizeof *a);
     a->presentacion = 1;
+    a->ruido = 1;
     a->actual = -1;
     a->estaciones = g_array_new(FALSE, TRUE, sizeof(Estacion));
     char *p = ruta_ini();
@@ -63,6 +64,7 @@ void ajustes_leer(Ajustes *a)
     if (g_key_file_load_from_file(k, p, G_KEY_FILE_NONE, NULL)) {
         a->presentacion = entero(k, "app", "presentacion", 1);
         a->clasico = entero(k, "app", "tema", 0);
+        a->ruido = CLAMP(entero(k, "app", "ruido", 1), 0, 3);
         a->clima_solo = entero(k, "app", "clima_solo", 0) != 0;
         char g[32];
         for (int i = 1; g_snprintf(g, sizeof g, "estacion %d", i), g_key_file_has_group(k, g); i++) {
@@ -94,6 +96,7 @@ int ajustes_guardar(const Ajustes *a)
     g_key_file_set_integer(k, "app", "presentacion", a->presentacion);
     g_key_file_set_integer(k, "app", "tema", a->clasico);
     g_key_file_remove_key(k, "app", "nocturna", NULL);
+    g_key_file_set_integer(k, "app", "ruido", a->ruido);
     g_key_file_set_integer(k, "app", "clima_solo", a->clima_solo);
     g_key_file_set_integer(k, "app", "estacion", a->actual + 1);
     for (guint i = 0; i < a->estaciones->len; i++) {

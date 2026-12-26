@@ -8,6 +8,7 @@
 #include "../core/geo.h"
 #include "../core/noticias.h"
 #include "../core/emisoras.h"
+#include "../core/propagacion.h"
 
 #include <locale.h>
 #include <math.h>
@@ -541,6 +542,51 @@ static void emisoras(void)
     }
 }
 
+/* ---- P.533 ---- */
+
+static void propagacion(void)
+{
+    /* Los resultados son del programa ITURHFProp de la UIT, con sus propios mapas de 11 MB, para lugares al azar: caminos
+     * cortos (hasta 7000 km), largos (más de 9000) y los del medio. Ruido rural, 2500 Hz, antenas isótropas. */
+    static const struct { double a, b, c, d, khz, kw; int mes, hora, manchas; double campo, sr, muf; } C[] = {
+        { 20.977, 86.56, 43.375, 158.397, 19836, 0.1, 4, 3, 81, -7.50, -2.45, 32.85 },
+        { 24.367, 143.522, -45.283, -11.073, 8144, 0.1, 4, 15, 140, -14.33, -13.28, 51.80 },
+        { -58.295, -101.411, -23.667, 149.052, 20448, 5, 3, 3, 10, -15.71, -10.98, 19.65 },
+        { -22.39, 165.209, 10.099, 63.663, 7153, 5, 5, 15, 81, 21.69, 12.60, 22.93 },
+        { -57.196, -30.463, 61.653, -84.555, 10165, 0.1, 11, 3, 140, 1.81, 3.73, 20.85 },
+        { 31.607, -158.594, 66.763, -170.814, 20070, 500, 9, 3, 10, 3.31, 8.43, 17.39 },
+        { 6.674, -49.18, -40.735, -80.308, 18952, 0.1, 11, 3, 81, 9.43, 14.31, 35.27 },
+        { -17.632, -81.021, -22.453, 0.125, 18265, 100, 5, 3, 81, -10.06, -5.22, 13.83 } };
+    Propagacion *p = NULL;
+    VER(!prop_abrir("data/propagacion/no-existe.bin", 1) && !prop_abrir("data/propagacion/coef.bin", 13) && !prop_abrir("README.md", 1));
+    for (size_t k = 0; k < sizeof C / sizeof *C; k++) {
+        PropPedido q = { C[k].a, C[k].b, C[k].c, C[k].d, C[k].khz, C[k].kw, C[k].hora, C[k].manchas, 2500, RUIDO_RURAL };
+        PropSalida s;
+        if (!p || prop_mes(p) != C[k].mes) { prop_cerrar(p); p = prop_abrir("data/propagacion/coef.bin", C[k].mes); }
+        VER(p != NULL);
+        if (!p) return;
+        VER(prop_calcular(p, &q, &s) && fabs(s.campo - C[k].campo) < 0.02 && fabs(s.sr - C[k].sr) < 0.02 && fabs(s.muf - C[k].muf) < 0.02);
+        if (k) continue;
+        PropPedido x = q;
+        double sr = s.sr;
+        x.kw *= 10;
+        VER(prop_calcular(p, &x, &s) && fabs(s.sr - sr - 10) < 1e-6);                 /* diez veces la potencia, 10 dB */
+        x = q; x.ruido = RUIDO_CIUDAD;
+        VER(prop_calcular(p, &x, &s) && s.sr < sr);
+        x = q; x.khz = 1500;    VER(!prop_calcular(p, &x, &s));
+        x = q; x.kw = 0;        VER(!prop_calcular(p, &x, &s));
+        x = q; x.manchas = NAN; VER(!prop_calcular(p, &x, &s));
+        x = q; x.tx_lat = NAN;  VER(!prop_calcular(p, &x, &s));
+        x = q; x.rx_lat = x.tx_lat; x.rx_lon = x.tx_lon; prop_calcular(p, &x, &s);     /* al lado: que no se caiga */
+        for (int h = 0; h < 24; h++) for (int l = -90; l <= 90; l += 15) { x = q; x.rx_lat = l; x.rx_lon = 180; x.hora = h; VER(prop_calcular(p, &x, &s) && isfinite(s.sr)); }
+    }
+    prop_cerrar(p);
+    VER(prop_grado(-99, 5000) == 0 && prop_grado(50.9, 1) == 0 && prop_grado(51, 1) == 1 && prop_grado(63.9, 1) == 1 && prop_grado(64, 1) == 2 && prop_grado(75, 1) == 3);
+    VER(prop_grado(14, 5000) == 0 && prop_grado(14.1, 5000) == 1 && prop_grado(14.1, 10000) == 1 && prop_grado(27.1, 5000) == 2 && prop_grado(38.1, 5000) == 3);
+    const char *j = "[{\"time-tag\": \"2026-11\", \"predicted_ssn\": 1.5}, {\"time-tag\": \"2026-12\", \"predicted_ssn\": 2.5}]";       /* inventado */
+    VER(clima_manchas(j, 2026, 12) == 2.5 && isnan(clima_manchas(j, 2027, 1)) && isnan(clima_manchas("<html>", 2026, 12)));
+}
+
 int main(void)
 {
     /* Con coma decimal en el sistema, si está, tiene que dar lo mismo. */
@@ -560,6 +606,7 @@ int main(void)
     registro();
     noticias();
     emisoras();
+    propagacion();
     printf("%d comprobaciones, %d mal\n", hechas, malas);
     return malas != 0;
 }

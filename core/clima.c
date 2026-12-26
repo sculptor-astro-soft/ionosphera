@@ -182,3 +182,17 @@ double haf(double f, double altura)
 }
 
 double absorcion_db(double h, double mhz) { return h > 0 && mhz > 0 ? pow(h / mhz, 1.5) : 0; }
+
+double clima_manchas(const char *json, int anio, int mes)
+{
+    char t[16];
+    double r = NAN;
+    JVal *j = json_parse(json);
+    snprintf(t, sizeof t, "%04d-%02d", anio, mes);
+    for (int k = 0; lista(j) && k < json_len(j); k++) {
+        const JVal *o = json_at(j, k);
+        if (!strcmp(json_str(json_get(o, "time-tag"), ""), t)) { r = num(o, "predicted_ssn"); break; }
+    }
+    json_free(j);
+    return r >= 0 && r < 400 ? r : NAN;
+}
