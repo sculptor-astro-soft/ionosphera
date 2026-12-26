@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Ionosphera\n"
 "Report-Msgid-Bugs-To: https://github.com/sculptor-astro-soft/ionosphera/issues\n"
-"POT-Creation-Date: 2026-12-25 21:37-0300\n"
+"POT-Creation-Date: 2026-12-25 23:44-0300\n"
 "PO-Revision-Date: 2026-12-25\n"
 "Last-Translator: Sculptor Astro Soft\n"
 "Language-Team: Portuguese\n"
@@ -898,7 +898,7 @@ msgstr "Não foi possível baixar nada: há conexão?"
 msgid "Faltó una parte."
 msgstr "Faltou uma parte."
 
-#: src/climapag.c:526 src/noticiaspag.c:249 src/ondacorta.c:471
+#: src/climapag.c:526 src/noticiaspag.c:249 src/ondacorta.c:594
 msgid "Hace falta curl o wget."
 msgstr "É preciso curl ou wget."
 
@@ -906,7 +906,7 @@ msgstr "É preciso curl ou wget."
 msgid "Bajando los datos de NOAA…"
 msgstr "Baixando os dados da NOAA…"
 
-#: src/climapag.c:586 src/noticiaspag.c:415 src/ondacorta.c:686
+#: src/climapag.c:586 src/noticiaspag.c:415 src/ondacorta.c:825
 msgid "_Actualizar"
 msgstr "_Atualizar"
 
@@ -1037,11 +1037,11 @@ msgstr "Falta o indicativo."
 msgid "La fecha no se entiende: día/mes/año, por ejemplo 05/03/2026."
 msgstr "Não se entende a data: dia/mês/ano, por exemplo 05/03/2026."
 
-#: src/contactos.c:317 src/contactos.c:320 src/ondacorta.c:200
+#: src/contactos.c:317 src/contactos.c:320 src/ondacorta.c:306
 msgid "La hora no se entiende: por ejemplo 21:05, en UTC."
 msgstr "Não se entende a hora: por exemplo 21:05, em UTC."
 
-#: src/contactos.c:324 src/ondacorta.c:204
+#: src/contactos.c:324 src/ondacorta.c:310
 msgid "Esa frecuencia no se entiende. Por ejemplo: 7150, 14.2 MHz."
 msgstr "Não se entende essa frequência. Por exemplo: 7150, 14.2 MHz."
 
@@ -1186,11 +1186,11 @@ msgstr "Data (UTC):"
 msgid "_Lugar:"
 msgstr "_Lugar:"
 
-#: src/contactos.c:690 src/ondacorta.c:615
+#: src/contactos.c:690 src/ondacorta.c:745
 msgid "_Hora (UTC):"
 msgstr "_Hora (UTC):"
 
-#: src/contactos.c:690 src/contactos.c:692 src/ondacorta.c:611
+#: src/contactos.c:690 src/contactos.c:692 src/ondacorta.c:741
 msgid "Ahora"
 msgstr "Agora"
 
@@ -1576,7 +1576,7 @@ msgstr ""
 "O novo idioma aparecerá na próxima vez que os aplicativos da Sculptor Astro "
 "Soft forem abertos."
 
-#: src/i18n.c:129 src/ondacorta.c:682
+#: src/i18n.c:129 src/ondacorta.c:820
 msgid "Idioma"
 msgstr "Idioma"
 
@@ -1749,7 +1749,7 @@ msgstr "Baixadas em %s."
 msgid "Se bajan directo de cada sitio, solo cuando lo pedís."
 msgstr "Baixadas direto de cada site, só quando você pede."
 
-#: src/noticiaspag.c:228 src/ondacorta.c:462
+#: src/noticiaspag.c:228 src/ondacorta.c:585
 #, c-format
 msgid "No se pudo con: %s."
 msgstr "Não foi possível com: %s."
@@ -1836,69 +1836,69 @@ msgstr "O artigo inteiro, no site dele (Enter ou duplo clique na lista)"
 msgid "Abre el audio en el navegador"
 msgstr "Abre o áudio no navegador"
 
-#: src/ondacorta.c:79 src/ondacorta.c:623
+#: src/ondacorta.c:92 src/ondacorta.c:753
 msgid "Todos"
 msgstr "Todos"
 
-#: src/ondacorta.c:144
+#: src/ondacorta.c:250
 msgid "lu"
 msgstr "seg"
 
-#: src/ondacorta.c:144
+#: src/ondacorta.c:250
 msgid "ma"
 msgstr "ter"
 
-#: src/ondacorta.c:144
+#: src/ondacorta.c:250
 msgid "mi"
 msgstr "qua"
 
-#: src/ondacorta.c:144
+#: src/ondacorta.c:250
 msgid "ju"
 msgstr "qui"
 
-#: src/ondacorta.c:144
+#: src/ondacorta.c:250
 msgid "vi"
 msgstr "sex"
 
-#: src/ondacorta.c:144
+#: src/ondacorta.c:250
 msgid "sá"
 msgstr "sáb"
 
-#: src/ondacorta.c:144
+#: src/ondacorta.c:250
 msgid "do"
 msgstr "dom"
 
-#: src/ondacorta.c:145
+#: src/ondacorta.c:251
 msgid "irregular"
 msgstr "irregular"
 
-#: src/ondacorta.c:145
+#: src/ondacorta.c:251
 msgid "alternativa"
 msgstr "alternativa"
 
-#: src/ondacorta.c:145
+#: src/ondacorta.c:251
 msgid "a confirmar"
 msgstr "a confirmar"
 
-#: src/ondacorta.c:145
+#: src/ondacorta.c:251
 msgid "a prueba"
 msgstr "em teste"
 
-#: src/ondacorta.c:166
+#: src/ondacorta.c:272
 msgid "varios idiomas"
 msgstr "vários idiomas"
 
-#: src/ondacorta.c:188
+#: src/ondacorta.c:294
 #, c-format
 msgid "%d emisiones, %d dudosas (?)"
 msgstr "%d emissões, %d incertas (?)"
 
-#: src/ondacorta.c:189
+#: src/ondacorta.c:295
 #, c-format
 msgid "%d emisiones"
 msgstr "%d emissões"
 
-#: src/ondacorta.c:271
+#: src/ondacorta.c:378
 msgid ""
 "Apretá «Actualizar» para bajar los horarios de esta temporada. Son unos 800 "
 "kB, y después sirven sin conexión."
@@ -1906,155 +1906,227 @@ msgstr ""
 "Aperte «Atualizar» para baixar os horários desta temporada. São uns 800 kB e"
 " depois funcionam sem conexão."
 
-#: src/ondacorta.c:271
+#: src/ondacorta.c:378
 msgid "Elegí una emisora de la lista, o un transmisor del mapa."
 msgstr "Escolha uma emissora da lista ou um transmissor do mapa."
 
-#: src/ondacorta.c:285
+#: src/ondacorta.c:392
 #, c-format
 msgid "Hacia: %s"
 msgstr "Para: %s"
 
-#: src/ondacorta.c:286
+#: src/ondacorta.c:393
 #, c-format
 msgid "Transmisor: %s, %s"
 msgstr "Transmissor: %s, %s"
 
-#: src/ondacorta.c:287
+#: src/ondacorta.c:394
 #, c-format
 msgid "Transmisor: %s"
 msgstr "Transmissor: %s"
 
-#: src/ondacorta.c:288
+#: src/ondacorta.c:395
 msgid "No se sabe desde dónde transmite."
 msgstr "Não se sabe de onde transmite."
 
-#: src/ondacorta.c:289
+#: src/ondacorta.c:396
 #, c-format
 msgid "%g kW, antena a %d°"
 msgstr "%g kW, antena a %d°"
 
-#: src/ondacorta.c:291
+#: src/ondacorta.c:398
 #, c-format
 msgid "Desde tu estación: %.0f km, rumbo %.0f°"
 msgstr "Da sua estação: %.0f km, rumo %.0f°"
 
-#: src/ondacorta.c:292
+#: src/ondacorta.c:399
+#, c-format
+msgid "La antena apunta a %.0f° de tu rumbo"
+msgstr "A antena aponta a %.0f° da sua direção"
+
+#: src/ondacorta.c:403
+msgid "No se sabe la potencia: no se estima la señal."
+msgstr "Não se sabe a potência: o sinal não é estimado."
+
+#: src/ondacorta.c:404
+msgid "Señal estimada: ninguna."
+msgstr "Sinal estimado: nenhum."
+
+#: src/ondacorta.c:405
+#, c-format
+msgid "Señal estimada: %.0f dB sobre el ruido"
+msgstr "Sinal estimado: %.0f dB acima do ruído"
+
+#: src/ondacorta.c:406
+#, c-format
+msgid "MUF: %.1f MHz a las %02d UTC"
+msgstr "MUF: %.1f MHz às %02d UTC"
+
+#: src/ondacorta.c:407
+msgid ""
+"Para estimar la señal, apretá «Actualizar»: falta el pronóstico de manchas "
+"solares."
+msgstr ""
+"Para estimar o sinal, aperte «Atualizar»: falta a previsão de manchas "
+"solares."
+
+#: src/ondacorta.c:409
 #, c-format
 msgid "Última escucha anotada en EiBi: %02d/%d"
 msgstr "Última escuta anotada no EiBi: %02d/%d"
 
-#: src/ondacorta.c:293
+#: src/ondacorta.c:410
 msgid "EiBi; la potencia, del HFCC"
 msgstr "EiBi; a potência, do HFCC"
 
-#: src/ondacorta.c:433
+#: src/ondacorta.c:550
 #, c-format
 msgid "Temporada %c%s, bajada el %s."
 msgstr "Temporada %c%s, baixada em %s."
 
-#: src/ondacorta.c:434
-msgid "Se bajan directo de EiBi y del HFCC, solo cuando lo pedís."
-msgstr "São baixados direto do EiBi e do HFCC, só quando você pede."
+#: src/ondacorta.c:551
+msgid "Se bajan directo de EiBi, del HFCC y de NOAA, solo cuando lo pedís."
+msgstr "São baixados direto do EiBi, do HFCC e da NOAA, só quando você pede."
 
-#: src/ondacorta.c:477
+#: src/ondacorta.c:600
 msgid "Bajando los horarios…"
 msgstr "Baixando os horários…"
 
-#: src/ondacorta.c:559 src/ondacorta.c:626
+#: src/ondacorta.c:689 src/ondacorta.c:756
 msgid "Todas"
 msgstr "Todas"
 
-#: src/ondacorta.c:562
+#: src/ondacorta.c:692
 msgid "Toda la onda corta (2300–30000)"
 msgstr "Todas as ondas curtas (2300–30000)"
 
-#: src/ondacorta.c:601
+#: src/ondacorta.c:731
 msgid "Buscar"
 msgstr "Buscar"
 
-#: src/ondacorta.c:601
+#: src/ondacorta.c:731
 msgid "_Limpiar"
 msgstr "_Limpar"
 
-#: src/ondacorta.c:610
+#: src/ondacorta.c:740
 msgid "_Cuándo:"
 msgstr "_Quando:"
 
-#: src/ondacorta.c:612
+#: src/ondacorta.c:742
 msgid "Hoy, a esta hora:"
 msgstr "Hoje, a esta hora:"
 
-#: src/ondacorta.c:613
+#: src/ondacorta.c:743
 msgid "Hoy, a cualquier hora"
 msgstr "Hoje, a qualquer hora"
 
-#: src/ondacorta.c:619
+#: src/ondacorta.c:749
 msgid "E_misora:"
 msgstr "E_missora:"
 
-#: src/ondacorta.c:621
+#: src/ondacorta.c:751
 msgid "Parte del nombre, del lugar o del país del transmisor"
 msgstr "Parte do nome, do lugar ou do país do transmissor"
 
-#: src/ondacorta.c:622
+#: src/ondacorta.c:752
 msgid "_Idioma:"
 msgstr "_Idioma:"
 
-#: src/ondacorta.c:625
+#: src/ondacorta.c:755
 msgid "_Banda:"
 msgstr "_Banda:"
 
-#: src/ondacorta.c:628
+#: src/ondacorta.c:758
 msgid "C_erca de (kHz):"
 msgstr "P_erto de (kHz):"
 
-#: src/ondacorta.c:630
+#: src/ondacorta.c:760
 msgid "Lo que marca tu radio: busca 5 kHz para cada lado"
 msgstr "O que seu rádio marca: busca 5 kHz para cada lado"
 
-#: src/ondacorta.c:682
+#: src/ondacorta.c:761
+msgid "Ciudad"
+msgstr "Cidade"
+
+#: src/ondacorta.c:761
+msgid "Residencial"
+msgstr "Residencial"
+
+#: src/ondacorta.c:761
+msgid "Rural"
+msgstr "Rural"
+
+#: src/ondacorta.c:761
+msgid "Rural tranquilo"
+msgstr "Rural tranquilo"
+
+#: src/ondacorta.c:762
+msgid "_Ruido del lugar:"
+msgstr "_Ruído do lugar:"
+
+#: src/ondacorta.c:765
+msgid "El ruido eléctrico donde escuchás, para estimar la señal"
+msgstr "O ruído elétrico onde você escuta, para estimar o sinal"
+
+#: src/ondacorta.c:820
 msgid "Emisora"
 msgstr "Emissora"
 
-#: src/ondacorta.c:682
+#: src/ondacorta.c:820
 msgid "Horas UTC"
 msgstr "Horas UTC"
 
-#: src/ondacorta.c:682
+#: src/ondacorta.c:820
 msgid "Días"
 msgstr "Dias"
 
-#: src/ondacorta.c:683
+#: src/ondacorta.c:821
 msgid "Transmisor"
 msgstr "Transmissor"
 
-#: src/ondacorta.c:683
+#: src/ondacorta.c:821
 msgid "Rumbo"
 msgstr "Rumo"
 
-#: src/ondacorta.c:687
+#: src/ondacorta.c:822
+msgid "Señal"
+msgstr "Sinal"
+
+#: src/ondacorta.c:826
 msgid "Bajar los horarios de EiBi y del HFCC (R)"
 msgstr "Baixar os horários do EiBi e do HFCC (R)"
 
-#: src/ondacorta.c:723
+#: src/ondacorta.c:851
+msgid ""
+"dB sobre el ruido, estimados con la Recomendación UIT-R P.533: la mitad de "
+"los días del mes es mejor y la mitad, peor. No cuenta lo que gana la antena "
+"de la emisora"
+msgstr ""
+"dB acima do ruído, estimados com a Recomendação UIT-R P.533: metade dos dias"
+" do mês é melhor e metade, pior. Não conta o ganho da antena da emissora"
+
+#: src/ondacorta.c:863
 msgid "An_otar la escucha…"
 msgstr "An_otar a escuta…"
 
-#: src/ondacorta.c:724
+#: src/ondacorta.c:864
 msgid ""
 "Una ficha nueva en Contactos, con estos datos (Enter o doble clic en la "
 "lista)"
 msgstr ""
 "Uma ficha nova em Contatos com estes dados (Enter ou duplo clique na lista)"
 
-#: src/ondacorta.c:733
+#: src/ondacorta.c:873
 msgid "Los transmisores de la lista. Un clic elige el más cercano"
 msgstr "Os transmissores da lista. Um clique escolhe o mais próximo"
 
-#: src/ondacorta.c:743
-msgid "Según el horario: no asegura que transmita ni que se oiga desde acá."
-msgstr "Segundo o horário: não garante que transmita nem que se ouça daqui."
+#: src/ondacorta.c:883
+msgid ""
+"Según el horario. La señal es una estimación para el mes, no lo que pasa "
+"hoy, y no cuenta la antena de la emisora."
+msgstr ""
+"Segundo o horário. O sinal é uma estimativa para o mês, não o que acontece "
+"hoje, e não conta a antena da emissora."
 
 #: src/splash.c:179
 #, c-format

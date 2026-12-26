@@ -72,10 +72,21 @@ Qué emisoras están al aire ahora, a otra hora o en todo el día, según los ho
 - El mapa muestra los transmisores de la lista: un clic elige el más cercano.
 - «Anotar la escucha» abre una ficha en Contactos con los datos ya puestos.
 
+**La señal estimada** dice cuántos dB tendría sobre el ruido en tu lugar, y sirve para ordenar la lista por lo que
+probablemente se oiga. Se calcula en tu computadora con la Recomendación UIT-R P.533 y el ruido de la P.372:
+
+- Es la **mediana del mes** para esa hora: no sabe cómo está hoy la ionosfera.
+- No cuenta lo que gana la antena de la emisora. La ficha dice cuántos grados se aparta de tu dirección.
+- Si no se conoce la potencia no se estima, y queda en blanco.
+- Con emisoras todavía no se validó. Con señales de WSPR de un transmisor cerca de Buenos Aires, durante unas semanas,
+  ordenó bien las horas con y sin contacto (0,91 de 1). Está en
+  [propagation-model](https://github.com/sculptor-astro-soft/propagation-model/blob/main/docs/VALIDACION.md).
+
 **Es lo que dice el horario:** no asegura que transmita, ni que se oiga desde tu lugar. Las dudosas o irregulares llevan un «?».
 Los nombres de idiomas y países están en inglés, como los escribe EiBi.
 
-Cada computadora baja los horarios directo de EiBi y del HFCC, solo al apretar «Actualizar». Quedan guardados y sirven sin
+Cada computadora baja los horarios directo de EiBi y del HFCC, y el pronóstico de manchas solares de NOAA, solo al apretar
+«Actualizar». Quedan guardados y sirven sin
 conexión.
 
 ### Clima espacial
@@ -309,6 +320,10 @@ impiden usarlo.
 - **Horarios de onda corta:** EiBi, de Eike Bierwirth ([eibispace.de](http://www.eibispace.de/)), que permite usarlos, copiarlos
   y distribuirlos. La potencia y el acimut son del HFCC ([hfcc.org](https://new.hfcc.org/data/)): el programa los baja directo y
   no los redistribuye.
+- **Señal estimada:** programa de las Recomendaciones UIT-R P.533-14 y P.372, del
+  [Grupo de Estudio 3 de la UIT](https://github.com/ITU-R-Study-Group-3/ITU-R-HF), en `terceros/p533`. Se puede usar para
+  implementar la Recomendación «free from any copyright assertions»; no tiene garantía. Los cambios están en
+  `tools/p533/traer.py`.
 - **Costas y fronteras:** Natural Earth (dominio público).
 - **Países:** nombres de Unicode CLDR (© Unicode, Inc., Unicode License). La región de cada uno sale de las líneas del
   Reglamento de Radiocomunicaciones.

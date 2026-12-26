@@ -50,4 +50,7 @@ double haf(double flujo, double altura_sol);
 /* Los dB que pierde, en ese mismo viaje, una frecuencia (MHz): van como f^-1,5. */
 double absorcion_db(double haf_mhz, double mhz);
 
+/* El promedio de manchas de 12 meses que pronostica NOAA para ese mes (predicted-solar-cycle.json). NAN si no está. */
+double clima_manchas(const char *json, int anio, int mes);
+
 #endif

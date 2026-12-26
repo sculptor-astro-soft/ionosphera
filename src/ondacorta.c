@@ -1,7 +1,7 @@
 /* Ionosphera — la pestaña «Onda corta»: qué emisoras están al aire, según sus horarios.
  *
  * Los horarios los baja cada computadora directo de EiBi y del HFCC, solo cuando el usuario lo pide. El HFCC no dice que se pueda
- * redistribuir: lo suyo no sale de acá. La distancia y el rumbo se calculan acá y no se mandan a ningún lado.
+ * redistribuir: lo suyo no sale de acá. La distancia, el rumbo y la señal estimada se calculan acá y no se mandan a ningún lado.
  * Copyright (C) 2026 Santiago Roland, Sculptor Astro Soft. GPL v3 o posterior. */
 #include "ondacorta.h"
 #include "contactos.h"
@@ -9,7 +9,9 @@
 #include "mundo.h"
 #include "red.h"
 #include "../core/emisoras.h"
+#include "../core/clima.h"
 #include "../core/geo.h"
+#include "../core/propagacion.h"
 
 #include <glib/gstdio.h>
 #include <math.h>
@@ -19,15 +21,19 @@
 #include <time.h>
 #include "../core/sas_compat.h"
 
-enum { ARCH_README, ARCH_EIBI, ARCH_HFCC, N_ARCH };
+enum { ARCH_README, ARCH_EIBI, ARCH_HFCC, ARCH_CICLO, N_ARCH };
 static const struct { const char *url, *archivo, *nombre; } ARCH[N_ARCH] = {
     { "http://www.eibispace.de/dx/README.TXT", "eibi-README.TXT", "EiBi" },
     { "http://www.eibispace.de/dx/sked-%s.csv", "eibi-%s.csv", "EiBi" },
-    { "https://new.hfcc.org/data/%s/%sallx2.zip", "hfcc-%s.zip", "HFCC" } };
+    { "https://new.hfcc.org/data/%s/%sallx2.zip", "hfcc-%s.zip", "HFCC" },
+    { "https://services.swpc.noaa.gov/json/solar-cycle/predicted-solar-cycle.json", "ciclo-solar.json", "NOAA" } };
 
+#define ANCHO 5000.0                    /* Hz del receptor, para el ruido que entra: el de una radio común en AM */
+#define SIN_CALCULAR -1000.0f
+#define SIN_SENAL -999.0f               /* no se puede: falta la potencia, el lugar o las manchas */
 #define BANDA_CORTA 1                   /* lo que se muestra al empezar; 0 es todo, desde la onda larga */
 enum { CUANDO_AHORA, CUANDO_HORA, CUANDO_HOY };
-enum { S_CUAL, S_ESTADO, S_KHZ, S_EMISORA, S_IDIOMA, S_DESDE, S_DIAS, S_SITIO, S_KW, S_KM, S_RUMBO, S_COLUMNAS };
+enum { S_CUAL, S_ESTADO, S_KHZ, S_EMISORA, S_IDIOMA, S_DESDE, S_DIAS, S_SITIO, S_KW, S_KM, S_RUMBO, S_SENAL, S_COLUMNAS };
 
 static struct {
     App       *a;
@@ -40,8 +46,15 @@ static struct {
     GArray    *visibles;                /* int: los índices de la lista, para no rehacerla si no cambió nada */
     int        cual;                    /* la elegida; −1 si no hay */
     guint      espera;
+    /* la señal estimada, de todas las emisiones, para una hora y un lugar */
+    Propagacion *prop;
+    float     *senal;
+    char      *ciclo;                   /* el pronóstico del ciclo solar de NOAA, como vino */
+    double     manchas, lat, lon;
+    int        hora_utc, mes, ruido_usado, paso;
+    guint      calculo;
     GtkListStore *m;
-    GtkWidget *emisora, *idioma, *banda, *cuando, *hora, *khz, *cuantas;
+    GtkWidget *emisora, *idioma, *banda, *cuando, *hora, *khz, *ruido, *cuantas;
     GtkWidget *lista, *ficha, *mapa, *estado, *boton, *anotar;
     GPtrArray *idiomas;                 /* los códigos del combo, en su orden */
     GArray    *bandas;                  /* Hz desde y hasta, de a pares */
@@ -92,6 +105,8 @@ static void llenar_idiomas(void)
     g_hash_table_destroy(h);
 }
 
+static void parar_calculo(void) { if (O.calculo) g_source_remove(O.calculo); O.calculo = 0; }
+
 /* Lee lo bajado de la temporada en curso. 1 si hay algo. */
 static int leer(void)
 {
@@ -106,6 +121,12 @@ static int leer(void)
         if (g_file_get_contents(r, &d[k], &n[k], NULL) && k == ARCH_EIBI && stat(r, &st) == 0) O.bajado = (double)st.st_mtime;
         g_free(r);
     }
+    parar_calculo();
+    g_free(O.senal);
+    O.senal = NULL;
+    g_free(O.ciclo);
+    O.ciclo = d[ARCH_CICLO];
+    d[ARCH_CICLO] = NULL;
     O.cual = -1;
     g_array_set_size(O.visibles, 0);
     gtk_list_store_clear(O.m);                         /* antes de liberar: la lista apunta a los índices */
@@ -116,6 +137,91 @@ static int leer(void)
     for (int k = 0; k < N_ARCH; k++) g_free(d[k]);
     llenar_idiomas();
     return ok;
+}
+
+/* ---- la señal estimada ---- */
+
+static const Estacion *mia(void);
+static void mostrar_ficha(void);
+static int momento(double *t);
+
+/* Prepara todo para la hora que se mira. Si cambió algo, lo calculado antes ya no vale. 0 si no se puede calcular. */
+static int preparar(void)
+{
+    const Estacion *e = mia();
+    double t;
+    struct tm m;
+    if (!e || !O.e.n || !O.ciclo || !momento(&t) || gtk_combo_box_get_active(GTK_COMBO_BOX(O.cuando)) == CUANDO_HOY) return 0;
+    time_t x = (time_t)(t + 1800);                       /* P.533 va de hora en hora: la más cercana */
+    gmtime_r(&x, &m);
+    if (!O.prop || prop_mes(O.prop) != m.tm_mon + 1) {
+        char *r = g_build_filename(dir_datos(), "propagacion", "coef.bin", NULL);
+        prop_cerrar(O.prop);
+        O.prop = prop_abrir(r, m.tm_mon + 1);
+        g_free(r);
+        O.hora_utc = -1;
+    }
+    double manchas = clima_manchas(O.ciclo, m.tm_year + 1900, m.tm_mon + 1);
+    if (!O.prop || !isfinite(manchas)) return 0;
+    if (!O.senal || O.hora_utc != m.tm_hour || O.mes != m.tm_mon || O.manchas != manchas || O.lat != e->lat || O.lon != e->lon || O.ruido_usado != O.a->aj.ruido) {
+        O.senal = g_renew(float, O.senal, O.e.n);
+        for (int k = 0; k < O.e.n; k++) O.senal[k] = SIN_CALCULAR;
+        O.hora_utc = m.tm_hour;
+        O.mes = m.tm_mon;
+        O.manchas = manchas;
+        O.lat = e->lat;
+        O.lon = e->lon;
+        O.ruido_usado = O.a->aj.ruido;
+    }
+    return 1;
+}
+
+/* Una emisión. Con kw en 0, la antena y la potencia de siempre: sirve para la MUF. */
+static int una_senal(const Emisora *m, PropSalida *s)
+{
+    PropPedido q = { m->lat, m->lon, O.lat, O.lon, m->khz, m->kw > 0 ? m->kw : 1, O.hora_utc, O.manchas, ANCHO, (Ruido)O.a->aj.ruido };
+    return isfinite(m->lat) && prop_calcular(O.prop, &q, s);
+}
+
+/* Pone en la lista lo calculado, sin que se mueva mientras tanto. */
+static void poner_senales(void)
+{
+    GtkTreeIter it;
+    int col = 0;
+    GtkSortType orden = GTK_SORT_ASCENDING;
+    gboolean ord = gtk_tree_sortable_get_sort_column_id(GTK_TREE_SORTABLE(O.m), &col, &orden);
+    if (ord && col == S_SENAL) gtk_tree_sortable_set_sort_column_id(GTK_TREE_SORTABLE(O.m), GTK_TREE_SORTABLE_UNSORTED_SORT_COLUMN_ID, GTK_SORT_ASCENDING);
+    for (gboolean si = gtk_tree_model_get_iter_first(GTK_TREE_MODEL(O.m), &it); si; si = gtk_tree_model_iter_next(GTK_TREE_MODEL(O.m), &it)) {
+        int k;
+        gtk_tree_model_get(GTK_TREE_MODEL(O.m), &it, S_CUAL, &k, -1);
+        gtk_list_store_set(O.m, &it, S_SENAL, (double)(O.senal ? O.senal[k] : SIN_SENAL), -1);
+    }
+    if (ord && col == S_SENAL) gtk_tree_sortable_set_sort_column_id(GTK_TREE_SORTABLE(O.m), col, orden);
+}
+
+/* De a poco, cuando la ventana no tiene otra cosa que hacer. */
+static gboolean calcular(gpointer nada)
+{
+    gint64 fin = g_get_monotonic_time() + 15000;
+    while (O.paso < (int)O.visibles->len) {
+        int k = g_array_index(O.visibles, int, O.paso++);
+        PropSalida s;
+        if (O.senal[k] > SIN_CALCULAR) continue;
+        O.senal[k] = O.e.v[k].kw > 0 && una_senal(&O.e.v[k], &s) ? (float)s.sr : SIN_SENAL;
+        if (g_get_monotonic_time() > fin) return TRUE;
+    }
+    O.calculo = 0;
+    poner_senales();
+    mostrar_ficha();
+    return FALSE;
+}
+
+static void empezar_calculo(void)
+{
+    parar_calculo();
+    if (!preparar()) { g_free(O.senal); O.senal = NULL; poner_senales(); return; }
+    O.paso = 0;
+    O.calculo = g_idle_add(calcular, NULL);
 }
 
 /* ---- la lista ---- */
@@ -240,7 +346,7 @@ static void filtrar(int forzar)
             char *d = dias_visible(m);
             int con = e && isfinite(m->lat);
             gtk_list_store_insert_with_values(O.m, &it, -1, S_CUAL, k, S_ESTADO, g_array_index(es, int, i), S_KHZ, m->khz, S_EMISORA, m->emisora, S_IDIOMA, nombre_idioma(m),
-                S_DESDE, m->desde, S_DIAS, d, S_SITIO, lugar(m), S_KW, m->kw, S_KM, con ? geo_distancia(e->lat, e->lon, m->lat, m->lon) : -1.0, S_RUMBO, con ? geo_rumbo(e->lat, e->lon, m->lat, m->lon) : -1.0, -1);
+                S_DESDE, m->desde, S_DIAS, d, S_SITIO, lugar(m), S_KW, m->kw, S_KM, con ? geo_distancia(e->lat, e->lon, m->lat, m->lon) : -1.0, S_RUMBO, con ? geo_rumbo(e->lat, e->lon, m->lat, m->lon) : -1.0, S_SENAL, (double)(O.senal ? O.senal[k] : SIN_SENAL), -1);
             if (k == O.cual) { elegida = it; hay = 1; }
             g_free(d);
         }
@@ -258,6 +364,7 @@ static void filtrar(int forzar)
     }
     g_array_free(v, TRUE);
     g_array_free(es, TRUE);
+    empezar_calculo();
     mostrar_ficha();
 }
 
@@ -274,7 +381,7 @@ static void mostrar_ficha(void)
     const Emisora *m = &O.e.v[O.cual];
     const Estacion *e = mia();
     GString *s = g_string_new(NULL);
-    char *t = g_markup_printf_escaped("<b>%s</b>\n<b>%g kHz</b>", m->emisora, m->khz);
+    char *t = g_markup_printf_escaped("<b>%s</b>, <b>%g kHz</b>", m->emisora, m->khz);
     g_string_append(s, t);
     g_free(t);
 #define R(...) do { t = g_markup_printf_escaped(__VA_ARGS__); g_string_append_c(s, '\n'); g_string_append(s, t); g_free(t); } while (0)
@@ -289,6 +396,16 @@ static void mostrar_ficha(void)
     if (m->kw > 0 && m->acimut >= 0) R(_("%g kW, antena a %d°"), m->kw, m->acimut);
     else if (m->kw > 0) R("%g kW", m->kw);
     if (e && isfinite(m->lat)) R(_("Desde tu estación: %.0f km, rumbo %.0f°"), geo_distancia(e->lat, e->lon, m->lat, m->lon), geo_rumbo(e->lat, e->lon, m->lat, m->lon));
+    if (e && isfinite(m->lat) && m->acimut >= 0) R(_("La antena apunta a %.0f° de tu rumbo"), fabs(remainder(m->acimut - geo_rumbo(m->lat, m->lon, e->lat, e->lon), 360)));
+    PropSalida s533;
+    if (e && isfinite(m->lat) && m->khz >= 2000 && m->khz <= 30000) {
+        if (preparar() && una_senal(m, &s533)) {
+            if (m->kw <= 0) R("%s", _("No se sabe la potencia: no se estima la señal."));
+            else if (s533.sr < -40) R("%s", _("Señal estimada: ninguna."));
+            else R(_("Señal estimada: %.0f dB sobre el ruido"), s533.sr);
+            R(_("MUF: %.1f MHz a las %02d UTC"), s533.muf, O.hora_utc);
+        } else if (!O.ciclo) R("%s", _("Para estimar la señal, apretá «Actualizar»: falta el pronóstico de manchas solares."));
+    }
     if (m->oida) R(_("Última escucha anotada en EiBi: %02d/%d"), m->oida % 100, m->oida / 100);
     g_string_append_printf(s, "\n<small>%s</small>", m->solo_hfcc ? "HFCC" : m->kw > 0 ? _("EiBi; la potencia, del HFCC") : "EiBi");
 #undef R
@@ -431,7 +548,7 @@ static void poner_estado(const char *extra)
         localtime_r(&x, &m);
         strftime(d, sizeof d, "%d/%m/%Y %H:%M", &m);
         t = g_strdup_printf(_("Temporada %c%s, bajada el %s."), g_ascii_toupper(O.temp[0]), O.temp + 1, d);
-    } else t = g_strdup(_("Se bajan directo de EiBi y del HFCC, solo cuando lo pedís."));
+    } else t = g_strdup(_("Se bajan directo de EiBi, del HFCC y de NOAA, solo cuando lo pedís."));
     char *m = extra ? g_strdup_printf("%s %s", extra, t) : g_strdup(t);
     gtk_label_set_text(GTK_LABEL(O.estado), m);
     g_free(t);
@@ -446,7 +563,13 @@ static int sirve(const char *r, gpointer k)
     if (!g_file_get_contents(r, &t, &n, NULL)) return 0;
     if (GPOINTER_TO_INT(k) == ARCH_README) ok = eibi_codigos_vale(t, n);
     else if (GPOINTER_TO_INT(k) == ARCH_EIBI) ok = n > 1000 && !strncmp(t, "kHz:", 4);
-    else ok = n > 1000 && !memcmp(t, "PK\3\4", 4);
+    else if (GPOINTER_TO_INT(k) == ARCH_HFCC) ok = n > 1000 && !memcmp(t, "PK\3\4", 4);
+    else {
+        time_t x = time(NULL);
+        struct tm m;
+        gmtime_r(&x, &m);
+        ok = isfinite(clima_manchas(t, m.tm_year + 1900, m.tm_mon + 1));
+    }
     g_free(t);
     return ok;
 }
@@ -497,6 +620,13 @@ static void al_cuando(GtkWidget *w, gpointer nada)
 {
     gtk_widget_set_sensitive(O.hora, gtk_combo_box_get_active(GTK_COMBO_BOX(O.cuando)) == CUANDO_HORA);
     filtrar(1);
+}
+static void al_ruido(GtkComboBox *w, gpointer nada)
+{
+    O.a->aj.ruido = MAX(0, gtk_combo_box_get_active(w));
+    ajustes_guardar(&O.a->aj);
+    empezar_calculo();
+    mostrar_ficha();
 }
 static void al_boton(GtkButton *b, gpointer nada) { ondacorta_actualizar(); }
 
@@ -598,7 +728,7 @@ static void combo_angosto(GtkWidget *c)
 
 GtkWidget *ondacorta_buscador(App *a)
 {
-    GtkWidget *v = gtk_vbox_new(FALSE, 6), *f = gtk_frame_new(_("Buscar")), *t = gtk_table_new(7, 2, FALSE), *b = gtk_button_new_with_mnemonic(_("_Limpiar")), *h = gtk_hbox_new(FALSE, 0);
+    GtkWidget *v = gtk_vbox_new(FALSE, 6), *f = gtk_frame_new(_("Buscar")), *t = gtk_table_new(8, 2, FALSE), *b = gtk_button_new_with_mnemonic(_("_Limpiar")), *h = gtk_hbox_new(FALSE, 0);
     O.a = a;
     O.fallaron = g_string_new(NULL);
     O.visibles = g_array_new(FALSE, FALSE, sizeof(int));
@@ -628,6 +758,13 @@ GtkWidget *ondacorta_buscador(App *a)
     O.khz = renglon(t, 5, _("C_erca de (kHz):"), gtk_entry_new());
     gtk_entry_set_width_chars(GTK_ENTRY(O.khz), 8);
     gtk_widget_set_tooltip_text(O.khz, _("Lo que marca tu radio: busca 5 kHz para cada lado"));
+    static const char *const LUGAR[] = { N_("Ciudad"), N_("Residencial"), N_("Rural"), N_("Rural tranquilo") };      /* las categorías de la P.372 */
+    O.ruido = renglon(t, 6, _("_Ruido del lugar:"), gtk_combo_box_new_text());
+    for (guint k = 0; k < G_N_ELEMENTS(LUGAR); k++) gtk_combo_box_append_text(GTK_COMBO_BOX(O.ruido), _(LUGAR[k]));
+    gtk_combo_box_set_active(GTK_COMBO_BOX(O.ruido), a->aj.ruido);
+    gtk_widget_set_tooltip_text(O.ruido, _("El ruido eléctrico donde escuchás, para estimar la señal"));
+    g_signal_connect(O.ruido, "changed", G_CALLBACK(al_ruido), NULL);
+    combo_angosto(O.ruido);
     combo_angosto(O.idioma);
     combo_angosto(O.banda);
     g_signal_connect(O.cuando, "changed", G_CALLBACK(al_cuando), NULL);
@@ -638,7 +775,7 @@ GtkWidget *ondacorta_buscador(App *a)
     g_signal_connect(O.khz, "changed", G_CALLBACK(al_escribir), NULL);
     g_signal_connect(b, "clicked", G_CALLBACK(al_limpiar), NULL);
     gtk_box_pack_end(GTK_BOX(h), b, FALSE, FALSE, 0);
-    gtk_table_attach(GTK_TABLE(t), h, 0, 2, 6, 7, GTK_FILL, 0, 0, 0);
+    gtk_table_attach(GTK_TABLE(t), h, 0, 2, 7, 8, GTK_FILL, 0, 0, 0);
     gtk_container_add(GTK_CONTAINER(f), t);
     O.cuantas = gtk_label_new("");
     gtk_misc_set_alignment(GTK_MISC(O.cuantas), 0, 0);
@@ -660,6 +797,7 @@ static void escribir(GtkTreeViewColumn *c, GtkCellRenderer *r, GtkTreeModel *m, 
     case S_KW: gtk_tree_model_get(m, it, S_KW, &v, -1); if (v > 0) g_snprintf(b, sizeof b, "%g", v); break;
     case S_KM: gtk_tree_model_get(m, it, S_KM, &v, -1); if (v >= 0) g_snprintf(b, sizeof b, "%.0f", v); break;
     case S_RUMBO: gtk_tree_model_get(m, it, S_RUMBO, &v, -1); if (v >= 0) g_snprintf(b, sizeof b, "%.0f°", v >= 359.5 ? 0 : v); break;
+    case S_SENAL: gtk_tree_model_get(m, it, S_SENAL, &v, -1); if (v >= -40) g_snprintf(b, sizeof b, "%.0f", v); else if (v > SIN_SENAL) g_strlcpy(b, "–", sizeof b); break;
     case S_DESDE:
         gtk_tree_model_get(m, it, S_CUAL, &k, S_ESTADO, &x, -1);
         if (k < O.e.n) g_snprintf(b, sizeof b, "%02d:%02d–%02d:%02d%s", O.e.v[k].desde / 60, O.e.v[k].desde % 60, O.e.v[k].hasta / 60, O.e.v[k].hasta % 60, x < 0 ? " ?" : "");
@@ -679,8 +817,9 @@ static GtkWidget *con_barras(GtkWidget *w)
 GtkWidget *ondacorta_pagina(void)
 {
     static const struct { const char *t; int col, ancho, numero; } COL[] = {
-        { "kHz", S_KHZ, 62, 1 }, { N_("Emisora"), S_EMISORA, 150, 0 }, { N_("Idioma"), S_IDIOMA, 94, 0 }, { N_("Horas UTC"), S_DESDE, 112, 2 }, { N_("Días"), S_DIAS, 62, 0 },
-        { N_("Transmisor"), S_SITIO, 125, 0 }, { "kW", S_KW, 48, 1 }, { "km", S_KM, 58, 1 }, { N_("Rumbo"), S_RUMBO, 74, 1 } };
+        { "kHz", S_KHZ, 62, 1 }, { N_("Emisora"), S_EMISORA, 126, 0 }, { N_("Idioma"), S_IDIOMA, 90, 0 }, { N_("Horas UTC"), S_DESDE, 110, 2 }, { N_("Días"), S_DIAS, 52, 0 },
+        { N_("Transmisor"), S_SITIO, 102, 0 }, { "kW", S_KW, 48, 1 }, { "km", S_KM, 58, 1 }, { N_("Rumbo"), S_RUMBO, 76, 1 },
+        { N_("Señal"), S_SENAL, 70, 1 } };
     GtkWidget *v = gtk_vbox_new(FALSE, 0), *h = gtk_hbox_new(FALSE, 8), *p = gtk_vpaned_new(), *ab = gtk_hbox_new(FALSE, 6), *vf = gtk_vbox_new(FALSE, 6), *hb = gtk_hbox_new(FALSE, 0);
     gtk_container_set_border_width(GTK_CONTAINER(h), 6);
     O.boton = gtk_button_new_with_mnemonic(_("_Actualizar"));
@@ -692,7 +831,7 @@ GtkWidget *ondacorta_pagina(void)
     gtk_box_pack_start(GTK_BOX(h), O.boton, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(h), O.estado, TRUE, TRUE, 0);
 
-    O.m = gtk_list_store_new(S_COLUMNAS, G_TYPE_INT, G_TYPE_INT, G_TYPE_DOUBLE, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_INT, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_DOUBLE, G_TYPE_DOUBLE, G_TYPE_DOUBLE);
+    O.m = gtk_list_store_new(S_COLUMNAS, G_TYPE_INT, G_TYPE_INT, G_TYPE_DOUBLE, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_INT, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_DOUBLE, G_TYPE_DOUBLE, G_TYPE_DOUBLE, G_TYPE_DOUBLE);
     gtk_tree_sortable_set_sort_column_id(GTK_TREE_SORTABLE(O.m), S_KHZ, GTK_SORT_ASCENDING);
     O.lista = gtk_tree_view_new_with_model(GTK_TREE_MODEL(O.m));
     gtk_tree_view_set_rules_hint(GTK_TREE_VIEW(O.lista), TRUE);
@@ -709,6 +848,7 @@ GtkWidget *ondacorta_pagina(void)
         gtk_tree_view_column_set_expand(c, COL[k].col == S_EMISORA || COL[k].col == S_SITIO);
         gtk_tree_view_column_set_sort_column_id(c, COL[k].col);
         gtk_tree_view_append_column(GTK_TREE_VIEW(O.lista), c);
+        if (COL[k].col == S_SENAL && c->button) gtk_widget_set_tooltip_text(c->button, _("dB sobre el ruido, estimados con la Recomendación UIT-R P.533: la mitad de los días del mes es mejor y la mitad, peor. No cuenta lo que gana la antena de la emisora"));
     }
     gtk_tree_view_set_fixed_height_mode(GTK_TREE_VIEW(O.lista), TRUE);
     g_signal_connect(gtk_tree_view_get_selection(GTK_TREE_VIEW(O.lista)), "changed", G_CALLBACK(al_elegir), NULL);
@@ -740,7 +880,7 @@ GtkWidget *ondacorta_pagina(void)
     gtk_paned_set_position(GTK_PANED(p), 270);
     gtk_box_pack_start(GTK_BOX(v), h, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(v), p, TRUE, TRUE, 0);
-    GtkWidget *nota = gtk_label_new(_("Según el horario: no asegura que transmita ni que se oiga desde acá."));
+    GtkWidget *nota = gtk_label_new(_("Según el horario. La señal es una estimación para el mes, no lo que pasa hoy, y no cuenta la antena de la emisora."));
     gtk_misc_set_alignment(GTK_MISC(nota), 0, 0.5);
     gtk_misc_set_padding(GTK_MISC(nota), 8, 3);
     gtk_box_pack_start(GTK_BOX(v), nota, FALSE, FALSE, 0);

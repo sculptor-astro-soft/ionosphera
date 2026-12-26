@@ -32,6 +32,9 @@ $(error Falta msgfmt para compilar las traducciones. Debian/Ubuntu: sudo apt ins
 endif
 endif
 
+# En 32 bits con la coprocesadora vieja, P.533 no da lo mismo: hace falta SSE2 (Pentium 4 en adelante).
+SSE2 := $(shell $(CC) -dM -E -x c /dev/null 2>/dev/null | grep -q '__i386__ 1' && echo -msse2 -mfpmath=sse)
+
 GTK_CFLAGS := $(shell pkg-config --cflags gtk+-2.0 fontconfig 2>/dev/null)
 GTK_LIBS   := $(shell pkg-config --libs gtk+-2.0 fontconfig 2>/dev/null)
 
@@ -39,16 +42,22 @@ LINGUAS = en fr pt
 MO      = $(LINGUAS:%=locale/%/LC_MESSAGES/ionosphera.mo)
 DEFS    = -DGETTEXT_PACKAGE='"ionosphera"' -DLOCALEDIR='"$(LOCALEDIR)"' -DDATADIR='"$(DATADIR)"'
 
-# core/: sin GTK. bandas, estacion, geo, clima, contacto, antena, noticias y emisoras son propios; profile, json y sas_compat son los comunes de la familia.
-NUCLEO = core/bandas.c core/estacion.c core/geo.c core/clima.c core/contacto.c core/antena.c core/noticias.c core/emisoras.c core/json.c core/sas_compat.c
-CORE   = core/bandas.o core/estacion.o core/geo.o core/clima.o core/contacto.o core/antena.o core/noticias.o core/emisoras.o core/profile.o core/json.o core/sas_compat.o
+# core/: sin GTK. bandas, estacion, geo, clima, contacto, antena, noticias, emisoras y propagacion son propios; profile, json y sas_compat son los comunes de la familia.
+NUCLEO = core/bandas.c core/estacion.c core/geo.c core/clima.c core/contacto.c core/antena.c core/noticias.c core/emisoras.c core/propagacion.c core/json.c core/sas_compat.c
+CORE   = core/bandas.o core/estacion.o core/geo.o core/clima.o core/contacto.o core/antena.o core/noticias.o core/emisoras.o core/propagacion.o core/profile.o core/json.o core/sas_compat.o
 SRC    = src/app.o src/vista.o src/climapag.o src/contactos.o src/mapadx.o src/antenas.o src/noticiaspag.o src/ondacorta.o src/mundo.o src/red.o src/dialogos.o src/ajustes.o src/textos.o src/iconos.o src/splash.o src/i18n.o src/app_icon.o src/sculptor_icons.o
+
+# El cálculo de P.533 y P.372 de la UIT, tal como viene (ver tools/p533/traer.py). Sus avisos de compilación no son nuestros.
+P533   = $(patsubst %.c,%.o,$(wildcard terceros/p533/*.c))
 
 all: ionosphera nucleo $(MO)
 nucleo: ionosphera-bandas
 
-ionosphera: $(CORE) $(SRC)
+ionosphera: $(CORE) $(SRC) $(P533)
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $^ $(GTK_LIBS) $(LDLIBS)
+
+terceros/p533/%.o: terceros/p533/%.c terceros/p533/*.h
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(SSE2) -w -c -o $@ $<
 
 core/%.o: core/%.c core/*.h
 	$(CC) $(CPPFLAGS) $(CFLAGS) -c -o $@ $<
@@ -56,8 +65,8 @@ core/%.o: core/%.c core/*.h
 src/%.o: src/%.c src/*.h core/*.h
 	$(CC) $(CPPFLAGS) $(CFLAGS) -Wno-deprecated-declarations $(DEFS) $(GTK_CFLAGS) -c -o $@ $<
 
-ionosphera-bandas: tools/bandas.c $(NUCLEO) core/*.h
-	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -DDATADIR='"$(DATADIR)"' -o $@ tools/bandas.c $(NUCLEO) -lz -lm
+ionosphera-bandas: tools/bandas.c $(NUCLEO) $(P533) core/*.h
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -DDATADIR='"$(DATADIR)"' -o $@ tools/bandas.c $(NUCLEO) $(P533) -lz -lm
 
 locale/%/LC_MESSAGES/ionosphera.mo: po/%.po
 	@mkdir -p $(dir $@)
@@ -70,26 +79,27 @@ pot:
 update-po: pot
 	for l in $(LINGUAS); do msgmerge -q --backup=none -U po/$$l.po po/ionosphera.pot; msgattrib --no-obsolete -o po/$$l.po po/$$l.po; done
 
-tests/test_core: tests/test_core.c $(NUCLEO) core/*.h
-	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ tests/test_core.c $(NUCLEO) -lz -lm
+tests/test_core: tests/test_core.c $(NUCLEO) $(P533) core/*.h
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ tests/test_core.c $(NUCLEO) $(P533) -lz -lm
 
 test: tests/test_core
 	./tests/test_core
 
 asan:
 	$(CC) $(CPPFLAGS) -std=gnu99 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer \
-	    -o tests/test_core_asan tests/test_core.c $(NUCLEO) -lz -lm
+	    -o tests/test_core_asan -w tests/test_core.c $(NUCLEO) terceros/p533/*.c -lz -lm
 	./tests/test_core_asan
 
 # Sin «install -D» (GNU): así también anda con el install de los BSD.
 SHARE = $(DESTDIR)$(PREFIX)/share
 install: all
-	mkdir -p $(DESTDIR)$(PREFIX)/bin $(DESTDIR)$(DATADIR)/bandas $(DESTDIR)$(DATADIR)/themes $(DESTDIR)$(DATADIR)/fonts $(DESTDIR)$(DATADIR)/map \
+	mkdir -p $(DESTDIR)$(PREFIX)/bin $(DESTDIR)$(DATADIR)/bandas $(DESTDIR)$(DATADIR)/themes $(DESTDIR)$(DATADIR)/fonts $(DESTDIR)$(DATADIR)/map $(DESTDIR)$(DATADIR)/propagacion \
 	  $(SHARE)/applications $(SHARE)/doc/ionosphera
 	install -m 755 ionosphera ionosphera-bandas $(DESTDIR)$(PREFIX)/bin/
 	install -m 644 data/bandas/*.csv $(DESTDIR)$(DATADIR)/bandas/
 	install -m 644 data/themes/* $(DESTDIR)$(DATADIR)/themes/
 	install -m 644 data/map/* $(DESTDIR)$(DATADIR)/map/
+	install -m 644 data/propagacion/* $(DESTDIR)$(DATADIR)/propagacion/
 	install -m 644 data/fonts/* $(DESTDIR)$(DATADIR)/fonts/
 	for l in $(LINGUAS); do mkdir -p $(DESTDIR)$(LOCALEDIR)/$$l/LC_MESSAGES; \
 	  install -m 644 locale/$$l/LC_MESSAGES/ionosphera.mo $(DESTDIR)$(LOCALEDIR)/$$l/LC_MESSAGES/; done
@@ -111,6 +121,6 @@ uninstall:
 
 clean:
 	rm -rf locale
-	rm -f ionosphera ionosphera-bandas core/*.o src/*.o tests/test_core tests/test_core_asan
+	rm -f ionosphera ionosphera-bandas core/*.o src/*.o terceros/p533/*.o tests/test_core tests/test_core_asan
 
 .PHONY: all nucleo test asan pot update-po install uninstall clean

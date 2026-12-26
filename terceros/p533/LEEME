@@ -1,0 +1,17 @@
+Programa de las Recomendaciones UIT-R P.533-14 y P.372, del Grupo de Estudio 3 de la UIT.
+https://github.com/ITU-R-Study-Group-3/ITU-R-HF, versión 8201759 (15-may-2025). Lo trae tools/p533/traer.py, que dice qué cambia.
+
+Condiciones, de su README:
+
+The ITURHFProp, P533 and P372 software has been developed collaboratively by participants in ITU-R Study Group 3. It may be used
+by implementers in their implementation of the Recommendation as well as in revisions of the specific original Recommendation and
+in other ITU Recommendations, free from any copyright assertions.
+
+The software is provided "as is" WITH NO WARRANTIES, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO, THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT OF INTELLECTUAL PROPERTY RIGHTS.
+
+The ITU shall not be held liable in any event for any damages whatsoever (including, without limitation, damages for loss of
+profits, business interruption, loss of information, or any other pecuniary loss) arising out of or related to use of the Software.
+
+Common.h no es el original: el de la UIT trae un aviso de derechos reservados que contradice lo de arriba. El de acá, que son
+constantes y macros, está escrito para Ionosphera.

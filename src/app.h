@@ -11,6 +11,7 @@
 
 typedef struct {
     int       presentacion, clasico;
+    int       ruido;           /* el del lugar, para estimar la señal: Ruido de core/propagacion.h */
     int       clima_solo;      /* bajar los datos de NOAA cada tanto, sin preguntar */
     GArray   *estaciones;      /* de Estacion */
     int       actual;          /* índice; -1 si no hay */
