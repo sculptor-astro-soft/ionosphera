@@ -36,6 +36,11 @@ void         prop_cerrar(Propagacion *p);
 /* 0 si el pedido no se puede calcular: fuera de 2 a 30 MHz, sin manchas o sin potencia. */
 int          prop_calcular(Propagacion *p, const PropPedido *q, PropSalida *s);
 
+/* Qué tan bien se entendería: 0 no alcanza, 1 apenas utilizable, 2 aceptable, 3 buena. Son los tres grados de la Recomendación
+ * UIT-R F.339-8 (2013), cuadro 1, para telefonía en doble banda lateral (A3E) con desvanecimiento y una sola antena: 51, 64 y 75 dB
+ * de portadora sobre el ruido en 1 Hz. Es para servicios fijos y móviles, no para radiodifusión: acá se usa como guía. */
+int          prop_grado(double sr, double ancho);
+
 /* foF2 en MHz y M(3000)F2 en un punto de la grilla de 1,5°, para las pruebas. manchas: 0 o 1 (R12 de 0 o de 100). */
 void         prop_mapa(const Propagacion *p, int hora, double lat, double lon, int manchas, double *fof2, double *m3000);
 

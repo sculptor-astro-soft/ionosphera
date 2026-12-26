@@ -66,15 +66,19 @@ El mundo en proyección acimutal, con tu estación en el centro: el ángulo es e
 
 Qué emisoras están al aire ahora, a otra hora o en todo el día, según los horarios de la temporada.
 
-- Se busca por emisora, lugar, idioma o banda, o por lo que marca tu radio, con 5 kHz para cada lado.
+- Se busca por emisora, lugar, idioma, banda o señal estimada, o por lo que marca tu radio, con 5 kHz para cada lado.
 - Dice el idioma, el horario, desde dónde transmite y hacia dónde, y la distancia y el rumbo desde tu estación. Si el HFCC lo
   publica, también la potencia y el acimut de la antena.
-- El mapa muestra los transmisores de la lista: un clic elige el más cercano.
+- El mapa muestra los transmisores de la lista: un clic elige el más cercano. Al recorrer la lista con las flechas o pasar el
+  puntero por encima, el transmisor se resalta.
 - «Anotar la escucha» abre una ficha en Contactos con los datos ya puestos.
 
 **La señal estimada** dice cuántos dB tendría sobre el ruido en tu lugar, y sirve para ordenar la lista por lo que
 probablemente se oiga. Se calcula en tu computadora con la Recomendación UIT-R P.533 y el ruido de la P.372:
 
+- Las **barras** siguen los tres grados de la Recomendación
+  [UIT-R F.339](https://www.itu.int/rec/R-REC-F.339/en) para voz en AM con desvanecimiento: una, apenas utilizable; dos,
+  aceptable; tres, buena. Está pensada para servicios fijos y móviles, no para radiodifusión: acá es una guía.
 - Es la **mediana del mes** para esa hora: no sabe cómo está hoy la ionosfera.
 - No cuenta lo que gana la antena de la emisora. La ficha dice cuántos grados se aparta de tu dirección.
 - Si no se conoce la potencia no se estima, y queda en blanco.

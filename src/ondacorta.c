@@ -44,7 +44,9 @@ static struct {
     int        pendientes, fallas, llenando, bandas_hechas;
     GString   *fallaron;
     GArray    *visibles;                /* int: los índices de la lista, para no rehacerla si no cambió nada */
-    int        cual;                    /* la elegida; −1 si no hay */
+    GArray    *candidatas;              /* int: las que pasan los demás filtros, antes de mirar la señal */
+    int        cual, sobre;             /* la elegida y la que está bajo el puntero; −1 si no hay */
+    int        falta, forzar;           /* el filtro de la señal espera el cálculo; y hay que rehacer la lista cuando termine */
     guint      espera;
     /* la señal estimada, de todas las emisiones, para una hora y un lugar */
     Propagacion *prop;
@@ -54,11 +56,11 @@ static struct {
     int        hora_utc, mes, ruido_usado, paso;
     guint      calculo;
     GtkListStore *m;
-    GtkWidget *emisora, *idioma, *banda, *cuando, *hora, *khz, *ruido, *cuantas;
+    GtkWidget *emisora, *idioma, *banda, *cuando, *hora, *khz, *ruido, *minima, *cuantas;
     GtkWidget *lista, *ficha, *mapa, *estado, *boton, *anotar;
     GPtrArray *idiomas;                 /* los códigos del combo, en su orden */
     GArray    *bandas;                  /* Hz desde y hasta, de a pares */
-} O = { .cual = -1 };
+} O = { .cual = -1, .sobre = -1 };
 
 /* ---- los archivos ---- */
 
@@ -127,8 +129,10 @@ static int leer(void)
     g_free(O.ciclo);
     O.ciclo = d[ARCH_CICLO];
     d[ARCH_CICLO] = NULL;
-    O.cual = -1;
+    O.cual = O.sobre = -1;
+    O.falta = 0;
     g_array_set_size(O.visibles, 0);
+    g_array_set_size(O.candidatas, 0);
     gtk_list_store_clear(O.m);                         /* antes de liberar: la lista apunta a los índices */
     emisoras_liberar(&O.e);
     int ok = d[ARCH_EIBI] && d[ARCH_README] && emisoras_leer(&O.e, d[ARCH_EIBI], n[ARCH_EIBI], d[ARCH_README], n[ARCH_README]);
@@ -141,9 +145,11 @@ static int leer(void)
 
 /* ---- la señal estimada ---- */
 
+static const char *const GRADO[] = { N_("demasiado débil"), N_("apenas utilizable"), N_("aceptable"), N_("buena") };      /* los de prop_grado() */
 static const Estacion *mia(void);
 static void mostrar_ficha(void);
 static int momento(double *t);
+static void filtrar(int forzar);
 
 /* Prepara todo para la hora que se mira. Si cambió algo, lo calculado antes ya no vale. 0 si no se puede calcular. */
 static int preparar(void)
@@ -203,8 +209,8 @@ static void poner_senales(void)
 static gboolean calcular(gpointer nada)
 {
     gint64 fin = g_get_monotonic_time() + 15000;
-    while (O.paso < (int)O.visibles->len) {
-        int k = g_array_index(O.visibles, int, O.paso++);
+    while (O.paso < (int)O.candidatas->len) {
+        int k = g_array_index(O.candidatas, int, O.paso++);
         PropSalida s;
         if (O.senal[k] > SIN_CALCULAR) continue;
         O.senal[k] = O.e.v[k].kw > 0 && una_senal(&O.e.v[k], &s) ? (float)s.sr : SIN_SENAL;
@@ -212,14 +218,17 @@ static gboolean calcular(gpointer nada)
     }
     O.calculo = 0;
     poner_senales();
-    mostrar_ficha();
+    if (O.falta) { O.falta = 0; filtrar(O.forzar); }
+    else mostrar_ficha();
     return FALSE;
 }
 
 static void empezar_calculo(void)
 {
+    int se_puede = preparar();
     parar_calculo();
-    if (!preparar()) { g_free(O.senal); O.senal = NULL; poner_senales(); return; }
+    gtk_widget_set_sensitive(O.minima, se_puede);
+    if (!se_puede) { g_free(O.senal); O.senal = NULL; poner_senales(); return; }
     O.paso = 0;
     O.calculo = g_idle_add(calcular, NULL);
 }
@@ -287,21 +296,23 @@ static char *simple(const char *s) { char *a = g_utf8_normalize(s, -1, G_NORMALI
 
 static void mostrar_ficha(void);
 
-static void contar(int n, int dudosas)
+static void contar(int n, int dudosas, int sin_estimar)
 {
     char *t;
     if (!O.e.n) t = g_strdup("");
+    else if (sin_estimar) t = g_strdup_printf(_("%d emisiones. Otras %d no se muestran: falta un dato para estimar su señal."), n, sin_estimar);
     else if (dudosas) t = g_strdup_printf(_("%d emisiones, %d dudosas (?)"), n, dudosas);
     else t = g_strdup_printf(_("%d emisiones"), n);
     gtk_label_set_text(GTK_LABEL(O.cuantas), t);
     g_free(t);
 }
 
-/* Rehace la lista con los filtros. Si queda igual que antes, no la toca: así no salta mientras se mira. */
+/* Rehace la lista con los filtros. Si queda igual que antes, no la toca: así no salta mientras se mira. Para filtrar por la señal
+ * primero hay que calcularla: mientras tanto queda la lista de antes. */
 static void filtrar(int forzar)
 {
     double t, khz = 0, b0 = 0, b1 = 0;
-    int cu = gtk_combo_box_get_active(GTK_COMBO_BOX(O.cuando)), id = gtk_combo_box_get_active(GTK_COMBO_BOX(O.idioma)), ba = gtk_combo_box_get_active(GTK_COMBO_BOX(O.banda)), dudosas = 0;
+    int cu = gtk_combo_box_get_active(GTK_COMBO_BOX(O.cuando)), id = gtk_combo_box_get_active(GTK_COMBO_BOX(O.idioma)), ba = gtk_combo_box_get_active(GTK_COMBO_BOX(O.banda)), dudosas = 0, minima = gtk_combo_box_get_active(GTK_COMBO_BOX(O.minima)), sin_estimar = 0;
     if (O.llenando || !O.lista) return;
     if (!momento(&t)) { gtk_label_set_text(GTK_LABEL(O.cuantas), _("La hora no se entiende: por ejemplo 21:05, en UTC.")); return; }
     char *s = g_strstrip(g_strdup(gtk_entry_get_text(GTK_ENTRY(O.khz))));
@@ -323,13 +334,37 @@ static void filtrar(int forzar)
             g_free(q);
         }
         if (!va) continue;
-        dudosas += x < 0;
         g_array_append_val(v, k);
         g_array_append_val(es, x);
     }
     g_strfreev(pal);
     g_free(texto);
-    contar((int)v->len, dudosas);
+    g_array_set_size(O.candidatas, 0);
+    if (v->len) g_array_append_vals(O.candidatas, v->data, v->len);
+    O.falta = 0;
+    if (minima > 0 && preparar()) {
+        guint q = 0;
+        for (guint i = 0; i < v->len; i++) O.falta |= O.senal[g_array_index(v, int, i)] <= SIN_CALCULAR;
+        if (O.falta) {
+            O.forzar = forzar;
+            g_array_free(v, TRUE);
+            g_array_free(es, TRUE);
+            gtk_label_set_text(GTK_LABEL(O.cuantas), _("Calculando la señal…"));
+            empezar_calculo();
+            return;
+        }
+        for (guint i = 0; i < v->len; i++) {
+            float s = O.senal[g_array_index(v, int, i)];
+            sin_estimar += s == SIN_SENAL;
+            if (s == SIN_SENAL || prop_grado(s, ANCHO) < minima) continue;
+            g_array_index(v, int, q) = g_array_index(v, int, i);
+            g_array_index(es, int, q++) = g_array_index(es, int, i);
+        }
+        g_array_set_size(v, q);
+        g_array_set_size(es, q);
+    }
+    for (guint i = 0; i < es->len; i++) dudosas += g_array_index(es, int, i) < 0;
+    contar((int)v->len, dudosas, sin_estimar);
     if (forzar || v->len != O.visibles->len || (v->len && memcmp(v->data, O.visibles->data, v->len * sizeof(int)))) {
         const Estacion *e = mia();
         GtkTreeIter it, elegida;
@@ -358,6 +393,7 @@ static void filtrar(int forzar)
             gtk_tree_view_scroll_to_cell(GTK_TREE_VIEW(O.lista), p, NULL, FALSE, 0, 0);
             gtk_tree_path_free(p);
         } else O.cual = -1;
+        O.sobre = -1;
         O.llenando--;
         g_array_set_size(O.visibles, 0);
         if (v->len) g_array_append_vals(O.visibles, v->data, v->len);
@@ -402,7 +438,7 @@ static void mostrar_ficha(void)
         if (preparar() && una_senal(m, &s533)) {
             if (m->kw <= 0) R("%s", _("No se sabe la potencia: no se estima la señal."));
             else if (s533.sr < -40) R("%s", _("Señal estimada: ninguna."));
-            else R(_("Señal estimada: %.0f dB sobre el ruido"), s533.sr);
+            else R(_("Señal estimada: %.0f dB sobre el ruido, %s"), s533.sr, _(GRADO[prop_grado(s533.sr, ANCHO)]));
             R(_("MUF: %.1f MHz a las %02d UTC"), s533.muf, O.hora_utc);
         } else if (!O.ciclo) R("%s", _("Para estimar la señal, apretá «Actualizar»: falta el pronóstico de manchas solares."));
     }
@@ -479,11 +515,20 @@ static gboolean al_dibujar(GtkWidget *w, GdkEventExpose *ev, gpointer nada)
         cairo_stroke(cr);
     }
     if (x) {
-        cairo_arc(cr, MX(x->lon), MY(x->lat), 5, 0, 2 * G_PI);
+        cairo_arc(cr, MX(x->lon), MY(x->lat), 7, 0, 2 * G_PI);
         cairo_set_source_rgb(cr, 0.80, 0.20, 0.05);
         cairo_fill_preserve(cr);
-        cairo_set_line_width(cr, 1.5);
+        cairo_set_line_width(cr, 2);
         cairo_set_source_rgb(cr, 1, 1, 1);
+        cairo_stroke(cr);
+    }
+    x = O.sobre >= 0 && O.sobre != O.cual && isfinite(O.e.v[O.sobre].lat) ? &O.e.v[O.sobre] : NULL;
+    if (x) {                                            /* la que está bajo el puntero en la lista */
+        cairo_arc(cr, MX(x->lon), MY(x->lat), 7, 0, 2 * G_PI);
+        cairo_set_source_rgb(cr, 1, 0.80, 0.10);
+        cairo_fill_preserve(cr);
+        cairo_set_line_width(cr, 2);
+        cairo_set_source_rgb(cr, 0.15, 0.15, 0.15);
         cairo_stroke(cr);
     }
     if (e) {
@@ -510,6 +555,27 @@ static void elegir(int cual)
         return;
     }
 }
+
+/* La fila bajo el puntero, para marcarla en el mapa. */
+static void poner_sobre(int k)
+{
+    if (k == O.sobre) return;
+    O.sobre = k;
+    gtk_widget_queue_draw(O.mapa);
+}
+static gboolean al_pasar(GtkWidget *w, GdkEventMotion *ev, gpointer nada)
+{
+    GtkTreePath *p = NULL;
+    GtkTreeIter it;
+    int k = -1;
+    if (ev->window == gtk_tree_view_get_bin_window(GTK_TREE_VIEW(w)) && gtk_tree_view_get_path_at_pos(GTK_TREE_VIEW(w), (int)ev->x, (int)ev->y, &p, NULL, NULL, NULL)) {
+        if (gtk_tree_model_get_iter(GTK_TREE_MODEL(O.m), &it, p)) gtk_tree_model_get(GTK_TREE_MODEL(O.m), &it, S_CUAL, &k, -1);
+        gtk_tree_path_free(p);
+    }
+    poner_sobre(k);
+    return FALSE;
+}
+static gboolean al_salir(GtkWidget *w, GdkEventCrossing *ev, gpointer nada) { poner_sobre(-1); return FALSE; }
 
 /* Un clic elige el transmisor más cercano. Si ahí hay varias emisiones, cada clic pasa a la siguiente. */
 static gboolean al_clic(GtkWidget *w, GdkEventButton *ev, gpointer nada)
@@ -625,8 +691,7 @@ static void al_ruido(GtkComboBox *w, gpointer nada)
 {
     O.a->aj.ruido = MAX(0, gtk_combo_box_get_active(w));
     ajustes_guardar(&O.a->aj);
-    empezar_calculo();
-    mostrar_ficha();
+    filtrar(0);
 }
 static void al_boton(GtkButton *b, gpointer nada) { ondacorta_actualizar(); }
 
@@ -638,6 +703,7 @@ static void al_limpiar(GtkButton *b, gpointer nada)
     gtk_combo_box_set_active(GTK_COMBO_BOX(O.idioma), 0);
     gtk_combo_box_set_active(GTK_COMBO_BOX(O.banda), BANDA_CORTA);
     gtk_combo_box_set_active(GTK_COMBO_BOX(O.cuando), CUANDO_AHORA);
+    gtk_combo_box_set_active(GTK_COMBO_BOX(O.minima), 0);
     O.llenando--;
     filtrar(1);
 }
@@ -728,10 +794,11 @@ static void combo_angosto(GtkWidget *c)
 
 GtkWidget *ondacorta_buscador(App *a)
 {
-    GtkWidget *v = gtk_vbox_new(FALSE, 6), *f = gtk_frame_new(_("Buscar")), *t = gtk_table_new(8, 2, FALSE), *b = gtk_button_new_with_mnemonic(_("_Limpiar")), *h = gtk_hbox_new(FALSE, 0);
+    GtkWidget *v = gtk_vbox_new(FALSE, 6), *f = gtk_frame_new(_("Buscar")), *t = gtk_table_new(9, 2, FALSE), *b = gtk_button_new_with_mnemonic(_("_Limpiar")), *h = gtk_hbox_new(FALSE, 0);
     O.a = a;
     O.fallaron = g_string_new(NULL);
     O.visibles = g_array_new(FALSE, FALSE, sizeof(int));
+    O.candidatas = g_array_new(FALSE, FALSE, sizeof(int));
     O.idiomas = g_ptr_array_new_with_free_func(g_free);
     O.bandas = g_array_new(FALSE, FALSE, sizeof(Hz));
     gtk_container_set_border_width(GTK_CONTAINER(t), 6);
@@ -758,8 +825,16 @@ GtkWidget *ondacorta_buscador(App *a)
     O.khz = renglon(t, 5, _("C_erca de (kHz):"), gtk_entry_new());
     gtk_entry_set_width_chars(GTK_ENTRY(O.khz), 8);
     gtk_widget_set_tooltip_text(O.khz, _("Lo que marca tu radio: busca 5 kHz para cada lado"));
+    static const char *const MINIMA[] = { N_("Cualquiera"), N_("Apenas utilizable o mejor"), N_("Aceptable o mejor"), N_("Buena") };
+    O.minima = renglon(t, 6, _("_Señal:"), gtk_combo_box_new_text());
+    for (guint k = 0; k < G_N_ELEMENTS(MINIMA); k++) gtk_combo_box_append_text(GTK_COMBO_BOX(O.minima), _(MINIMA[k]));
+    gtk_combo_box_set_active(GTK_COMBO_BOX(O.minima), 0);
+    gtk_widget_set_sensitive(O.minima, FALSE);
+    gtk_widget_set_tooltip_text(O.minima, _("Según la señal estimada: una, dos o tres barras. Hace falta tu estación en el mapa y mirar una hora sola"));
+    g_signal_connect(O.minima, "changed", G_CALLBACK(al_filtrar), NULL);
+    combo_angosto(O.minima);
     static const char *const LUGAR[] = { N_("Ciudad"), N_("Residencial"), N_("Rural"), N_("Rural tranquilo") };      /* las categorías de la P.372 */
-    O.ruido = renglon(t, 6, _("_Ruido del lugar:"), gtk_combo_box_new_text());
+    O.ruido = renglon(t, 7, _("_Ruido del lugar:"), gtk_combo_box_new_text());
     for (guint k = 0; k < G_N_ELEMENTS(LUGAR); k++) gtk_combo_box_append_text(GTK_COMBO_BOX(O.ruido), _(LUGAR[k]));
     gtk_combo_box_set_active(GTK_COMBO_BOX(O.ruido), a->aj.ruido);
     gtk_widget_set_tooltip_text(O.ruido, _("El ruido eléctrico donde escuchás, para estimar la señal"));
@@ -775,7 +850,7 @@ GtkWidget *ondacorta_buscador(App *a)
     g_signal_connect(O.khz, "changed", G_CALLBACK(al_escribir), NULL);
     g_signal_connect(b, "clicked", G_CALLBACK(al_limpiar), NULL);
     gtk_box_pack_end(GTK_BOX(h), b, FALSE, FALSE, 0);
-    gtk_table_attach(GTK_TABLE(t), h, 0, 2, 7, 8, GTK_FILL, 0, 0, 0);
+    gtk_table_attach(GTK_TABLE(t), h, 0, 2, 8, 9, GTK_FILL, 0, 0, 0);
     gtk_container_add(GTK_CONTAINER(f), t);
     O.cuantas = gtk_label_new("");
     gtk_misc_set_alignment(GTK_MISC(O.cuantas), 0, 0);
@@ -805,6 +880,31 @@ static void escribir(GtkTreeViewColumn *c, GtkCellRenderer *r, GtkTreeModel *m, 
     g_object_set(r, "text", b, NULL);
 }
 
+/* Las barras: tantas llenas como el grado. En la fila elegida van en blanco, que si no se pierden. */
+static GdkPixbuf *barras(int grado, int elegida)
+{
+    static GdkPixbuf *hechas[4][2];
+    GdkPixbuf **b = &hechas[grado][elegida];
+    if (!*b) {
+        *b = gdk_pixbuf_new(GDK_COLORSPACE_RGB, TRUE, 8, 17, 14);
+        gdk_pixbuf_fill(*b, 0);
+        for (int k = 0; k < 3; k++) {
+            GdkPixbuf *una = gdk_pixbuf_new_subpixbuf(*b, 6 * k, 9 - 4 * k, 5, 5 + 4 * k);
+            gdk_pixbuf_fill(una, k < grado ? (elegida ? 0xffffffff : 0x1f7a3dff) : elegida ? 0xffffff50 : 0x00000028);
+            g_object_unref(una);
+        }
+    }
+    return *b;
+}
+
+static void dibujar_barras(GtkTreeViewColumn *c, GtkCellRenderer *r, GtkTreeModel *m, GtkTreeIter *it, gpointer nada)
+{
+    double v;
+    gtk_tree_model_get(m, it, S_SENAL, &v, -1);
+    int elegida = gtk_tree_selection_iter_is_selected(gtk_tree_view_get_selection(GTK_TREE_VIEW(O.lista)), it);
+    g_object_set(r, "pixbuf", v > SIN_SENAL ? barras(prop_grado(v, ANCHO), elegida) : NULL, NULL);
+}
+
 static GtkWidget *con_barras(GtkWidget *w)
 {
     GtkWidget *s = gtk_scrolled_window_new(NULL, NULL);
@@ -817,9 +917,9 @@ static GtkWidget *con_barras(GtkWidget *w)
 GtkWidget *ondacorta_pagina(void)
 {
     static const struct { const char *t; int col, ancho, numero; } COL[] = {
-        { "kHz", S_KHZ, 62, 1 }, { N_("Emisora"), S_EMISORA, 126, 0 }, { N_("Idioma"), S_IDIOMA, 90, 0 }, { N_("Horas UTC"), S_DESDE, 110, 2 }, { N_("Días"), S_DIAS, 52, 0 },
-        { N_("Transmisor"), S_SITIO, 102, 0 }, { "kW", S_KW, 48, 1 }, { "km", S_KM, 58, 1 }, { N_("Rumbo"), S_RUMBO, 76, 1 },
-        { N_("Señal"), S_SENAL, 70, 1 } };
+        { "kHz", S_KHZ, 62, 1 }, { N_("Emisora"), S_EMISORA, 116, 0 }, { N_("Idioma"), S_IDIOMA, 94, 0 }, { N_("Horas UTC"), S_DESDE, 110, 2 }, { N_("Días"), S_DIAS, 58, 0 },
+        { N_("Transmisor"), S_SITIO, 96, 0 }, { "kW", S_KW, 48, 1 }, { "km", S_KM, 58, 1 }, { N_("Rumbo"), S_RUMBO, 76, 1 },
+        { N_("Señal"), S_SENAL, 76, 1 } };
     GtkWidget *v = gtk_vbox_new(FALSE, 0), *h = gtk_hbox_new(FALSE, 8), *p = gtk_vpaned_new(), *ab = gtk_hbox_new(FALSE, 6), *vf = gtk_vbox_new(FALSE, 6), *hb = gtk_hbox_new(FALSE, 0);
     gtk_container_set_border_width(GTK_CONTAINER(h), 6);
     O.boton = gtk_button_new_with_mnemonic(_("_Actualizar"));
@@ -842,16 +942,25 @@ GtkWidget *ondacorta_pagina(void)
         g_object_set(r, "ellipsize", COL[k].numero ? PANGO_ELLIPSIZE_NONE : PANGO_ELLIPSIZE_END, "xalign", COL[k].numero == 1 ? 1.0 : 0.0, NULL);
         if (COL[k].numero) gtk_tree_view_column_set_cell_data_func(c, r, escribir, GINT_TO_POINTER(COL[k].col), NULL);
         else gtk_tree_view_column_add_attribute(c, r, "text", COL[k].col);
+        if (COL[k].col == S_SENAL) {
+            GtkCellRenderer *b = gtk_cell_renderer_pixbuf_new();
+            gtk_cell_layout_pack_start(GTK_CELL_LAYOUT(c), b, FALSE);
+            gtk_cell_layout_reorder(GTK_CELL_LAYOUT(c), b, 0);
+            gtk_tree_view_column_set_cell_data_func(c, b, dibujar_barras, NULL, NULL);
+        }
         gtk_tree_view_column_set_sizing(c, GTK_TREE_VIEW_COLUMN_FIXED);
         gtk_tree_view_column_set_fixed_width(c, COL[k].ancho);
         gtk_tree_view_column_set_resizable(c, TRUE);
         gtk_tree_view_column_set_expand(c, COL[k].col == S_EMISORA || COL[k].col == S_SITIO);
         gtk_tree_view_column_set_sort_column_id(c, COL[k].col);
         gtk_tree_view_append_column(GTK_TREE_VIEW(O.lista), c);
-        if (COL[k].col == S_SENAL && c->button) gtk_widget_set_tooltip_text(c->button, _("dB sobre el ruido, estimados con la Recomendación UIT-R P.533: la mitad de los días del mes es mejor y la mitad, peor. No cuenta lo que gana la antena de la emisora"));
+        if (COL[k].col == S_SENAL && c->button) gtk_widget_set_tooltip_text(c->button, _("dB sobre el ruido, estimados con la Recomendación UIT-R P.533: la mitad de los días del mes es mejor y la mitad, peor. No cuenta lo que gana la antena de la emisora.\n\nLas barras siguen la Recomendación UIT-R F.339, para voz en AM con desvanecimiento: una, apenas utilizable; dos, aceptable; tres, buena"));
     }
     gtk_tree_view_set_fixed_height_mode(GTK_TREE_VIEW(O.lista), TRUE);
     g_signal_connect(gtk_tree_view_get_selection(GTK_TREE_VIEW(O.lista)), "changed", G_CALLBACK(al_elegir), NULL);
+    gtk_widget_add_events(O.lista, GDK_POINTER_MOTION_MASK | GDK_LEAVE_NOTIFY_MASK);
+    g_signal_connect(O.lista, "motion-notify-event", G_CALLBACK(al_pasar), NULL);
+    g_signal_connect(O.lista, "leave-notify-event", G_CALLBACK(al_salir), NULL);
     g_signal_connect(O.lista, "row-activated", G_CALLBACK(al_activar), NULL);
 
     O.ficha = gtk_label_new("");

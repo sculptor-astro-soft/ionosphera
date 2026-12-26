@@ -581,6 +581,8 @@ static void propagacion(void)
         for (int h = 0; h < 24; h++) for (int l = -90; l <= 90; l += 15) { x = q; x.rx_lat = l; x.rx_lon = 180; x.hora = h; VER(prop_calcular(p, &x, &s) && isfinite(s.sr)); }
     }
     prop_cerrar(p);
+    VER(prop_grado(-99, 5000) == 0 && prop_grado(50.9, 1) == 0 && prop_grado(51, 1) == 1 && prop_grado(63.9, 1) == 1 && prop_grado(64, 1) == 2 && prop_grado(75, 1) == 3);
+    VER(prop_grado(14, 5000) == 0 && prop_grado(14.1, 5000) == 1 && prop_grado(14.1, 10000) == 1 && prop_grado(27.1, 5000) == 2 && prop_grado(38.1, 5000) == 3);
     const char *j = "[{\"time-tag\": \"2026-11\", \"predicted_ssn\": 1.5}, {\"time-tag\": \"2026-12\", \"predicted_ssn\": 2.5}]";       /* inventado */
     VER(clima_manchas(j, 2026, 12) == 2.5 && isnan(clima_manchas(j, 2027, 1)) && isnan(clima_manchas("<html>", 2026, 12)));
 }

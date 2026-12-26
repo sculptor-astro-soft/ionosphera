@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Ionosphera\n"
 "Report-Msgid-Bugs-To: https://github.com/sculptor-astro-soft/ionosphera/issues\n"
-"POT-Creation-Date: 2026-12-25 23:44-0300\n"
+"POT-Creation-Date: 2026-12-26 00:02-0300\n"
 "PO-Revision-Date: 2026-12-25\n"
 "Last-Translator: Sculptor Astro Soft\n"
 "Language-Team: French\n"
@@ -916,7 +916,7 @@ msgstr "Rien n'a pu être téléchargé : êtes-vous connecté ?"
 msgid "Faltó una parte."
 msgstr "Il en manque une partie."
 
-#: src/climapag.c:526 src/noticiaspag.c:249 src/ondacorta.c:594
+#: src/climapag.c:526 src/noticiaspag.c:249 src/ondacorta.c:660
 msgid "Hace falta curl o wget."
 msgstr "Il faut curl ou wget."
 
@@ -924,7 +924,7 @@ msgstr "Il faut curl ou wget."
 msgid "Bajando los datos de NOAA…"
 msgstr "Téléchargement des données de la NOAA…"
 
-#: src/climapag.c:586 src/noticiaspag.c:415 src/ondacorta.c:825
+#: src/climapag.c:586 src/noticiaspag.c:415 src/ondacorta.c:925
 msgid "_Actualizar"
 msgstr "_Mettre à jour"
 
@@ -1055,11 +1055,11 @@ msgstr "Il manque l'indicatif."
 msgid "La fecha no se entiende: día/mes/año, por ejemplo 05/03/2026."
 msgstr "La date n'est pas comprise : jour/mois/année, par exemple 05/03/2026."
 
-#: src/contactos.c:317 src/contactos.c:320 src/ondacorta.c:306
+#: src/contactos.c:317 src/contactos.c:320 src/ondacorta.c:317
 msgid "La hora no se entiende: por ejemplo 21:05, en UTC."
 msgstr "L'heure n'est pas comprise : par exemple 21:05, en UTC."
 
-#: src/contactos.c:324 src/ondacorta.c:310
+#: src/contactos.c:324 src/ondacorta.c:321
 msgid "Esa frecuencia no se entiende. Por ejemplo: 7150, 14.2 MHz."
 msgstr "Cette fréquence n'est pas comprise. Par exemple : 7150, 14.2 MHz."
 
@@ -1206,11 +1206,11 @@ msgstr "Date (UTC) :"
 msgid "_Lugar:"
 msgstr "_Lieu :"
 
-#: src/contactos.c:690 src/ondacorta.c:745
+#: src/contactos.c:690 src/ondacorta.c:812
 msgid "_Hora (UTC):"
 msgstr "_Heure (UTC) :"
 
-#: src/contactos.c:690 src/contactos.c:692 src/ondacorta.c:741
+#: src/contactos.c:690 src/contactos.c:692 src/ondacorta.c:808
 msgid "Ahora"
 msgstr "Maintenant"
 
@@ -1596,7 +1596,7 @@ msgstr ""
 "La nouvelle langue apparaîtra à la prochaine ouverture des applications de "
 "Sculptor Astro Soft."
 
-#: src/i18n.c:129 src/ondacorta.c:820
+#: src/i18n.c:129 src/ondacorta.c:920
 msgid "Idioma"
 msgstr "Langue"
 
@@ -1771,7 +1771,7 @@ msgid "Se bajan directo de cada sitio, solo cuando lo pedís."
 msgstr ""
 "Téléchargées directement de chaque site, seulement quand vous le demandez."
 
-#: src/noticiaspag.c:228 src/ondacorta.c:585
+#: src/noticiaspag.c:228 src/ondacorta.c:651
 #, c-format
 msgid "No se pudo con: %s."
 msgstr "Échec : %s."
@@ -1859,69 +1859,97 @@ msgstr "L'article entier, sur son site (Entrée ou double clic dans la liste)"
 msgid "Abre el audio en el navegador"
 msgstr "Ouvre l'audio dans le navigateur"
 
-#: src/ondacorta.c:92 src/ondacorta.c:753
+#: src/ondacorta.c:94 src/ondacorta.c:820
 msgid "Todos"
 msgstr "Toutes"
 
-#: src/ondacorta.c:250
+#: src/ondacorta.c:148
+msgid "demasiado débil"
+msgstr "trop faible"
+
+#: src/ondacorta.c:148
+msgid "apenas utilizable"
+msgstr "à peine utilisable"
+
+#: src/ondacorta.c:148
+msgid "aceptable"
+msgstr "acceptable"
+
+#: src/ondacorta.c:148
+msgid "buena"
+msgstr "bon"
+
+#: src/ondacorta.c:259
 msgid "lu"
 msgstr "lu"
 
-#: src/ondacorta.c:250
+#: src/ondacorta.c:259
 msgid "ma"
 msgstr "ma"
 
-#: src/ondacorta.c:250
+#: src/ondacorta.c:259
 msgid "mi"
 msgstr "me"
 
-#: src/ondacorta.c:250
+#: src/ondacorta.c:259
 msgid "ju"
 msgstr "je"
 
-#: src/ondacorta.c:250
+#: src/ondacorta.c:259
 msgid "vi"
 msgstr "ve"
 
-#: src/ondacorta.c:250
+#: src/ondacorta.c:259
 msgid "sá"
 msgstr "sa"
 
-#: src/ondacorta.c:250
+#: src/ondacorta.c:259
 msgid "do"
 msgstr "di"
 
-#: src/ondacorta.c:251
+#: src/ondacorta.c:260
 msgid "irregular"
 msgstr "irrégulier"
 
-#: src/ondacorta.c:251
+#: src/ondacorta.c:260
 msgid "alternativa"
 msgstr "alternative"
 
-#: src/ondacorta.c:251
+#: src/ondacorta.c:260
 msgid "a confirmar"
 msgstr "à confirmer"
 
-#: src/ondacorta.c:251
+#: src/ondacorta.c:260
 msgid "a prueba"
 msgstr "en essai"
 
-#: src/ondacorta.c:272
+#: src/ondacorta.c:281
 msgid "varios idiomas"
 msgstr "plusieurs langues"
 
-#: src/ondacorta.c:294
+#: src/ondacorta.c:303
+#, c-format
+msgid ""
+"%d emisiones. Otras %d no se muestran: falta un dato para estimar su señal."
+msgstr ""
+"%d émissions. %d autres ne sont pas affichées : il manque une donnée pour "
+"estimer leur signal."
+
+#: src/ondacorta.c:304
 #, c-format
 msgid "%d emisiones, %d dudosas (?)"
 msgstr "%d émissions, %d incertaines (?)"
 
-#: src/ondacorta.c:295
+#: src/ondacorta.c:305
 #, c-format
 msgid "%d emisiones"
 msgstr "%d émissions"
 
-#: src/ondacorta.c:378
+#: src/ondacorta.c:352
+msgid "Calculando la señal…"
+msgstr "Calcul du signal…"
+
+#: src/ondacorta.c:414
 msgid ""
 "Apretá «Actualizar» para bajar los horarios de esta temporada. Son unos 800 "
 "kB, y después sirven sin conexión."
@@ -1929,63 +1957,63 @@ msgstr ""
 "Appuyez sur « Actualiser » pour télécharger les horaires de la saison. "
 "Environ 800 ko, utilisables ensuite hors ligne."
 
-#: src/ondacorta.c:378
+#: src/ondacorta.c:414
 msgid "Elegí una emisora de la lista, o un transmisor del mapa."
 msgstr "Choisissez une station dans la liste ou un émetteur sur la carte."
 
-#: src/ondacorta.c:392
+#: src/ondacorta.c:428
 #, c-format
 msgid "Hacia: %s"
 msgstr "Vers : %s"
 
-#: src/ondacorta.c:393
+#: src/ondacorta.c:429
 #, c-format
 msgid "Transmisor: %s, %s"
 msgstr "Émetteur : %s, %s"
 
-#: src/ondacorta.c:394
+#: src/ondacorta.c:430
 #, c-format
 msgid "Transmisor: %s"
 msgstr "Émetteur : %s"
 
-#: src/ondacorta.c:395
+#: src/ondacorta.c:431
 msgid "No se sabe desde dónde transmite."
 msgstr "Le lieu d’émission n’est pas connu."
 
-#: src/ondacorta.c:396
+#: src/ondacorta.c:432
 #, c-format
 msgid "%g kW, antena a %d°"
 msgstr "%g kW, antenne à %d°"
 
-#: src/ondacorta.c:398
+#: src/ondacorta.c:434
 #, c-format
 msgid "Desde tu estación: %.0f km, rumbo %.0f°"
 msgstr "Depuis votre station : %.0f km, azimut %.0f°"
 
-#: src/ondacorta.c:399
+#: src/ondacorta.c:435
 #, c-format
 msgid "La antena apunta a %.0f° de tu rumbo"
 msgstr "L’antenne pointe à %.0f° de votre direction"
 
-#: src/ondacorta.c:403
+#: src/ondacorta.c:439
 msgid "No se sabe la potencia: no se estima la señal."
 msgstr "La puissance n’est pas connue : pas d’estimation du signal."
 
-#: src/ondacorta.c:404
+#: src/ondacorta.c:440
 msgid "Señal estimada: ninguna."
 msgstr "Signal estimé : aucun."
 
-#: src/ondacorta.c:405
+#: src/ondacorta.c:441
 #, c-format
-msgid "Señal estimada: %.0f dB sobre el ruido"
-msgstr "Signal estimé : %.0f dB au-dessus du bruit"
+msgid "Señal estimada: %.0f dB sobre el ruido, %s"
+msgstr "Signal estimé : %.0f dB au-dessus du bruit, %s"
 
-#: src/ondacorta.c:406
+#: src/ondacorta.c:442
 #, c-format
 msgid "MUF: %.1f MHz a las %02d UTC"
 msgstr "MUF : %.1f MHz à %02d UTC"
 
-#: src/ondacorta.c:407
+#: src/ondacorta.c:443
 msgid ""
 "Para estimar la señal, apretá «Actualizar»: falta el pronóstico de manchas "
 "solares."
@@ -1993,149 +2021,177 @@ msgstr ""
 "Pour estimer le signal, appuyez sur « Actualiser » : la prévision des taches"
 " solaires manque."
 
-#: src/ondacorta.c:409
+#: src/ondacorta.c:445
 #, c-format
 msgid "Última escucha anotada en EiBi: %02d/%d"
 msgstr "Dernière écoute notée dans EiBi : %02d/%d"
 
-#: src/ondacorta.c:410
+#: src/ondacorta.c:446
 msgid "EiBi; la potencia, del HFCC"
 msgstr "EiBi ; puissance du HFCC"
 
-#: src/ondacorta.c:550
+#: src/ondacorta.c:616
 #, c-format
 msgid "Temporada %c%s, bajada el %s."
 msgstr "Saison %c%s, téléchargée le %s."
 
-#: src/ondacorta.c:551
+#: src/ondacorta.c:617
 msgid "Se bajan directo de EiBi, del HFCC y de NOAA, solo cuando lo pedís."
 msgstr ""
 "Téléchargés directement depuis EiBi, le HFCC et la NOAA, seulement à votre "
 "demande."
 
-#: src/ondacorta.c:600
+#: src/ondacorta.c:666
 msgid "Bajando los horarios…"
 msgstr "Téléchargement des horaires…"
 
-#: src/ondacorta.c:689 src/ondacorta.c:756
+#: src/ondacorta.c:755 src/ondacorta.c:823
 msgid "Todas"
 msgstr "Toutes"
 
-#: src/ondacorta.c:692
+#: src/ondacorta.c:758
 msgid "Toda la onda corta (2300–30000)"
 msgstr "Toutes les ondes courtes (2300–30000)"
 
-#: src/ondacorta.c:731
+#: src/ondacorta.c:797
 msgid "Buscar"
 msgstr "Recherche"
 
-#: src/ondacorta.c:731
+#: src/ondacorta.c:797
 msgid "_Limpiar"
 msgstr "_Effacer"
 
-#: src/ondacorta.c:740
+#: src/ondacorta.c:807
 msgid "_Cuándo:"
 msgstr "_Quand :"
 
-#: src/ondacorta.c:742
+#: src/ondacorta.c:809
 msgid "Hoy, a esta hora:"
 msgstr "Aujourd’hui, à cette heure :"
 
-#: src/ondacorta.c:743
+#: src/ondacorta.c:810
 msgid "Hoy, a cualquier hora"
 msgstr "Aujourd’hui, à toute heure"
 
-#: src/ondacorta.c:749
+#: src/ondacorta.c:816
 msgid "E_misora:"
 msgstr "S_tation :"
 
-#: src/ondacorta.c:751
+#: src/ondacorta.c:818
 msgid "Parte del nombre, del lugar o del país del transmisor"
 msgstr "Une partie du nom, du lieu ou du pays de l’émetteur"
 
-#: src/ondacorta.c:752
+#: src/ondacorta.c:819
 msgid "_Idioma:"
 msgstr "_Langue :"
 
-#: src/ondacorta.c:755
+#: src/ondacorta.c:822
 msgid "_Banda:"
 msgstr "_Bande :"
 
-#: src/ondacorta.c:758
+#: src/ondacorta.c:825
 msgid "C_erca de (kHz):"
 msgstr "_Près de (kHz) :"
 
-#: src/ondacorta.c:760
+#: src/ondacorta.c:827
 msgid "Lo que marca tu radio: busca 5 kHz para cada lado"
 msgstr "Ce qu’affiche votre récepteur : recherche à 5 kHz de part et d’autre"
 
-#: src/ondacorta.c:761
+#: src/ondacorta.c:828
+msgid "Cualquiera"
+msgstr "Tous"
+
+#: src/ondacorta.c:828
+msgid "Apenas utilizable o mejor"
+msgstr "À peine utilisable ou mieux"
+
+#: src/ondacorta.c:828
+msgid "Aceptable o mejor"
+msgstr "Acceptable ou mieux"
+
+#: src/ondacorta.c:828
+msgid "Buena"
+msgstr "Bon"
+
+#: src/ondacorta.c:829
+msgid "_Señal:"
+msgstr "_Signal :"
+
+#: src/ondacorta.c:833
+msgid ""
+"Según la señal estimada: una, dos o tres barras. Hace falta tu estación en "
+"el mapa y mirar una hora sola"
+msgstr ""
+"Selon le signal estimé : une, deux ou trois barres. Il faut la position de "
+"votre station et une seule heure"
+
+#: src/ondacorta.c:836
 msgid "Ciudad"
 msgstr "Ville"
 
-#: src/ondacorta.c:761
+#: src/ondacorta.c:836
 msgid "Residencial"
 msgstr "Résidentiel"
 
-#: src/ondacorta.c:761
+#: src/ondacorta.c:836
 msgid "Rural"
 msgstr "Rural"
 
-#: src/ondacorta.c:761
+#: src/ondacorta.c:836
 msgid "Rural tranquilo"
 msgstr "Rural calme"
 
-#: src/ondacorta.c:762
+#: src/ondacorta.c:837
 msgid "_Ruido del lugar:"
 msgstr "_Bruit local :"
 
-#: src/ondacorta.c:765
+#: src/ondacorta.c:840
 msgid "El ruido eléctrico donde escuchás, para estimar la señal"
 msgstr "Le bruit électrique où vous écoutez, pour estimer le signal"
 
-#: src/ondacorta.c:820
+#: src/ondacorta.c:920
 msgid "Emisora"
 msgstr "Station"
 
-#: src/ondacorta.c:820
+#: src/ondacorta.c:920
 msgid "Horas UTC"
 msgstr "Heures UTC"
 
-#: src/ondacorta.c:820
+#: src/ondacorta.c:920
 msgid "Días"
 msgstr "Jours"
 
-#: src/ondacorta.c:821
+#: src/ondacorta.c:921
 msgid "Transmisor"
 msgstr "Émetteur"
 
-#: src/ondacorta.c:821
+#: src/ondacorta.c:921
 msgid "Rumbo"
 msgstr "Azimut"
 
-#: src/ondacorta.c:822
+#: src/ondacorta.c:922
 msgid "Señal"
 msgstr "Signal"
 
-#: src/ondacorta.c:826
+#: src/ondacorta.c:926
 msgid "Bajar los horarios de EiBi y del HFCC (R)"
 msgstr "Télécharger les horaires d’EiBi et du HFCC (R)"
 
-#: src/ondacorta.c:851
+#: src/ondacorta.c:957
 msgid ""
-"dB sobre el ruido, estimados con la Recomendación UIT-R P.533: la mitad de "
-"los días del mes es mejor y la mitad, peor. No cuenta lo que gana la antena "
-"de la emisora"
+"dB sobre el ruido, estimados con la Recomendación UIT-R P.533: la mitad de los días del mes es mejor y la mitad, peor. No cuenta lo que gana la antena de la emisora.\n"
+"\n"
+"Las barras siguen la Recomendación UIT-R F.339, para voz en AM con desvanecimiento: una, apenas utilizable; dos, aceptable; tres, buena"
 msgstr ""
-"dB au-dessus du bruit, estimés avec la Recommandation UIT-R P.533 : la "
-"moitié des jours du mois est meilleure, l’autre moitié moins bonne. Le gain "
-"de l’antenne de la station n’est pas compté"
+"dB au-dessus du bruit, estimés avec la Recommandation UIT-R P.533 : la moitié des jours du mois est meilleure, l’autre moitié moins bonne. Le gain de l’antenne de la station n’est pas compté.\n"
+"\n"
+"Les barres suivent la Recommandation UIT-R F.339, pour la voix en AM avec évanouissement : une, à peine utilisable ; deux, acceptable ; trois, bon"
 
-#: src/ondacorta.c:863
+#: src/ondacorta.c:972
 msgid "An_otar la escucha…"
 msgstr "N_oter l’écoute…"
 
-#: src/ondacorta.c:864
+#: src/ondacorta.c:973
 msgid ""
 "Una ficha nueva en Contactos, con estos datos (Enter o doble clic en la "
 "lista)"
@@ -2143,11 +2199,11 @@ msgstr ""
 "Une nouvelle fiche dans Contacts avec ces données (Entrée ou double-clic "
 "dans la liste)"
 
-#: src/ondacorta.c:873
+#: src/ondacorta.c:982
 msgid "Los transmisores de la lista. Un clic elige el más cercano"
 msgstr "Les émetteurs de la liste. Un clic choisit le plus proche"
 
-#: src/ondacorta.c:883
+#: src/ondacorta.c:992
 msgid ""
 "Según el horario. La señal es una estimación para el mes, no lo que pasa "
 "hoy, y no cuenta la antena de la emisora."

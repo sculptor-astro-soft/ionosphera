@@ -199,3 +199,9 @@ int prop_calcular(Propagacion *p, const PropPedido *q, PropSalida *s)
     s->muf = d->OPMUF;
     return 1;
 }
+
+int prop_grado(double sr, double ancho)
+{
+    double d = sr + 10 * log10(ancho);                              /* sobre el ruido en 1 Hz */
+    return d >= 75 ? 3 : d >= 64 ? 2 : d >= 51 ? 1 : 0;
+}
