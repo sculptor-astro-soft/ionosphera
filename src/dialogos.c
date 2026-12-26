@@ -447,7 +447,7 @@ void dialogo_preferencias(App *a)
 void dialogo_teclas(App *a)
 {
     static const char *const K[][2] = {
-        { "1 … 9", N_("Las pestañas") }, { "C", N_("Anotar un contacto o una escucha") }, { "Ctrl+S", N_("Guardar la ficha") }, { "R", N_("Actualizar el clima espacial, los horarios o las noticias") }, { "G", N_("Ir a una frecuencia") }, { "E", N_("Editar mi estación") }, { "N", N_("Una estación nueva") }, { "Ctrl+O", N_("Cargar un plan de banda") },
+        { "1 … 9, 0", N_("Las pestañas") }, { "C", N_("Anotar un contacto o una escucha") }, { N_("Espacio"), N_("Marcar la emisora elegida, en «Onda corta»") }, { "Ctrl+S", N_("Guardar la ficha") }, { "R", N_("Actualizar el clima espacial, los horarios o las noticias") }, { "G", N_("Ir a una frecuencia") }, { "E", N_("Editar mi estación") }, { "N", N_("Una estación nueva") }, { "Ctrl+O", N_("Cargar un plan de banda") },
         { "+  -", N_("Acercar y alejar (también la rueda del mouse)") }, { "←  →", N_("Correr la regla (también arrastrando)") },
         { "T", N_("De onda larga a onda corta") }, { "F11", N_("Pantalla completa") },
         { "Ctrl+P", N_("Preferencias") }, { "Ctrl+Q", N_("Salir") }, { "F1", N_("Esta lista") } };
@@ -457,7 +457,7 @@ void dialogo_teclas(App *a)
     for (guint i = 0; i < G_N_ELEMENTS(K); i++) {
         GtkWidget *l = gtk_label_new(_(K[i][1]));
         gtk_misc_set_alignment(GTK_MISC(l), 0, 0.5);
-        fila(t, (int)i, K[i][0], l);
+        fila(t, (int)i, _(K[i][0]), l);
     }
     gtk_box_pack_start(GTK_BOX(GTK_DIALOG(d)->vbox), t, TRUE, TRUE, 0);
     gtk_widget_show_all(d);
