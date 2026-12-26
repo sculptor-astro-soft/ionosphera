@@ -103,6 +103,7 @@ static void mostrar(void)
     if (V.cual < 0) { gtk_label_set_text(GTK_LABEL(V.ficha), _("Elegí un evento de la lista.")); return; }
     const FechaEvento *f = &V.v[V.cual];
     const Evento *e = f->e;
+    gtk_button_set_label(GTK_BUTTON(V.reglas), e->tipo == EV_CONCURSO ? _("Ver las reglas") : _("Visitar la web"));
     GString *g = g_string_new(NULL);
     char *t = g_markup_printf_escaped("<b>%s</b>", _(e->nombre)), *x;
     g_string_append(g, t);
@@ -261,7 +262,7 @@ static gboolean al_clic(GtkWidget *w, GdkEventButton *ev, gpointer nada)
 {
     int k = cual_en(ev->x, ev->y);
     if (ev->button != 1 || k < 0) return FALSE;
-    if (ev->type == GDK_2BUTTON_PRESS) abrir_enlace(V.v[k].e->url); else if (ev->type == GDK_BUTTON_PRESS) elegir(k);
+    if (ev->type == GDK_BUTTON_PRESS) elegir(k);                             /* al navegador solo se va con el botón */
     return TRUE;
 }
 static void poner_sobre(int k) { if (k != V.sobre) { V.sobre = k; gtk_widget_queue_draw(V.tablero); } }
@@ -317,7 +318,6 @@ static void al_elegir(GtkTreeSelection *s, gpointer nada)
     mostrar();
 }
 static void al_reglas(GtkWidget *w, gpointer nada) { if (V.cual >= 0) abrir_enlace(V.v[V.cual].e->url); }
-static void al_activar(GtkTreeView *v, GtkTreePath *p, GtkTreeViewColumn *c, gpointer nada) { al_reglas(NULL, NULL); }
 
 GtkWidget *eventos_pagina(App *a)
 {
@@ -335,7 +335,7 @@ GtkWidget *eventos_pagina(App *a)
     GtkWidget *r1 = gtk_radio_button_new_with_mnemonic(NULL, _("_Lista")), *r2 = gtk_radio_button_new_with_mnemonic_from_widget(GTK_RADIO_BUTTON(r1), _("_Tablero"));
     gtk_toggle_button_set_mode(GTK_TOGGLE_BUTTON(r1), FALSE);
     gtk_toggle_button_set_mode(GTK_TOGGLE_BUTTON(r2), FALSE);
-    gtk_widget_set_tooltip_text(r2, _("Una columna por mes. Un clic muestra los detalles; doble clic abre las reglas"));
+    gtk_widget_set_tooltip_text(r2, _("Una columna por mes. Un clic muestra los detalles"));
     g_signal_connect(r2, "toggled", G_CALLBACK(al_vista), NULL);
     GtkWidget *hr = gtk_hbox_new(FALSE, 0);
     gtk_box_pack_start(GTK_BOX(hr), r1, FALSE, FALSE, 0);
@@ -398,7 +398,6 @@ GtkWidget *eventos_pagina(App *a)
     gtk_box_pack_start(GTK_BOX(v), l, FALSE, FALSE, 0);
 
     g_signal_connect(V.tipo, "changed", G_CALLBACK(al_filtrar), NULL);
-    g_signal_connect(V.lista, "row-activated", G_CALLBACK(al_activar), NULL);
     g_signal_connect(gtk_tree_view_get_selection(GTK_TREE_VIEW(V.lista)), "changed", G_CALLBACK(al_elegir), NULL);
     mostrar();
     g_timeout_add_seconds(60, cada_minuto, NULL);

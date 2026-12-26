@@ -24,6 +24,19 @@ double sol_longitud(double t);                                   /* J2000, mejor
 double lluvia_maximo(const Lluvia *l, double t);
 int    lluvia_activa(const Lluvia *l, double t);
 void   lluvia_radiante(const Lluvia *l, double t, double *ar, double *dec);
+
+/* Un período de actividad, para el tablero. */
+typedef struct {
+    int    cual;                         /* en LLUVIAS */
+    double desde, hasta, maximo;         /* de las 0 UTC del primer día a las 0 del siguiente al último */
+    double ocupa;                        /* hasta dónde no se puede poner otra al lado: `hasta`, o más si el nombre no entra */
+    int    renglon;
+} Periodo;
+/* Los que tocan el tramo [t0, t1), por fecha de comienzo. Escribe hasta max; devuelve cuántos. */
+int lluvias_periodos(double t0, double t1, Periodo *v, int max);
+/* A cada uno, el primer renglón que ya se desocupó. Devuelve cuántos renglones hacen falta. */
+int periodos_acomodar(Periodo *v, int n);
+
 /* Altura y acimut de un punto del cielo. */
 void   cielo_altura(double ar, double dec, double t, double lat, double lon, double *alt, double *az);
 

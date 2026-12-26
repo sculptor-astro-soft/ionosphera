@@ -20,7 +20,7 @@
 #define DIA 86400.0
 #define PASOS 96                        /* cada 15 minutos */
 
-enum { L_NOMBRE, L_ACTIVA, L_MAXIMO, L_THZ, L_KMS, L_ALTURA, L_CUAL, L_PESO, L_N };
+enum { L_NOMBRE, L_MAXIMO, L_THZ, L_KMS, L_ALTURA, L_CUAL, L_PESO, L_N };
 enum { D_TEXTO, D_DIA, D_N };
 
 typedef struct { char nombre[80]; Transmisor t; int propio; } Emisor;
@@ -42,8 +42,11 @@ static struct {
     int           cortos, largos;       /* de este conteo */
     char          ultimo;               /* 'c' o 'l', para deshacer; 0 si no hay */
     GtkListStore *ml, *md;
-    GtkWidget    *lista, *dias_v, *borrar, *combo, *quitar_tx, *info, *grafico, *cielo, *fecha, *ficha, *empezar, *corto, *largo, *deshacer, *cuenta;
-} M = { .mejor = -1, .sobre = -1 };
+    GtkWidget    *lista, *dias_v, *borrar, *combo, *quitar_tx, *info, *grafico, *cielo, *fecha, *ficha, *empezar, *corto, *largo, *deshacer, *cuenta, *tablero, *marco_t;
+    Periodo       per[200];             /* el tablero: los próximos doce meses */
+    int           n_per, filas, sobre_per;
+    double        tab0, tab1;
+} M = { .mejor = -1, .sobre = -1, .sobre_per = -1 };
 
 /* Los nombres de core/meteoros.c, para traducir. */
 static const char *const TRADUCIR[] G_GNUC_UNUSED = {
@@ -239,6 +242,7 @@ static void mostrar_ficha(void)
     g_free(t);
 #define R(...) do { t = g_markup_printf_escaped(__VA_ARGS__); g_string_append_c(g, '\n'); g_string_append(g, t); g_free(t); } while (0)
 #define P(color, ...) do { char *z = g_strdup_printf(__VA_ARGS__); t = g_markup_printf_escaped("\n<span foreground='" color "'>●</span> %s", z); g_string_append(g, t); g_free(t); g_free(z); } while (0)
+    R(_("Activa: %d/%d – %d/%d"), l->desde % 100, l->desde / 100, l->hasta % 100, l->hasta / 100);
     if (!lluvia_activa(l, M.t0 + DIA / 2)) R("%s", _("Ese día no está activa."));
     if (e && k >= 0) {
         double ar, dec, al, az, tt = M.t0 + k * DIA / PASOS;
@@ -263,6 +267,7 @@ static void mostrar_ficha(void)
     g_string_free(g, TRUE);
     gtk_widget_queue_draw(M.grafico);
     gtk_widget_queue_draw(M.cielo);
+    gtk_widget_queue_draw(M.tablero);
 }
 
 static void mostrar(void)
@@ -514,7 +519,7 @@ static void llenar_lluvias(void)
     for (int i = 0; i < N_LLUVIAS; i++) {
         const Lluvia *l = &LLUVIAS[o[i].k];
         GtkTreeIter it;
-        char z[16] = "–", v[16] = "–", h[24] = "", *m = dia_mes(o[i].maximo), *ac = g_strdup_printf("%d/%d – %d/%d", l->desde % 100, l->desde / 100, l->hasta % 100, l->hasta / 100);
+        char z[16] = "–", v[16] = "–", h[24] = "", *m = dia_mes(o[i].maximo);
         char *n = l->diurna && !strstr(l->nombre, "diurnas") ? g_strdup_printf("%s (%s)", _(l->nombre), _("de día")) : g_strdup(_(l->nombre));
         if (l->thz == 0) g_strlcpy(z, _("variable"), sizeof z); else if (isfinite(l->thz)) g_snprintf(z, sizeof z, "%.0f", l->thz);
         if (isfinite(l->kms)) g_snprintf(v, sizeof v, "%.0f", l->kms);
@@ -522,7 +527,7 @@ static void llenar_lluvias(void)
             double al = mas_alta(l, o[i].maximo, e);
             if (al >= 1) g_snprintf(h, sizeof h, "%.0f°", al); else g_strlcpy(h, _("no sale"), sizeof h);
         }
-        gtk_list_store_insert_with_values(M.ml, &it, -1, L_NOMBRE, n, L_ACTIVA, ac, L_MAXIMO, m, L_THZ, z, L_KMS, v, L_ALTURA, h, L_CUAL, o[i].k, L_PESO, o[i].activa ? PANGO_WEIGHT_BOLD : PANGO_WEIGHT_NORMAL, -1);
+        gtk_list_store_insert_with_values(M.ml, &it, -1, L_NOMBRE, n, L_MAXIMO, m, L_THZ, z, L_KMS, v, L_ALTURA, h, L_CUAL, o[i].k, L_PESO, o[i].activa ? PANGO_WEIGHT_BOLD : PANGO_WEIGHT_NORMAL, -1);
         if (o[i].k == M.cual) {
             GtkTreePath *p = gtk_tree_model_get_path(GTK_TREE_MODEL(M.ml), &it);
             gtk_tree_view_set_cursor(GTK_TREE_VIEW(M.lista), p, NULL, FALSE);
@@ -530,10 +535,177 @@ static void llenar_lluvias(void)
         }
         g_free(n);
         g_free(m);
-        g_free(ac);
     }
     M.llenando--;
     g_free(o);
+}
+
+/* ---- el tablero: una barra por lluvia, del comienzo al fin de su actividad ---- */
+
+#define TAB_PX 4.6                      /* por día */
+#define TAB_CABEZA 20
+#define TAB_FILA 23
+static double x_dia(double t) { return (t - M.tab0) / DIA * TAB_PX; }
+
+static void llenar_tablero(void)
+{
+    time_t x = time(NULL);
+    struct tm m;
+    gmtime_r(&x, &m);
+    m.tm_mday = 1;
+    m.tm_hour = m.tm_min = m.tm_sec = 0;
+    M.tab0 = (double)timegm(&m);
+    m.tm_year++;
+    M.tab1 = (double)timegm(&m);
+    M.n_per = lluvias_periodos(comienzo((double)time(NULL)), M.tab1, M.per, G_N_ELEMENTS(M.per));
+    double fin = x_dia(M.tab1);
+    for (int k = 0; k < M.n_per; k++) {                                     /* el nombre siempre entero: si no entra, sigue a la derecha */
+        Periodo *p = &M.per[k];
+        int an;
+        char *s = g_markup_printf_escaped("<small><b>%s</b></small>", _(LLUVIAS[p->cual].nombre));
+        PangoLayout *l = gtk_widget_create_pango_layout(M.tablero, NULL);
+        pango_layout_set_markup(l, s, -1);
+        pango_layout_get_pixel_size(l, &an, NULL);
+        g_object_unref(l);
+        g_free(s);
+        p->ocupa = MAX(p->hasta, MAX(p->desde, M.tab0) + (an + 14) / TAB_PX * DIA);
+        fin = MAX(fin, x_dia(p->ocupa));
+    }
+    M.filas = periodos_acomodar(M.per, M.n_per);
+    M.sobre_per = -1;
+    gtk_widget_set_size_request(M.tablero, (int)fin + 2, TAB_CABEZA + M.filas * TAB_FILA + 2);
+    gtk_widget_queue_draw(M.tablero);
+}
+
+static gboolean al_tablero(GtkWidget *w, GdkEventExpose *ev, gpointer nada)
+{
+    static const char *const MES[] = { N_("enero"), N_("febrero"), N_("marzo"), N_("abril"), N_("mayo"), N_("junio"), N_("julio"), N_("agosto"), N_("setiembre"), N_("octubre"), N_("noviembre"), N_("diciembre") };
+    /* Los colores de los tableros de Ephemerides: relleno, borde y letra; de noche y de día. */
+    static const double TINTA[2][3][3] = { { { .933, .929, .996 }, { .498, .467, .867 }, { .235, .204, .537 } }, { { .980, .933, .855 }, { .729, .459, .090 }, { .388, .220, .024 } } };
+    cairo_t *cr = gdk_cairo_create(w->window);
+    gdk_cairo_region(cr, ev->region);
+    cairo_clip(cr);
+    gdk_cairo_set_source_color(cr, &w->style->base[GTK_STATE_NORMAL]);
+    cairo_paint(cr);
+    time_t x0 = (time_t)M.tab0;
+    struct tm m;
+    gmtime_r(&x0, &m);
+    for (int k = 0; k < 12; k++) {
+        struct tm q = m;
+        q.tm_mon = m.tm_mon + k;
+        double x = floor(x_dia((double)timegm(&q)));                         /* timegm acomoda el mes y el año */
+        char *t = g_strdup_printf("%s %d", _(MES[q.tm_mon]), q.tm_year + 1900);
+        gdk_cairo_set_source_color(cr, &w->style->text[GTK_STATE_NORMAL]);
+        letra(cr, w, t, x + 5, 3, 0, 0);
+        g_free(t);
+        if (!k) continue;
+        cairo_set_source_rgba(cr, 0.5, 0.5, 0.5, 0.35);
+        cairo_rectangle(cr, x, 0, 1, w->allocation.height);
+        cairo_fill(cr);
+    }
+    for (int k = 0; k < M.n_per; k++) {
+        const Periodo *p = &M.per[k];
+        const Lluvia *l = &LLUVIAS[p->cual];
+        const double (*t)[3] = TINTA[l->diurna != 0];
+        double a = floor(x_dia(MAX(p->desde, M.tab0))), b = floor(x_dia(MIN(p->hasta, M.tab1))), y = TAB_CABEZA + p->renglon * TAB_FILA, xm = floor(x_dia(p->maximo));
+        int fuerte = p->cual == M.cual;
+        cairo_rectangle(cr, a + 0.5, y + 0.5, b - a - 1, TAB_FILA - 4);
+        cairo_set_source_rgb(cr, t[0][0], t[0][1], t[0][2]);
+        cairo_fill_preserve(cr);
+        cairo_set_line_width(cr, fuerte ? 2.5 : 1);
+        cairo_set_source_rgba(cr, t[1][0], t[1][1], t[1][2], fuerte || k == M.sobre_per ? 1 : 0.55);
+        cairo_stroke(cr);
+        if (p->maximo >= M.tab0 && p->maximo < M.tab1) {                     /* el máximo, un triángulo que apunta al día */
+            cairo_move_to(cr, xm - 4, y + TAB_FILA - 3);
+            cairo_line_to(cr, xm + 5, y + TAB_FILA - 3);
+            cairo_line_to(cr, xm + 0.5, y + TAB_FILA - 8);
+            cairo_close_path(cr);
+            cairo_set_source_rgb(cr, t[1][0], t[1][1], t[1][2]);
+            cairo_fill(cr);
+        }
+        PangoLayout *q = gtk_widget_create_pango_layout(w, NULL);
+        char *s = g_markup_printf_escaped(fuerte ? "<small><b>%s</b></small>" : "<small>%s</small>", _(l->nombre));
+        pango_layout_set_markup(q, s, -1);
+        cairo_set_source_rgb(cr, t[2][0], t[2][1], t[2][2]);
+        cairo_move_to(cr, a + 6, y);
+        pango_cairo_show_layout(cr, q);
+        cairo_new_path(cr);
+        g_object_unref(q);
+        g_free(s);
+    }
+    double hoy = floor(x_dia((double)time(NULL))), ver = floor(x_dia(M.t0 + DIA / 2));
+    if (!es_hoy()) {                                                         /* el día que se está viendo arriba */
+        double r[] = { 3, 2 };
+        cairo_set_dash(cr, r, 2, 0);
+        cairo_set_line_width(cr, 1);
+        gdk_cairo_set_source_color(cr, &w->style->text[GTK_STATE_NORMAL]);
+        cairo_move_to(cr, ver + 0.5, TAB_CABEZA - 2);
+        cairo_line_to(cr, ver + 0.5, w->allocation.height);
+        cairo_stroke(cr);
+    }
+    cairo_set_source_rgb(cr, 0.78, 0.16, 0.16);
+    cairo_rectangle(cr, hoy, TAB_CABEZA - 2, 1, w->allocation.height);
+    cairo_fill(cr);
+    cairo_destroy(cr);
+    return TRUE;
+}
+
+static int periodo_en(double x, double y)
+{
+    int f = (int)floor((y - TAB_CABEZA) / TAB_FILA);
+    if (y < TAB_CABEZA) return -1;
+    for (int k = 0; k < M.n_per; k++) if (M.per[k].renglon == f && x >= x_dia(MAX(M.per[k].desde, M.tab0)) && x < x_dia(M.per[k].ocupa)) return k;
+    return -1;
+}
+
+static void sobre_periodo(int k)
+{
+    if (k == M.sobre_per) return;
+    M.sobre_per = k;
+    if (k >= 0) {
+        const Lluvia *l = &LLUVIAS[M.per[k].cual];
+        char *m = dia_mes(M.per[k].maximo), *t = g_strdup_printf(_("%s: del %d/%d al %d/%d, máximo el %s"), _(l->nombre), l->desde % 100, l->desde / 100, l->hasta % 100, l->hasta / 100, m);
+        gtk_widget_set_tooltip_text(M.tablero, t);
+        g_free(m);
+        g_free(t);
+    } else gtk_widget_set_tooltip_text(M.tablero, NULL);
+    gtk_widget_queue_draw(M.tablero);
+}
+static gboolean al_mover_t(GtkWidget *w, GdkEventMotion *ev, gpointer nada) { sobre_periodo(periodo_en(ev->x, ev->y)); return FALSE; }
+static gboolean al_salir_t(GtkWidget *w, GdkEventCrossing *ev, gpointer nada) { sobre_periodo(-1); return FALSE; }
+
+/* Un clic en una barra elige su lluvia en la lista, que hace el resto. */
+static gboolean al_clic_t(GtkWidget *w, GdkEventButton *ev, gpointer nada)
+{
+    int k = periodo_en(ev->x, ev->y), c;
+    GtkTreeModel *m = GTK_TREE_MODEL(M.ml);
+    GtkTreeIter it;
+    if (ev->button != 1 || ev->type != GDK_BUTTON_PRESS || k < 0) return FALSE;
+    for (gboolean si = gtk_tree_model_get_iter_first(m, &it); si; si = gtk_tree_model_iter_next(m, &it)) {
+        gtk_tree_model_get(m, &it, L_CUAL, &c, -1);
+        if (c != M.per[k].cual) continue;
+        GtkTreePath *p = gtk_tree_model_get_path(m, &it);
+        gtk_tree_view_set_cursor(GTK_TREE_VIEW(M.lista), p, NULL, FALSE);
+        gtk_tree_path_free(p);
+        break;
+    }
+    return TRUE;
+}
+
+/* Corre el tablero hasta la lluvia elegida, si no se ve. */
+static void mostrar_periodo(void)
+{
+    GtkAdjustment *h = gtk_scrolled_window_get_hadjustment(GTK_SCROLLED_WINDOW(M.marco_t)), *v = gtk_scrolled_window_get_vadjustment(GTK_SCROLLED_WINDOW(M.marco_t));
+    int cual = -1;
+    for (int k = 0; k < M.n_per; k++) if (M.per[k].cual == M.cual) {
+        double a = x_dia(MAX(M.per[k].desde, M.tab0)), b = x_dia(M.per[k].hasta), p = gtk_adjustment_get_value(h);
+        if (b > p + 20 && a < p + gtk_adjustment_get_page_size(h) - 40) { cual = k; break; }          /* ya se ve, aunque sea una parte */
+        if (cual < 0) cual = k;
+    }
+    if (cual < 0) return;
+    double a = x_dia(MAX(M.per[cual].desde, M.tab0)), b = x_dia(M.per[cual].hasta), p = gtk_adjustment_get_value(h), y = TAB_CABEZA + M.per[cual].renglon * TAB_FILA;
+    if (b <= p + 20 || a >= p + gtk_adjustment_get_page_size(h) - 40) gtk_adjustment_set_value(h, CLAMP(a - 30, 0, MAX(0, gtk_adjustment_get_upper(h) - gtk_adjustment_get_page_size(h))));
+    gtk_adjustment_clamp_page(v, y, y + TAB_FILA);
 }
 
 /* ---- el conteo ---- */
@@ -779,6 +951,7 @@ static void al_lluvia(GtkTreeSelection *s, gpointer nada)
     if (M.llenando || !gtk_tree_selection_get_selected(s, NULL, &it)) return;
     gtk_tree_model_get(GTK_TREE_MODEL(M.ml), &it, L_CUAL, &M.cual, -1);
     mostrar();
+    mostrar_periodo();
 }
 static void al_dia(GtkTreeSelection *s, gpointer nada)
 {
@@ -807,7 +980,7 @@ static void al_maximo(GtkButton *b, gpointer nada)
     ver_dia(m);
 }
 
-void meteoros_al_ver(void) { if (M.lista) { llenar_lluvias(); mostrar(); rehacer_dias(); mostrar_cuenta(); } }
+void meteoros_al_ver(void) { if (M.lista) { llenar_lluvias(); llenar_tablero(); mostrar(); rehacer_dias(); mostrar_cuenta(); } }
 void meteoros_estacion_cambio(void) { if (M.lista && gtk_notebook_get_current_page(GTK_NOTEBOOK(M.a->paginas)) == PAG_METEOROS) meteoros_al_ver(); }
 
 /* ---- armar ---- */
@@ -860,7 +1033,7 @@ GtkWidget *meteoros_tarjetas(App *a)
 
 GtkWidget *meteoros_pagina(void)
 {
-    static const struct { const char *t; int ancho, derecha; } COL[] = { { N_("Lluvia"), 230, 0 }, { N_("Actividad"), 118, 0 }, { N_("Máximo"), 66, 1 }, { N_("THZ"), 66, 1 }, { "km/s", 50, 1 }, { N_("Más alta"), 84, 1 } };
+    static const struct { const char *t; int ancho, derecha; } COL[] = { { N_("Lluvia"), 170, 0 }, { N_("Máximo"), 62, 1 }, { N_("THZ"), 62, 1 }, { "km/s", 44, 1 }, { N_("Más alta"), 66, 1 } };
     GtkWidget *v = gtk_vbox_new(FALSE, 6), *h = gtk_hbox_new(FALSE, 6), *l = gtk_label_new_with_mnemonic(_("_Transmisor:"));
     char *p = archivo("meteoros.csv"), *s = NULL;
     gsize n = 0;
@@ -887,7 +1060,7 @@ GtkWidget *meteoros_pagina(void)
     gtk_label_set_ellipsize(GTK_LABEL(M.info), PANGO_ELLIPSIZE_END);
     gtk_box_pack_start(GTK_BOX(v), M.info, FALSE, FALSE, 0);
 
-    M.ml = gtk_list_store_new(L_N, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_INT, G_TYPE_INT);
+    M.ml = gtk_list_store_new(L_N, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_INT, G_TYPE_INT);
     M.lista = gtk_tree_view_new_with_model(GTK_TREE_MODEL(M.ml));
     gtk_tree_view_set_rules_hint(GTK_TREE_VIEW(M.lista), TRUE);
     gtk_tree_view_set_enable_search(GTK_TREE_VIEW(M.lista), FALSE);
@@ -905,7 +1078,11 @@ GtkWidget *meteoros_pagina(void)
         if (k == L_NOMBRE && c->button) gtk_widget_set_tooltip_text(c->button, _("En negrita, las activas hoy. Las de día tienen el radiante cerca del Sol: solo se siguen por radio"));
     }
     g_signal_connect(gtk_tree_view_get_selection(GTK_TREE_VIEW(M.lista)), "changed", G_CALLBACK(al_lluvia), NULL);
-    gtk_box_pack_start(GTK_BOX(v), con_barras(M.lista), TRUE, TRUE, 0);
+    GtkWidget *arriba = gtk_hbox_new(FALSE, 8), *der = gtk_vbox_new(FALSE, 4), *sl = con_barras(M.lista);
+    gtk_widget_set_size_request(sl, 430, 200);
+    gtk_box_pack_start(GTK_BOX(arriba), sl, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(arriba), der, TRUE, TRUE, 0);
+    gtk_box_pack_start(GTK_BOX(v), arriba, TRUE, TRUE, 0);
 
     h = gtk_hbox_new(FALSE, 4);
     boton(h, "◀", _("El día anterior"), G_CALLBACK(al_correr), GINT_TO_POINTER(-1));
@@ -914,11 +1091,11 @@ GtkWidget *meteoros_pagina(void)
     boton(h, "▶", _("El día siguiente"), G_CALLBACK(al_correr), GINT_TO_POINTER(1));
     boton(h, _("Hoy"), NULL, G_CALLBACK(al_hoy), NULL);
     boton(h, _("El día del máximo"), _("El de la lluvia elegida"), G_CALLBACK(al_maximo), NULL);
-    gtk_box_pack_start(GTK_BOX(v), h, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(der), h, FALSE, FALSE, 0);
 
     h = gtk_hbox_new(FALSE, 8);
     M.grafico = gtk_drawing_area_new();
-    gtk_widget_set_size_request(M.grafico, 360, 196);
+    gtk_widget_set_size_request(M.grafico, 300, 176);
     gtk_widget_add_events(M.grafico, GDK_POINTER_MOTION_MASK | GDK_LEAVE_NOTIFY_MASK);
     g_signal_connect(M.grafico, "expose-event", G_CALLBACK(al_grafico), NULL);
     g_signal_connect(M.grafico, "motion-notify-event", G_CALLBACK(al_mover), NULL);
@@ -927,11 +1104,21 @@ GtkWidget *meteoros_pagina(void)
     gtk_widget_set_size_request(M.cielo, 170, 170);
     gtk_widget_set_tooltip_text(M.cielo, _("Tu cielo, con el cenit en el centro y el norte arriba"));
     g_signal_connect(M.cielo, "expose-event", G_CALLBACK(al_cielo), NULL);
-    M.ficha = rotulo(236, 170);
-    gtk_box_pack_start(GTK_BOX(h), M.grafico, TRUE, TRUE, 0);
+    M.ficha = rotulo(236, 190);
+    gtk_box_pack_start(GTK_BOX(der), M.grafico, TRUE, TRUE, 0);
+    M.tablero = gtk_drawing_area_new();
+    gtk_widget_add_events(M.tablero, GDK_BUTTON_PRESS_MASK | GDK_POINTER_MOTION_MASK | GDK_LEAVE_NOTIFY_MASK);
+    g_signal_connect(M.tablero, "expose-event", G_CALLBACK(al_tablero), NULL);
+    g_signal_connect(M.tablero, "button-press-event", G_CALLBACK(al_clic_t), NULL);
+    g_signal_connect(M.tablero, "motion-notify-event", G_CALLBACK(al_mover_t), NULL);
+    g_signal_connect(M.tablero, "leave-notify-event", G_CALLBACK(al_salir_t), NULL);
+    M.marco_t = gtk_scrolled_window_new(NULL, NULL);
+    gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(M.marco_t), GTK_POLICY_AUTOMATIC, GTK_POLICY_AUTOMATIC);
+    gtk_scrolled_window_add_with_viewport(GTK_SCROLLED_WINDOW(M.marco_t), M.tablero);
     gtk_box_pack_start(GTK_BOX(h), M.cielo, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(h), M.ficha, FALSE, FALSE, 0);
-    gtk_box_pack_start(GTK_BOX(v), h, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(h), M.marco_t, TRUE, TRUE, 0);
+    gtk_box_pack_start(GTK_BOX(v), h, TRUE, TRUE, 0);
 
     h = gtk_hbox_new(FALSE, 6);
     M.empezar = boton(h, _("Empezar a contar"), _("Anota los ecos que oigas del transmisor elegido"), G_CALLBACK(al_empezar), NULL);

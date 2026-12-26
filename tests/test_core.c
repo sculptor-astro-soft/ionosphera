@@ -739,6 +739,26 @@ static void meteoros(void)
     VER(fmin(s, 360 - s) < 0.02);
     VER(lluvia_activa(lluvia("QUA"), utc(2026, 12, 30, 0, 0)) && lluvia_activa(lluvia("QUA"), utc(2027, 1, 5, 0, 0)) && !lluvia_activa(lluvia("QUA"), utc(2027, 3, 1, 0, 0)));
 
+    /* el tablero: cada lluvia una vez por año, con el máximo adentro, y sin que dos se pisen en un renglón */
+    Periodo p[200];
+    double d0 = utc(2026, 12, 1, 0, 0), d1 = utc(2027, 12, 1, 0, 0);
+    int np = lluvias_periodos(d0, d1, p, 200), filas, juntas = 0, vista[200] = { 0 };
+    for (int k = 0; k < np; k++) {
+        const Lluvia *l = &LLUVIAS[p[k].cual];
+        vista[p[k].cual]++;
+        VER(p[k].hasta > d0 && p[k].desde < d1 && p[k].maximo >= p[k].desde && p[k].maximo < p[k].hasta && (!k || p[k - 1].desde <= p[k].desde));
+        VER(lluvia_activa(l, p[k].desde) && lluvia_activa(l, p[k].hasta - 1) && !lluvia_activa(l, p[k].desde - 1) && !lluvia_activa(l, p[k].hasta));
+        int a_la_vez = 0;
+        for (int j = 0; j < np; j++) a_la_vez += p[j].desde <= p[k].desde && p[j].hasta > p[k].desde;
+        if (a_la_vez > juntas) juntas = a_la_vez;
+    }
+    for (int k = 0; k < N_LLUVIAS; k++) VER(vista[k] >= 1 && vista[k] <= 2);
+    filas = periodos_acomodar(p, np);
+    VER(filas == juntas);                                     /* no se puede con menos: los renglones se vuelven a usar */
+    for (int k = 0; k < np; k++) p[k].ocupa = p[k].desde + 40 * 86400 > p[k].hasta ? p[k].desde + 40 * 86400 : p[k].hasta;
+    VER(periodos_acomodar(p, np) >= filas);
+    for (int k = 0; k < np; k++) for (int j = 0; j < k; j++) VER(p[j].renglon != p[k].renglon || p[j].ocupa <= p[k].desde || p[k].ocupa <= p[j].desde);
+
     /* el Sol, como punto del cielo, tiene que dar lo mismo que geo.c */
     double t = utc(2026, 12, 21, 20, 50), al, az, la, lo;
     geo_subsolar(t, &la, &lo);
