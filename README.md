@@ -388,7 +388,9 @@ impiden usarlo.
   implementar la Recomendación «free from any copyright assertions»; no tiene garantía. Los cambios están en
   `tools/p533/traer.py`.
 - **Lluvias de meteoros:** [2027 Meteor Shower Calendar](https://www.imo.net/files/data/calendar/cal2027.pdf), de la
-  International Meteor Organization, editado por Jürgen Rendtel. La deriva de los radiantes, de Ephemerides, donde la tiene.
+  International Meteor Organization, editado por Jürgen Rendtel. Source: International Meteor Organization (IMO) –
+  [www.imo.net](https://www.imo.net). [Sus condiciones](https://www.imo.net/about/using-imo-data/) permiten usar los datos con ese
+  crédito. Son cálculos nuestros, no de la IMO: la deriva de los radiantes, sacada de su tabla 6, los reflejos y la altura.
 - **Reflejos en meteoros:** Recomendación UIT-R P.843-1; la ionización según la altura del radiante, Ceplecha y otros (1998),
   *Space Science Reviews* 84, 327. Radar de Santa Maria: [Earth, Planets and Space 72 (2020)](https://doi.org/10.1186/s40623-020-01149-7).
 - **Costas y fronteras:** Natural Earth (dominio público).
