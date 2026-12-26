@@ -7,6 +7,7 @@
 #include "../core/contacto.h"
 #include "../core/geo.h"
 #include "../core/noticias.h"
+#include "../core/emisoras.h"
 
 #include <locale.h>
 #include <math.h>
@@ -443,6 +444,103 @@ static void noticias(void)
     VER(enlace_vale("https://a.example/x") && !enlace_vale("file:///etc/passwd") && !enlace_vale("-x http://a.b") && !enlace_vale("https://a.example/x y") && !enlace_vale("http://"));
 }
 
+/* ---- emisoras: todas INVENTADAS ---- */
+
+static size_t pon(unsigned char *z, size_t p, unsigned v, int n) { while (n--) { z[p++] = (unsigned char)v; v >>= 8; } return p; }
+
+/* Un zip sin comprimir, con tres archivos. */
+static size_t hacer_zip(unsigned char *z, const char *const n[3], const char *const d[3])
+{
+    size_t p = 0, loc[3], c;
+    for (int k = 0; k < 3; k++) {
+        size_t ln = strlen(n[k]), ld = strlen(d[k]);
+        loc[k] = p;
+        p = pon(z, p, 0x04034b50, 4); p = pon(z, p, 0, 4); p = pon(z, p, 0, 4); p = pon(z, p, 0, 4); p = pon(z, p, 0, 2);
+        p = pon(z, p, (unsigned)ld, 4); p = pon(z, p, (unsigned)ld, 4); p = pon(z, p, (unsigned)ln, 2); p = pon(z, p, 0, 2);
+        memcpy(z + p, n[k], ln); p += ln;
+        memcpy(z + p, d[k], ld); p += ld;
+    }
+    c = p;
+    for (int k = 0; k < 3; k++) {
+        size_t ln = strlen(n[k]), ld = strlen(d[k]);
+        p = pon(z, p, 0x02014b50, 4); p = pon(z, p, 0, 4); p = pon(z, p, 0, 4); p = pon(z, p, 0, 4); p = pon(z, p, 0, 4);
+        p = pon(z, p, (unsigned)ld, 4); p = pon(z, p, (unsigned)ld, 4); p = pon(z, p, (unsigned)ln, 2);
+        p = pon(z, p, 0, 4); p = pon(z, p, 0, 4); p = pon(z, p, 0, 4); p = pon(z, p, (unsigned)loc[k], 4);
+        memcpy(z + p, n[k], ln); p += ln;
+    }
+    size_t fin = p;
+    p = pon(z, p, 0x06054b50, 4); p = pon(z, p, 0, 4); p = pon(z, p, 3, 2); p = pon(z, p, 3, 2);
+    p = pon(z, p, (unsigned)(fin - c), 4); p = pon(z, p, (unsigned)c, 4);
+    return pon(z, p, 0, 2);
+}
+
+static void emisoras(void)
+{
+    static char rd[60000], cs[4000];
+    char *w = rd, t4[4];
+    static const struct { double t; const char *r; } T[] = { { 1798243200, "b26" }, { 1799107200, "b26" }, { 1806191999, "b26" }, { 1806192000, "a27" }, { 1792886399, "a26" }, { 1792886400, "b26" } };
+    for (size_t k = 0; k < sizeof T / sizeof *T; k++) { temporada(T[k].t, t4); VER(!strcmp(t4, T[k].r)); }
+    w += sprintf(w, "D) Codes used.\r\n   I)   Language codes.\r\n\r\nD) Codes used.\r\n   I) Language codes.\r\n   -CW   Morse Station\r\n   E     English (300m)                          [eng]\r\n   M     Chino: Alguna parte (9m)                [cmn]\r\n");
+    for (int k = 0; k < 100; k++) w += sprintf(w, "   X%c%c   Inventado %d: nada\r\n", 'A' + k / 26, 'A' + k % 26, k);
+    w += sprintf(w, "   II) Country codes.\r\n   XXA  Inventolandia\r\n   XXB  Otro Lugar *\r\n");
+    for (int k = 0; k < 100; k++) w += sprintf(w, "   Y%c%c  Pais %d\r\n", 'A' + k / 26, 'A' + k % 26, k);
+    w += sprintf(w, "   III) Target-area codes.\r\n   Am  - America(s)\r\n   Eu  - Europe (often)\r\n");
+    for (int k = 0; k < 20; k++) w += sprintf(w, "   Z%c  - Zona %d\r\n", 'a' + k, k);
+    w += sprintf(w, "   IV) Transmitter site codes.\r\n   Texto que no es un sitio.\r\n   XXA: a-Uno 10S30-020W15\r\n        b-Dos 10N30'36\"-20E15'00\"\r\n        c-Varios: Cerca 10N00-20E00 y Lejos 30N00-40E00\r\n        d-Sin lugar\r\n"
+                    "   XXB: Principal 01N00-02E00 except:\r\n        e-Otro -33S30-151E30\r\n");
+    for (int k = 0; k < 300; k++) w += sprintf(w, "%s%c%c-Sitio %d 01N00-02E00\r\n", k ? "        " : "   YAA: ", 'a' + k / 26, 'a' + k % 26, k);
+#define CAB_E "kHz:75;Time(UTC):93;Days:59;ITU:49;Station:201;Lng:49;Target:62;Remarks:135;P:35;Start:60;Stop:60;\r\n"
+    sprintf(cs, CAB_E "9990;0000-0200;;XXA;Radio \"\xD1""and\xFA;E,M;SAm;a;1;;[1126]\r\n" "9991.5;2300-0100;Fr;XXB;Otra;E;Eu;/XXA-b;1;;3110[1019]\r\n" "9992;2500-0100;;XXA;Hora mala;E;Eu;;1;;\r\n" "9993;0000-0100\r\n"
+            "9994;0000-2400;;XXA;Sin sitio;E;Q;;1;;\r\n" "9995;0000-2400;;XXB;Principal;-CW;XXA;;1;;\r\n" "9996;0000-2400;;XXA;Dos lugares;E;;c;1;;\r\n\r\n");
+    Emisoras e;
+    VER(emisoras_leer(&e, cs, strlen(cs), rd, strlen(rd)) && e.n == 5 && e.errores == 2);
+    VER(!strcmp(e.v[0].emisora, "Radio \"Ñandú") && !strcmp(e.v[0].idioma_nombre, "English, Chino") && !strcmp(e.v[0].destino, "South America") && e.v[0].oida == 202611 && e.v[0].termina == 0);
+    VER(fabs(e.v[0].lat + 10.5) < 1e-9 && fabs(e.v[0].lon + 20.25) < 1e-9 && !strcmp(e.v[0].tx_nombre, "Inventolandia"));
+    VER(!strcmp(e.v[1].sitio, "Dos") && fabs(e.v[1].lat - 10.51) < 1e-9 && e.v[1].termina == 1031 && e.v[1].oida == 201910 && e.v[1].dias == 16);
+    VER(isnan(e.v[2].lat) && !*e.v[2].tx_nombre && !*e.v[2].destino);
+    VER(!strcmp(e.v[3].sitio, "Principal") && !strcmp(e.v[3].destino, "Inventolandia") && isnan(e.v[4].lat));
+
+    /* el HFCC: completa la primera, agrega la que no está y no toca la de otro lugar */
+    static const char *const ZN[3] = { "B26all00.TXT", "site.txt", "broadcas.txt" };
+    static const char REGLA[] = ";----+----+----+------------------------------+---+----+-------+---+---+-------+------+------+-+-----+----------+---+---+---+-----+\r\n";
+    static char hor[4000];
+    char *q = hor;
+    q += sprintf(q, "%s;FREQ STRT STOP CIRAF ZONES                    LOC POWR AZIMUTH SLW ANT DAYS    FDATE  TDATE MOD AFRQ LANGUAGE   ADM BRC FMO REQ#\r\n%s", REGLA, REGLA);
+#define H(k, a, b, s, p, z, d, i) q += sprintf(q, "%5d %s %s %-30s %-3s %4d %-7s %3d %3s %-7s 251026 270327 D       %-10s XXA CAD FMO     1\r\n", k, a, b, "14", s, p, z, 0, "218", d, i)
+    H(9990, "0000", "0200", "AAA", 100, "95", "1234567", "Eng");
+    H(9995, "0000", "2400", "AAA", 50, "0", "1", "Eng");
+    H(9500, "2200", "0100", "AAA", 250, "0", "1", "Zho");
+    H(9501, "2200", "0190", "AAA", 250, "0", "1", "Zho");
+    static char sit[200];
+    sprintf(sit, ";x\r\n%-3s %-30s %-3s 10S30 020W15\r\n", "AAA", "Uno", "XXA");
+    const char *const ZD[3] = { hor, sit, ";x\r\nCAD Cadena Inventada\r\n" };
+    static unsigned char z[9000];
+    size_t nz = hacer_zip(z, ZN, ZD);
+    VER(!emisoras_sumar_hfcc(&e, z, nz - 30) && !emisoras_sumar_hfcc(&e, "PK", 2) && e.n == 5);
+    VER(emisoras_sumar_hfcc(&e, z, nz) && e.con_potencia == 1 && e.de_hfcc == 1 && e.n == 6);
+    VER(e.v[0].kw == 100 && e.v[0].acimut == 95 && e.v[3].kw == 0);
+    VER(!strcmp(e.v[5].emisora, "Cadena Inventada") && !strcmp(e.v[5].idioma, "M") && e.v[5].kw == 250 && e.v[5].acimut == -1 && e.v[5].dias == 64 && e.v[5].solo_hfcc);
+    for (size_t k = 0; k < nz; k += 7) { unsigned char c = z[k]; z[k] ^= 0xFF; Emisoras x; if (emisoras_leer(&x, cs, strlen(cs), rd, strlen(rd))) { emisoras_sumar_hfcc(&x, z, nz); emisoras_liberar(&x); } z[k] = c; }     /* roto: que no se caiga */
+    emisoras_liberar(&e);
+    VER(!emisoras_leer(&e, "<html>", 6, rd, strlen(rd)) && !emisoras_leer(&e, cs, strlen(cs), "nada", 4) && !e.v);
+
+    /* el calendario. 1798156800: viernes 25-dic-2026, 0 UTC */
+    static const struct { const char *h, *d, *p, *a, *b; double t; int r; } A[] = {
+        { "0100-0200", "", "1", "", "", 3600, 1 }, { "0100-0200", "", "1", "", "", 7200, 0 }, { "0000-2400", "", "1", "", "", 86399, 1 },
+        { "2300-0100", "Fr", "1", "", "", 88200, 1 }, { "2300-0100", "Fr", "1", "", "", 1800, 0 }, { "0000-2400", "irr", "1", "", "", 0, -1 },
+        { "0000-2400", "USB", "1", "", "", 0, 1 }, { "0000-2400", "", "8", "", "", 0, 0 }, { "0000-2400", "", "5", "", "", 0, 0 }, { "0000-2400", "", "4", "", "", 0, 1 },
+        { "0000-2400", "25Dec", "6", "2510", "2512", 0, 1 }, { "0000-2400", "", "6", "2510", "2412", 0, 0 }, { "0000-2400", "", "6", "2612", "", 0, 0 },
+        { "0000-2400", "", "6", "", "0201", 0, 1 }, { "0000-2400", "", "1", "0107", "", 0, 1 }, { "0000-2400", "", "6", "0112", "3101", 0, 1 },
+        { "0000-2400", "4.Sa", "1", "", "", 86400, 1 }, { "0000-2400", "1.Sa", "1", "", "", 86400, 0 }, { "0000-2400", "Last7", "1", "", "", 172800, 1 }, { "0000-2400", "156", "1", "", "", 0, 1 }, { "0000-2400", "We-Mo", "1", "", "", 0, 1 } };
+    for (size_t k = 0; k < sizeof A / sizeof *A; k++) {
+        sprintf(cs, CAB_E "9990;%s;%s;XXA;Una;E;Eu;;%s;%s;%s\r\n", A[k].h, A[k].d, A[k].p, A[k].a, A[k].b);
+        int ok = emisoras_leer(&e, cs, strlen(cs), rd, strlen(rd)) && emisora_al_aire(&e.v[0], 1798156800 + A[k].t) == A[k].r;
+        if (!ok) printf("emisoras, caso %d\n", (int)k);
+        VER(ok);
+        emisoras_liberar(&e);
+    }
+}
+
 int main(void)
 {
     /* Con coma decimal en el sistema, si está, tiene que dar lo mismo. */
@@ -461,6 +559,7 @@ int main(void)
     antenas();
     registro();
     noticias();
+    emisoras();
     printf("%d comprobaciones, %d mal\n", hechas, malas);
     return malas != 0;
 }

@@ -420,9 +420,9 @@ static void ahora(char f[9], char h[7])
     strftime(h, 7, "%H%M", &m);
 }
 
-void contactos_nuevo(App *a)
+int contactos_nuevo(App *a)
 {
-    if (!soltar()) { llenar_lista(); return; }
+    if (!soltar()) { llenar_lista(); return 0; }
     const Estacion *e = ajustes_estacion(&a->aj);
     char f[9], h[7], l[12];
     int ult = -1;
@@ -443,6 +443,20 @@ void contactos_nuevo(App *a)
     gtk_tree_selection_unselect_all(gtk_tree_view_get_selection(GTK_TREE_VIEW(C.lista)));
     C.llenando = 0;
     gtk_widget_grab_focus(C.e[E_CALL]);
+    return 1;
+}
+
+void contactos_escucha(App *a, const char *emisora, Hz f, const char *lugar, const char *pais)
+{
+    char b[40];
+    if (!contactos_nuevo(a)) return;
+    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(C.escucha), TRUE);
+    poner(C.e[E_CALL], emisora);
+    poner(C.e[E_LUGAR], lugar);
+    poner(C.e[E_PAIS], pais);
+    poner(C.frec, texto_frecuencia(f, b, sizeof b));
+    poner(entrada_modo(), "AM");
+    gtk_widget_grab_focus(C.e[E_RST_ENV]);
 }
 
 void contactos_estacion_cambio(void) { if (C.lista) poner_dato(); }

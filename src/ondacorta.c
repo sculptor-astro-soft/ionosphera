@@ -1,0 +1,751 @@
+/* Ionosphera — la pestaña «Onda corta»: qué emisoras están al aire, según sus horarios.
+ *
+ * Los horarios los baja cada computadora directo de EiBi y del HFCC, solo cuando el usuario lo pide. El HFCC no dice que se pueda
+ * redistribuir: lo suyo no sale de acá. La distancia y el rumbo se calculan acá y no se mandan a ningún lado.
+ * Copyright (C) 2026 Santiago Roland, Sculptor Astro Soft. GPL v3 o posterior. */
+#include "ondacorta.h"
+#include "contactos.h"
+#include "i18n.h"
+#include "mundo.h"
+#include "red.h"
+#include "../core/emisoras.h"
+#include "../core/geo.h"
+
+#include <glib/gstdio.h>
+#include <math.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/stat.h>
+#include <time.h>
+#include "../core/sas_compat.h"
+
+enum { ARCH_README, ARCH_EIBI, ARCH_HFCC, N_ARCH };
+static const struct { const char *url, *archivo, *nombre; } ARCH[N_ARCH] = {
+    { "http://www.eibispace.de/dx/README.TXT", "eibi-README.TXT", "EiBi" },
+    { "http://www.eibispace.de/dx/sked-%s.csv", "eibi-%s.csv", "EiBi" },
+    { "https://new.hfcc.org/data/%s/%sallx2.zip", "hfcc-%s.zip", "HFCC" } };
+
+#define BANDA_CORTA 1                   /* lo que se muestra al empezar; 0 es todo, desde la onda larga */
+enum { CUANDO_AHORA, CUANDO_HORA, CUANDO_HOY };
+enum { S_CUAL, S_ESTADO, S_KHZ, S_EMISORA, S_IDIOMA, S_DESDE, S_DIAS, S_SITIO, S_KW, S_KM, S_RUMBO, S_COLUMNAS };
+
+static struct {
+    App       *a;
+    Emisoras   e;
+    char       temp[4];                 /* la temporada de lo que está leído */
+    int        intentado;               /* ya se buscó en el disco */
+    double     bajado;
+    int        pendientes, fallas, llenando, bandas_hechas;
+    GString   *fallaron;
+    GArray    *visibles;                /* int: los índices de la lista, para no rehacerla si no cambió nada */
+    int        cual;                    /* la elegida; −1 si no hay */
+    guint      espera;
+    GtkListStore *m;
+    GtkWidget *emisora, *idioma, *banda, *cuando, *hora, *khz, *cuantas;
+    GtkWidget *lista, *ficha, *mapa, *estado, *boton, *anotar;
+    GPtrArray *idiomas;                 /* los códigos del combo, en su orden */
+    GArray    *bandas;                  /* Hz desde y hasta, de a pares */
+} O = { .cual = -1 };
+
+/* ---- los archivos ---- */
+
+static char *ruta(int k, const char *t)
+{
+    char base[700], *n = g_strdup_printf(ARCH[k].archivo, t);
+    char *r = g_build_filename(sas_user_cache_dir(base, sizeof base), "ionosphera", "emisoras", n, NULL);
+    g_free(n);
+    return r;
+}
+
+static int por_nombre(const void *a, const void *b) { return g_utf8_collate((*(const Codigo *const *)a)->nombre, (*(const Codigo *const *)b)->nombre); }
+
+/* Los idiomas que aparecen en los horarios. */
+static void llenar_idiomas(void)
+{
+    GHashTable *h = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, NULL);
+    GPtrArray *v = g_ptr_array_new();
+    char *antes = NULL;
+    int k = gtk_combo_box_get_active(GTK_COMBO_BOX(O.idioma));
+    if (k > 0 && (guint)k <= O.idiomas->len) antes = g_strdup(g_ptr_array_index(O.idiomas, k - 1));
+    for (int i = 0; i < O.e.n; i++) {
+        char **p = g_strsplit(O.e.v[i].idioma, ",", -1);
+        for (int j = 0; p[j]; j++) if (*p[j]) g_hash_table_replace(h, g_strdup(p[j]), GINT_TO_POINTER(1));
+        g_strfreev(p);
+    }
+    for (int i = 0; i < O.e.n_idiomas; i++) if (g_hash_table_lookup(h, O.e.idiomas[i].codigo)) g_ptr_array_add(v, &O.e.idiomas[i]);
+    if (v->len) qsort(v->pdata, v->len, sizeof(gpointer), por_nombre);
+    O.llenando++;
+    gtk_list_store_clear(GTK_LIST_STORE(gtk_combo_box_get_model(GTK_COMBO_BOX(O.idioma))));
+    gtk_combo_box_append_text(GTK_COMBO_BOX(O.idioma), _("Todos"));
+    g_ptr_array_set_size(O.idiomas, 0);
+    int activo = 0;
+    for (guint i = 0; i < v->len; i++) {
+        const Codigo *c = g_ptr_array_index(v, i);
+        gtk_combo_box_append_text(GTK_COMBO_BOX(O.idioma), c->nombre);
+        g_ptr_array_add(O.idiomas, g_strdup(c->codigo));
+        if (antes && !strcmp(antes, c->codigo)) activo = (int)i + 1;
+    }
+    gtk_combo_box_set_active(GTK_COMBO_BOX(O.idioma), activo);
+    O.llenando--;
+    g_free(antes);
+    g_ptr_array_free(v, TRUE);
+    g_hash_table_destroy(h);
+}
+
+/* Lee lo bajado de la temporada en curso. 1 si hay algo. */
+static int leer(void)
+{
+    char t[4], *d[N_ARCH] = { NULL };
+    gsize n[N_ARCH] = { 0 };
+    struct stat st;
+    temporada((double)time(NULL), t);
+    O.intentado = 1;
+    O.bajado = 0;
+    for (int k = 0; k < N_ARCH; k++) {
+        char *r = ruta(k, t);
+        if (g_file_get_contents(r, &d[k], &n[k], NULL) && k == ARCH_EIBI && stat(r, &st) == 0) O.bajado = (double)st.st_mtime;
+        g_free(r);
+    }
+    O.cual = -1;
+    g_array_set_size(O.visibles, 0);
+    gtk_list_store_clear(O.m);                         /* antes de liberar: la lista apunta a los índices */
+    emisoras_liberar(&O.e);
+    int ok = d[ARCH_EIBI] && d[ARCH_README] && emisoras_leer(&O.e, d[ARCH_EIBI], n[ARCH_EIBI], d[ARCH_README], n[ARCH_README]);
+    if (ok && d[ARCH_HFCC]) emisoras_sumar_hfcc(&O.e, d[ARCH_HFCC], n[ARCH_HFCC]);
+    g_strlcpy(O.temp, ok ? t : "", sizeof O.temp);
+    for (int k = 0; k < N_ARCH; k++) g_free(d[k]);
+    llenar_idiomas();
+    return ok;
+}
+
+/* ---- la lista ---- */
+
+static const Estacion *mia(void)
+{
+    const Estacion *e = ajustes_estacion(&O.a->aj);
+    return e && isfinite(e->lat) && isfinite(e->lon) ? e : NULL;
+}
+
+/* El momento que se mira. 0 si la hora escrita no se entiende. */
+static int momento(double *t)
+{
+    char h[7];
+    *t = (double)time(NULL);
+    if (gtk_combo_box_get_active(GTK_COMBO_BOX(O.cuando)) != CUANDO_HORA) return 1;
+    char *s = g_strstrip(g_strdup(gtk_entry_get_text(GTK_ENTRY(O.hora))));
+    int ok = adif_hora(s, h);
+    if (ok) *t = floor(*t / 86400) * 86400 + ((h[0] - '0') * 10 + h[1] - '0') * 3600 + ((h[2] - '0') * 10 + h[3] - '0') * 60;
+    g_free(s);
+    return ok;
+}
+
+static char *dias_visible(const Emisora *m)
+{
+    static const char *const D[7] = { N_("lu"), N_("ma"), N_("mi"), N_("ju"), N_("vi"), N_("sá"), N_("do") };
+    static const struct { const char *c, *t; } NOTA[] = { { "irr", N_("irregular") }, { "alt", N_("alternativa") }, { "tent", N_("a confirmar") }, { "test", N_("a prueba") } };
+    if (!m->dias) {
+        for (guint k = 0; k < G_N_ELEMENTS(NOTA); k++) if (!strcmp(m->nota, NOTA[k].c)) return g_strdup(_(NOTA[k].t));
+        return g_strdup(m->nota);
+    }
+    if (m->dias == 127) return g_strdup("");
+    GString *s = g_string_new(NULL);
+    for (int k = 0; k < 7; k++) {
+        if (!(m->dias >> k & 1)) continue;
+        int z = k;
+        while (z < 6 && m->dias >> (z + 1) & 1) z++;
+        if (s->len) g_string_append_c(s, ' ');
+        g_string_append(s, _(D[k]));
+        if (z > k + 1) { g_string_append_printf(s, "–%s", _(D[z])); k = z; }
+    }
+    return g_string_free(s, FALSE);
+}
+
+/* «Mul» y «Und» son del HFCC: varios idiomas, y no lo dice. */
+static const char *nombre_idioma(const Emisora *m)
+{
+    return *m->idioma_nombre ? m->idioma_nombre : !strcmp(m->idioma, "Mul") ? _("varios idiomas") : !strcmp(m->idioma, "Und") ? "" : m->idioma;
+}
+
+static const char *lugar(const Emisora *m) { return *m->sitio ? m->sitio : m->tx_nombre; }
+
+static int tiene_idioma(const char *lista, const char *c)
+{
+    size_t n = strlen(c);
+    for (const char *p = lista; (p = strstr(p, c)); p++) if ((p == lista || p[-1] == ',') && (!p[n] || p[n] == ',')) return 1;
+    return 0;
+}
+
+static char *simple(const char *s) { char *a = g_utf8_normalize(s, -1, G_NORMALIZE_ALL), *b = a ? g_utf8_casefold(a, -1) : g_strdup(""), *w = b; g_free(a);
+    for (const char *p = b; *p; p = g_utf8_next_char(p)) if (g_unichar_type(g_utf8_get_char(p)) != G_UNICODE_NON_SPACING_MARK) { int n = g_utf8_skip[*(const guchar *)p]; memmove(w, p, (size_t)n); w += n; }
+    *w = 0; return b; }
+
+static void mostrar_ficha(void);
+
+static void contar(int n, int dudosas)
+{
+    char *t;
+    if (!O.e.n) t = g_strdup("");
+    else if (dudosas) t = g_strdup_printf(_("%d emisiones, %d dudosas (?)"), n, dudosas);
+    else t = g_strdup_printf(_("%d emisiones"), n);
+    gtk_label_set_text(GTK_LABEL(O.cuantas), t);
+    g_free(t);
+}
+
+/* Rehace la lista con los filtros. Si queda igual que antes, no la toca: así no salta mientras se mira. */
+static void filtrar(int forzar)
+{
+    double t, khz = 0, b0 = 0, b1 = 0;
+    int cu = gtk_combo_box_get_active(GTK_COMBO_BOX(O.cuando)), id = gtk_combo_box_get_active(GTK_COMBO_BOX(O.idioma)), ba = gtk_combo_box_get_active(GTK_COMBO_BOX(O.banda)), dudosas = 0;
+    if (O.llenando || !O.lista) return;
+    if (!momento(&t)) { gtk_label_set_text(GTK_LABEL(O.cuantas), _("La hora no se entiende: por ejemplo 21:05, en UTC.")); return; }
+    char *s = g_strstrip(g_strdup(gtk_entry_get_text(GTK_ENTRY(O.khz))));
+    if (*s) { Hz f = leer_frecuencia(s); khz = f > 0 ? (double)f / 1000 : -1; }
+    g_free(s);
+    if (khz < 0) { gtk_label_set_text(GTK_LABEL(O.cuantas), _("Esa frecuencia no se entiende. Por ejemplo: 7150, 14.2 MHz.")); return; }
+    if (ba > 0 && 2 * (guint)ba <= O.bandas->len) { b0 = (double)g_array_index(O.bandas, Hz, 2 * ba - 2) / 1000; b1 = (double)g_array_index(O.bandas, Hz, 2 * ba - 1) / 1000; }
+    char *texto = simple(gtk_entry_get_text(GTK_ENTRY(O.emisora))), **pal = g_strsplit_set(texto, " \t", -1);
+    const char *idioma = id > 0 && (guint)id <= O.idiomas->len ? g_ptr_array_index(O.idiomas, id - 1) : NULL;
+    GArray *v = g_array_new(FALSE, FALSE, sizeof(int)), *es = g_array_new(FALSE, FALSE, sizeof(int));
+    for (int k = 0; k < O.e.n; k++) {
+        const Emisora *m = &O.e.v[k];
+        if ((khz > 0 && fabs(m->khz - khz) > 5) || (b1 > 0 && (m->khz < b0 || m->khz > b1)) || (idioma && !tiene_idioma(m->idioma, idioma))) continue;
+        int x = cu == CUANDO_HOY ? emisora_ese_dia(m, t) : emisora_al_aire(m, t), va = x != 0;
+        if (va && *texto) {
+            char *j = g_strjoin(" ", m->emisora, m->sitio, m->tx_nombre, NULL), *q = simple(j);
+            for (int i = 0; pal[i] && va; i++) va = strstr(q, pal[i]) != NULL;
+            g_free(j);
+            g_free(q);
+        }
+        if (!va) continue;
+        dudosas += x < 0;
+        g_array_append_val(v, k);
+        g_array_append_val(es, x);
+    }
+    g_strfreev(pal);
+    g_free(texto);
+    contar((int)v->len, dudosas);
+    if (forzar || v->len != O.visibles->len || (v->len && memcmp(v->data, O.visibles->data, v->len * sizeof(int)))) {
+        const Estacion *e = mia();
+        GtkTreeIter it, elegida;
+        int hay = 0, col;
+        GtkSortType orden;
+        O.llenando++;
+        gtk_tree_view_set_model(GTK_TREE_VIEW(O.lista), NULL);
+        int ord = gtk_tree_sortable_get_sort_column_id(GTK_TREE_SORTABLE(O.m), &col, &orden);
+        gtk_tree_sortable_set_sort_column_id(GTK_TREE_SORTABLE(O.m), GTK_TREE_SORTABLE_UNSORTED_SORT_COLUMN_ID, GTK_SORT_ASCENDING);
+        gtk_list_store_clear(O.m);
+        for (guint i = 0; i < v->len; i++) {
+            int k = g_array_index(v, int, i);
+            const Emisora *m = &O.e.v[k];
+            char *d = dias_visible(m);
+            int con = e && isfinite(m->lat);
+            gtk_list_store_insert_with_values(O.m, &it, -1, S_CUAL, k, S_ESTADO, g_array_index(es, int, i), S_KHZ, m->khz, S_EMISORA, m->emisora, S_IDIOMA, nombre_idioma(m),
+                S_DESDE, m->desde, S_DIAS, d, S_SITIO, lugar(m), S_KW, m->kw, S_KM, con ? geo_distancia(e->lat, e->lon, m->lat, m->lon) : -1.0, S_RUMBO, con ? geo_rumbo(e->lat, e->lon, m->lat, m->lon) : -1.0, -1);
+            if (k == O.cual) { elegida = it; hay = 1; }
+            g_free(d);
+        }
+        if (ord) gtk_tree_sortable_set_sort_column_id(GTK_TREE_SORTABLE(O.m), col, orden);
+        gtk_tree_view_set_model(GTK_TREE_VIEW(O.lista), GTK_TREE_MODEL(O.m));
+        if (hay) {
+            GtkTreePath *p = gtk_tree_model_get_path(GTK_TREE_MODEL(O.m), &elegida);
+            gtk_tree_selection_select_path(gtk_tree_view_get_selection(GTK_TREE_VIEW(O.lista)), p);
+            gtk_tree_view_scroll_to_cell(GTK_TREE_VIEW(O.lista), p, NULL, FALSE, 0, 0);
+            gtk_tree_path_free(p);
+        } else O.cual = -1;
+        O.llenando--;
+        g_array_set_size(O.visibles, 0);
+        if (v->len) g_array_append_vals(O.visibles, v->data, v->len);
+    }
+    g_array_free(v, TRUE);
+    g_array_free(es, TRUE);
+    mostrar_ficha();
+}
+
+/* ---- la ficha ---- */
+
+static void mostrar_ficha(void)
+{
+    gtk_widget_queue_draw(O.mapa);
+    gtk_widget_set_sensitive(O.anotar, O.cual >= 0);
+    if (O.cual < 0) {
+        gtk_label_set_text(GTK_LABEL(O.ficha), !O.e.n ? _("Apretá «Actualizar» para bajar los horarios de esta temporada. Son unos 800 kB, y después sirven sin conexión.") : _("Elegí una emisora de la lista, o un transmisor del mapa."));
+        return;
+    }
+    const Emisora *m = &O.e.v[O.cual];
+    const Estacion *e = mia();
+    GString *s = g_string_new(NULL);
+    char *t = g_markup_printf_escaped("<b>%s</b>\n<b>%g kHz</b>", m->emisora, m->khz);
+    g_string_append(s, t);
+    g_free(t);
+#define R(...) do { t = g_markup_printf_escaped(__VA_ARGS__); g_string_append_c(s, '\n'); g_string_append(s, t); g_free(t); } while (0)
+    if (*nombre_idioma(m)) R("%s", nombre_idioma(m));
+    char *d = dias_visible(m);
+    R("%02d:%02d–%02d:%02d UTC%s%s", m->desde / 60, m->desde % 60, m->hasta / 60, m->hasta % 60, *d ? ", " : "", d);
+    g_free(d);
+    if (*m->destino) R(_("Hacia: %s"), m->destino);
+    if (*m->sitio) R(_("Transmisor: %s, %s"), m->sitio, m->tx_nombre);
+    else if (*m->tx_nombre) R(_("Transmisor: %s"), m->tx_nombre);
+    else R("%s", _("No se sabe desde dónde transmite."));
+    if (m->kw > 0 && m->acimut >= 0) R(_("%g kW, antena a %d°"), m->kw, m->acimut);
+    else if (m->kw > 0) R("%g kW", m->kw);
+    if (e && isfinite(m->lat)) R(_("Desde tu estación: %.0f km, rumbo %.0f°"), geo_distancia(e->lat, e->lon, m->lat, m->lon), geo_rumbo(e->lat, e->lon, m->lat, m->lon));
+    if (m->oida) R(_("Última escucha anotada en EiBi: %02d/%d"), m->oida % 100, m->oida / 100);
+    g_string_append_printf(s, "\n<small>%s</small>", m->solo_hfcc ? "HFCC" : m->kw > 0 ? _("EiBi; la potencia, del HFCC") : "EiBi");
+#undef R
+    gtk_label_set_markup(GTK_LABEL(O.ficha), s->str);
+    g_string_free(s, TRUE);
+}
+
+/* ---- el mapa ---- */
+
+typedef struct { double x, y, w, h; } Marco;
+static Marco marco(void)
+{
+    double an = O.mapa->allocation.width - 8, al = O.mapa->allocation.height - 8;
+    Marco m = { 0, 0, MIN(an, al * 2), 0 };
+    m.h = m.w / 2;
+    m.x = floor((an + 8 - m.w) / 2);
+    m.y = floor((al + 8 - m.h) / 2);
+    return m;
+}
+#define MX(lon) (m.x + ((lon) + 180) / 360 * m.w)
+#define MY(lat) (m.y + (90 - (lat)) / 180 * m.h)
+
+static gboolean al_dibujar(GtkWidget *w, GdkEventExpose *ev, gpointer nada)
+{
+    cairo_t *cr = gdk_cairo_create(w->window);
+    Marco m = marco();
+    const Estacion *e = mia();
+    double t, la0, lo0;
+    gdk_cairo_region(cr, ev->region);
+    cairo_clip(cr);
+    gdk_cairo_set_source_color(cr, &w->style->bg[GTK_STATE_NORMAL]);
+    cairo_paint(cr);
+    if (m.w < 60) { cairo_destroy(cr); return TRUE; }
+    momento(&t);
+    geo_subsolar(t, &la0, &lo0);
+    cairo_rectangle(cr, m.x, m.y, m.w, m.h);
+    cairo_set_source_rgb(cr, 0.98, 0.97, 0.90);
+    cairo_fill(cr);
+    /* la noche: el borde sale de la latitud en que el Sol está en el horizonte, para cada longitud */
+    if (gtk_combo_box_get_active(GTK_COMBO_BOX(O.cuando)) != CUANDO_HOY) {
+        double z = fabs(la0) < 0.05 ? (la0 < 0 ? -0.05 : 0.05) : la0;
+        cairo_move_to(cr, m.x, z > 0 ? m.y + m.h : m.y);
+        for (int k = 0; k <= 180; k++) { double lo = -180 + 2.0 * k; cairo_line_to(cr, MX(lo), MY(atan(-cos((lo - lo0) * G_PI / 180) / tan(z * G_PI / 180)) * 180 / G_PI)); }
+        cairo_line_to(cr, m.x + m.w, z > 0 ? m.y + m.h : m.y);
+        cairo_close_path(cr);
+        cairo_set_source_rgb(cr, 0.78, 0.81, 0.87);
+        cairo_fill(cr);
+    }
+    cairo_set_line_width(cr, 0.8);
+    cairo_set_source_rgb(cr, 0.40, 0.40, 0.43);
+    mundo_costa(cr, m.x, m.y, m.w, m.h);
+    cairo_rectangle(cr, m.x + 0.5, m.y + 0.5, m.w - 1, m.h - 1);
+    cairo_stroke(cr);
+    cairo_set_source_rgb(cr, 0.80, 0.35, 0.10);
+    for (guint i = 0; i < O.visibles->len; i++) {
+        const Emisora *x = &O.e.v[g_array_index(O.visibles, int, i)];
+        if (isfinite(x->lat)) { cairo_rectangle(cr, floor(MX(x->lon)) - 1, floor(MY(x->lat)) - 1, 3, 3); }
+    }
+    cairo_fill(cr);
+    const Emisora *x = O.cual >= 0 && isfinite(O.e.v[O.cual].lat) ? &O.e.v[O.cual] : NULL;
+    if (x && e) {                                       /* el camino corto */
+        double km = geo_distancia(e->lat, e->lon, x->lat, x->lon), r = geo_rumbo(e->lat, e->lon, x->lat, x->lon), la, lo, antes = e->lon;
+        cairo_move_to(cr, MX(e->lon), MY(e->lat));
+        for (int k = 1; k <= 90; k++) {
+            geo_destino(e->lat, e->lon, r, km * k / 90, &la, &lo);
+            if (fabs(lo - antes) > 180) cairo_move_to(cr, MX(lo), MY(la)); else cairo_line_to(cr, MX(lo), MY(la));
+            antes = lo;
+        }
+        cairo_set_line_width(cr, 1.5);
+        cairo_set_source_rgb(cr, 0.10, 0.30, 0.85);
+        cairo_stroke(cr);
+    }
+    if (x) {
+        cairo_arc(cr, MX(x->lon), MY(x->lat), 5, 0, 2 * G_PI);
+        cairo_set_source_rgb(cr, 0.80, 0.20, 0.05);
+        cairo_fill_preserve(cr);
+        cairo_set_line_width(cr, 1.5);
+        cairo_set_source_rgb(cr, 1, 1, 1);
+        cairo_stroke(cr);
+    }
+    if (e) {
+        cairo_arc(cr, MX(e->lon), MY(e->lat), 4, 0, 2 * G_PI);
+        cairo_set_source_rgb(cr, 0.10, 0.30, 0.85);
+        cairo_fill(cr);
+    }
+    cairo_destroy(cr);
+    return TRUE;
+}
+
+static void elegir(int cual)
+{
+    GtkTreeIter it;
+    GtkTreeModel *mo = GTK_TREE_MODEL(O.m);
+    for (gboolean si = gtk_tree_model_get_iter_first(mo, &it); si; si = gtk_tree_model_iter_next(mo, &it)) {
+        int k;
+        gtk_tree_model_get(mo, &it, S_CUAL, &k, -1);
+        if (k != cual) continue;
+        GtkTreePath *p = gtk_tree_model_get_path(mo, &it);
+        gtk_tree_view_set_cursor(GTK_TREE_VIEW(O.lista), p, NULL, FALSE);
+        gtk_tree_view_scroll_to_cell(GTK_TREE_VIEW(O.lista), p, NULL, TRUE, 0.4f, 0);
+        gtk_tree_path_free(p);
+        return;
+    }
+}
+
+/* Un clic elige el transmisor más cercano. Si ahí hay varias emisiones, cada clic pasa a la siguiente. */
+static gboolean al_clic(GtkWidget *w, GdkEventButton *ev, gpointer nada)
+{
+    Marco m = marco();
+    double mejor = 144;
+    int cerca = -1, primera = -1, sigue = -1;
+    if (ev->button != 1 || ev->type != GDK_BUTTON_PRESS) return FALSE;
+    for (guint i = 0; i < O.visibles->len; i++) {
+        int k = g_array_index(O.visibles, int, i);
+        const Emisora *x = &O.e.v[k];
+        double d = isfinite(x->lat) ? pow(MX(x->lon) - ev->x, 2) + pow(MY(x->lat) - ev->y, 2) : 1e9;
+        if (d < mejor) { mejor = d; cerca = k; }
+    }
+    if (cerca < 0) return TRUE;
+    for (guint i = 0; i < O.visibles->len; i++) {
+        int k = g_array_index(O.visibles, int, i);
+        if (O.e.v[k].lat != O.e.v[cerca].lat || O.e.v[k].lon != O.e.v[cerca].lon) continue;
+        if (primera < 0) primera = k;
+        if (sigue < 0 && O.cual >= 0 && k > O.cual && O.e.v[O.cual].lat == O.e.v[cerca].lat && O.e.v[O.cual].lon == O.e.v[cerca].lon) sigue = k;
+    }
+    elegir(sigue >= 0 ? sigue : primera);
+    return TRUE;
+}
+#undef MX
+#undef MY
+
+/* ---- la bajada ---- */
+
+static void poner_estado(const char *extra)
+{
+    char d[64] = "", *t;
+    if (O.e.n && O.bajado > 0) {
+        time_t x = (time_t)O.bajado;
+        struct tm m;
+        localtime_r(&x, &m);
+        strftime(d, sizeof d, "%d/%m/%Y %H:%M", &m);
+        t = g_strdup_printf(_("Temporada %c%s, bajada el %s."), g_ascii_toupper(O.temp[0]), O.temp + 1, d);
+    } else t = g_strdup(_("Se bajan directo de EiBi y del HFCC, solo cuando lo pedís."));
+    char *m = extra ? g_strdup_printf("%s %s", extra, t) : g_strdup(t);
+    gtk_label_set_text(GTK_LABEL(O.estado), m);
+    g_free(t);
+    g_free(m);
+}
+
+static int sirve(const char *r, gpointer k)
+{
+    char *t = NULL;
+    gsize n = 0;
+    int ok = 0;
+    if (!g_file_get_contents(r, &t, &n, NULL)) return 0;
+    if (GPOINTER_TO_INT(k) == ARCH_README) ok = eibi_codigos_vale(t, n);
+    else if (GPOINTER_TO_INT(k) == ARCH_EIBI) ok = n > 1000 && !strncmp(t, "kHz:", 4);
+    else ok = n > 1000 && !memcmp(t, "PK\3\4", 4);
+    g_free(t);
+    return ok;
+}
+
+static void al_bajar(int ok, gpointer k)
+{
+    const char *n = ARCH[GPOINTER_TO_INT(k)].nombre;
+    if (!ok) { O.fallas++; if (!strstr(O.fallaron->str, n)) g_string_append_printf(O.fallaron, "%s%s", O.fallaron->len ? ", " : "", n); }
+    if (--O.pendientes > 0) return;
+    leer();
+    filtrar(1);
+    gtk_widget_set_sensitive(O.boton, TRUE);
+    char *m = O.fallas ? g_strdup_printf(_("No se pudo con: %s."), O.fallaron->str) : NULL;
+    poner_estado(m);
+    g_free(m);
+}
+
+void ondacorta_actualizar(void)
+{
+    char t[4];
+    if (O.pendientes) return;
+    if (!red_hay_programa()) { poner_estado(_("Hace falta curl o wget.")); return; }
+    temporada((double)time(NULL), t);
+    O.fallas = 0;
+    g_string_truncate(O.fallaron, 0);
+    O.pendientes = N_ARCH;
+    gtk_widget_set_sensitive(O.boton, FALSE);
+    gtk_label_set_text(GTK_LABEL(O.estado), _("Bajando los horarios…"));
+    for (int k = 0; k < N_ARCH; k++) {
+        char *u = k == ARCH_HFCC ? g_strdup_printf(ARCH[k].url, t, t) : k == ARCH_EIBI ? g_strdup_printf(ARCH[k].url, t) : g_strdup(ARCH[k].url), *r = ruta(k, t);
+        red_bajar(u, r, sirve, al_bajar, GINT_TO_POINTER(k));
+        g_free(u);
+        g_free(r);
+    }
+}
+
+/* ---- señales ---- */
+
+static gboolean ya(gpointer nada) { O.espera = 0; filtrar(0); return FALSE; }
+static void al_escribir(GtkWidget *w, gpointer nada)            /* un respiro, para no filtrar en cada letra */
+{
+    if (O.llenando) return;
+    if (O.espera) g_source_remove(O.espera);
+    O.espera = g_timeout_add(200, ya, NULL);
+}
+static void al_filtrar(GtkWidget *w, gpointer nada) { filtrar(0); }
+static void al_cuando(GtkWidget *w, gpointer nada)
+{
+    gtk_widget_set_sensitive(O.hora, gtk_combo_box_get_active(GTK_COMBO_BOX(O.cuando)) == CUANDO_HORA);
+    filtrar(1);
+}
+static void al_boton(GtkButton *b, gpointer nada) { ondacorta_actualizar(); }
+
+static void al_limpiar(GtkButton *b, gpointer nada)
+{
+    O.llenando++;
+    gtk_entry_set_text(GTK_ENTRY(O.emisora), "");
+    gtk_entry_set_text(GTK_ENTRY(O.khz), "");
+    gtk_combo_box_set_active(GTK_COMBO_BOX(O.idioma), 0);
+    gtk_combo_box_set_active(GTK_COMBO_BOX(O.banda), BANDA_CORTA);
+    gtk_combo_box_set_active(GTK_COMBO_BOX(O.cuando), CUANDO_AHORA);
+    O.llenando--;
+    filtrar(1);
+}
+
+static void al_elegir(GtkTreeSelection *s, gpointer nada)
+{
+    GtkTreeIter it;
+    if (O.llenando) return;
+    O.cual = -1;
+    if (gtk_tree_selection_get_selected(s, NULL, &it)) gtk_tree_model_get(GTK_TREE_MODEL(O.m), &it, S_CUAL, &O.cual, -1);
+    mostrar_ficha();
+}
+
+static void al_anotar(GtkButton *b, gpointer nada)
+{
+    if (O.cual < 0) return;
+    const Emisora *m = &O.e.v[O.cual];
+    gtk_notebook_set_current_page(GTK_NOTEBOOK(O.a->paginas), PAG_CONTACTOS);
+    contactos_escucha(O.a, m->emisora, (Hz)llround(m->khz * 1000), m->sitio, m->tx_nombre);
+}
+static void al_activar(GtkTreeView *v, GtkTreePath *p, GtkTreeViewColumn *c, gpointer nada) { al_anotar(NULL, NULL); }
+
+static int a_la_vista(void) { return gtk_notebook_get_current_page(GTK_NOTEBOOK(O.a->paginas)) == PAG_EMISORAS; }
+
+static gboolean cada_minuto(gpointer nada)
+{
+    char t[4];
+    temporada((double)time(NULL), t);
+    if (*O.temp && strcmp(t, O.temp)) { leer(); poner_estado(NULL); filtrar(1); }      /* empezó otra temporada: lo viejo ya no vale */
+    else if (a_la_vista()) filtrar(0);
+    return TRUE;
+}
+
+/* Se lee la primera vez que se abre la pestaña: no demora el arranque. */
+void ondacorta_al_ver(void)
+{
+    if (!O.lista) return;
+    if (!O.intentado) { leer(); poner_estado(NULL); filtrar(1); } else filtrar(0);
+}
+
+void ondacorta_estacion_cambio(void)
+{
+    if (!O.lista) return;
+    /* Las bandas de radiodifusión de su región; VHF y UHF no van acá. */
+    const Carril *c = &O.a->carril[CARRIL_UIT];
+    int k = gtk_combo_box_get_active(GTK_COMBO_BOX(O.banda));
+    O.llenando++;
+    gtk_list_store_clear(GTK_LIST_STORE(gtk_combo_box_get_model(GTK_COMBO_BOX(O.banda))));
+    gtk_combo_box_append_text(GTK_COMBO_BOX(O.banda), _("Todas"));
+    g_array_set_size(O.bandas, 0);
+    static const Hz CORTA[2] = { 2300000, 30000000 };
+    gtk_combo_box_append_text(GTK_COMBO_BOX(O.banda), _("Toda la onda corta (2300–30000)"));
+    g_array_append_vals(O.bandas, CORTA, 2);
+    for (int i = 0; c->hay == 1 && i < c->plan.n; i++) {
+        const Fila *f = &c->plan.filas[i];
+        if (f->es_tramo || f->desde >= 30000000) continue;
+        char a[24], b[24], *t = g_strdup_printf("%s (%s–%s)", texto_banda(f->banda), escribir_khz(f->desde, a, sizeof a), escribir_khz(f->hasta, b, sizeof b));
+        gtk_combo_box_append_text(GTK_COMBO_BOX(O.banda), t);
+        g_array_append_val(O.bandas, f->desde);
+        g_array_append_val(O.bandas, f->hasta);
+        g_free(t);
+    }
+    gtk_combo_box_set_active(GTK_COMBO_BOX(O.banda), k == 0 && O.bandas_hechas ? 0 : k > 0 && 2 * (guint)k <= O.bandas->len ? k : BANDA_CORTA);
+    O.bandas_hechas = 1;
+    O.llenando--;
+    if (O.intentado) filtrar(1);
+}
+
+/* ---- armar ---- */
+
+static GtkWidget *renglon(GtkWidget *t, int f, const char *rot, GtkWidget *w)
+{
+    GtkWidget *l = gtk_label_new_with_mnemonic(rot);
+    gtk_misc_set_alignment(GTK_MISC(l), 0, 0.5);
+    gtk_label_set_mnemonic_widget(GTK_LABEL(l), w);
+    gtk_table_attach(GTK_TABLE(t), l, 0, 1, f, f + 1, GTK_FILL, 0, 0, 0);
+    gtk_table_attach(GTK_TABLE(t), w, 1, 2, f, f + 1, GTK_EXPAND | GTK_FILL, 0, 0, 0);
+    return w;
+}
+
+static void combo_angosto(GtkWidget *c)
+{
+    GList *r = gtk_cell_layout_get_cells(GTK_CELL_LAYOUT(c));
+    if (r) g_object_set(r->data, "ellipsize", PANGO_ELLIPSIZE_END, NULL);
+    g_list_free(r);
+    gtk_widget_set_size_request(c, 120, -1);
+}
+
+GtkWidget *ondacorta_buscador(App *a)
+{
+    GtkWidget *v = gtk_vbox_new(FALSE, 6), *f = gtk_frame_new(_("Buscar")), *t = gtk_table_new(7, 2, FALSE), *b = gtk_button_new_with_mnemonic(_("_Limpiar")), *h = gtk_hbox_new(FALSE, 0);
+    O.a = a;
+    O.fallaron = g_string_new(NULL);
+    O.visibles = g_array_new(FALSE, FALSE, sizeof(int));
+    O.idiomas = g_ptr_array_new_with_free_func(g_free);
+    O.bandas = g_array_new(FALSE, FALSE, sizeof(Hz));
+    gtk_container_set_border_width(GTK_CONTAINER(t), 6);
+    gtk_table_set_row_spacings(GTK_TABLE(t), 5);
+    gtk_table_set_col_spacings(GTK_TABLE(t), 8);
+    O.cuando = renglon(t, 0, _("_Cuándo:"), gtk_combo_box_new_text());
+    gtk_combo_box_append_text(GTK_COMBO_BOX(O.cuando), _("Ahora"));
+    gtk_combo_box_append_text(GTK_COMBO_BOX(O.cuando), _("Hoy, a esta hora:"));
+    gtk_combo_box_append_text(GTK_COMBO_BOX(O.cuando), _("Hoy, a cualquier hora"));
+    gtk_combo_box_set_active(GTK_COMBO_BOX(O.cuando), CUANDO_AHORA);
+    O.hora = renglon(t, 1, _("_Hora (UTC):"), gtk_entry_new());
+    gtk_entry_set_width_chars(GTK_ENTRY(O.hora), 8);
+    gtk_entry_set_text(GTK_ENTRY(O.hora), "00:00");
+    gtk_widget_set_sensitive(O.hora, FALSE);
+    O.emisora = renglon(t, 2, _("E_misora:"), gtk_entry_new());
+    gtk_entry_set_width_chars(GTK_ENTRY(O.emisora), 8);
+    gtk_widget_set_tooltip_text(O.emisora, _("Parte del nombre, del lugar o del país del transmisor"));
+    O.idioma = renglon(t, 3, _("_Idioma:"), gtk_combo_box_new_text());
+    gtk_combo_box_append_text(GTK_COMBO_BOX(O.idioma), _("Todos"));
+    gtk_combo_box_set_active(GTK_COMBO_BOX(O.idioma), 0);
+    O.banda = renglon(t, 4, _("_Banda:"), gtk_combo_box_new_text());
+    gtk_combo_box_append_text(GTK_COMBO_BOX(O.banda), _("Todas"));
+    gtk_combo_box_set_active(GTK_COMBO_BOX(O.banda), 0);
+    O.khz = renglon(t, 5, _("C_erca de (kHz):"), gtk_entry_new());
+    gtk_entry_set_width_chars(GTK_ENTRY(O.khz), 8);
+    gtk_widget_set_tooltip_text(O.khz, _("Lo que marca tu radio: busca 5 kHz para cada lado"));
+    combo_angosto(O.idioma);
+    combo_angosto(O.banda);
+    g_signal_connect(O.cuando, "changed", G_CALLBACK(al_cuando), NULL);
+    g_signal_connect(O.idioma, "changed", G_CALLBACK(al_filtrar), NULL);
+    g_signal_connect(O.banda, "changed", G_CALLBACK(al_filtrar), NULL);
+    g_signal_connect(O.hora, "changed", G_CALLBACK(al_escribir), NULL);
+    g_signal_connect(O.emisora, "changed", G_CALLBACK(al_escribir), NULL);
+    g_signal_connect(O.khz, "changed", G_CALLBACK(al_escribir), NULL);
+    g_signal_connect(b, "clicked", G_CALLBACK(al_limpiar), NULL);
+    gtk_box_pack_end(GTK_BOX(h), b, FALSE, FALSE, 0);
+    gtk_table_attach(GTK_TABLE(t), h, 0, 2, 6, 7, GTK_FILL, 0, 0, 0);
+    gtk_container_add(GTK_CONTAINER(f), t);
+    O.cuantas = gtk_label_new("");
+    gtk_misc_set_alignment(GTK_MISC(O.cuantas), 0, 0);
+    gtk_label_set_line_wrap(GTK_LABEL(O.cuantas), TRUE);
+    gtk_widget_set_size_request(O.cuantas, 310, -1);
+    gtk_box_pack_start(GTK_BOX(v), f, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(v), O.cuantas, FALSE, FALSE, 0);
+    return v;
+}
+
+/* Los números se guardan como números, para ordenar bien, y se escriben acá. */
+static void escribir(GtkTreeViewColumn *c, GtkCellRenderer *r, GtkTreeModel *m, GtkTreeIter *it, gpointer que)
+{
+    char b[48] = "";
+    double v;
+    int k, x;
+    switch (GPOINTER_TO_INT(que)) {
+    case S_KHZ: gtk_tree_model_get(m, it, S_KHZ, &v, -1); g_snprintf(b, sizeof b, "%g", v); break;
+    case S_KW: gtk_tree_model_get(m, it, S_KW, &v, -1); if (v > 0) g_snprintf(b, sizeof b, "%g", v); break;
+    case S_KM: gtk_tree_model_get(m, it, S_KM, &v, -1); if (v >= 0) g_snprintf(b, sizeof b, "%.0f", v); break;
+    case S_RUMBO: gtk_tree_model_get(m, it, S_RUMBO, &v, -1); if (v >= 0) g_snprintf(b, sizeof b, "%.0f°", v >= 359.5 ? 0 : v); break;
+    case S_DESDE:
+        gtk_tree_model_get(m, it, S_CUAL, &k, S_ESTADO, &x, -1);
+        if (k < O.e.n) g_snprintf(b, sizeof b, "%02d:%02d–%02d:%02d%s", O.e.v[k].desde / 60, O.e.v[k].desde % 60, O.e.v[k].hasta / 60, O.e.v[k].hasta % 60, x < 0 ? " ?" : "");
+    }
+    g_object_set(r, "text", b, NULL);
+}
+
+static GtkWidget *con_barras(GtkWidget *w)
+{
+    GtkWidget *s = gtk_scrolled_window_new(NULL, NULL);
+    gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(s), GTK_POLICY_AUTOMATIC, GTK_POLICY_AUTOMATIC);
+    gtk_scrolled_window_set_shadow_type(GTK_SCROLLED_WINDOW(s), GTK_SHADOW_IN);
+    gtk_container_add(GTK_CONTAINER(s), w);
+    return s;
+}
+
+GtkWidget *ondacorta_pagina(void)
+{
+    static const struct { const char *t; int col, ancho, numero; } COL[] = {
+        { "kHz", S_KHZ, 62, 1 }, { N_("Emisora"), S_EMISORA, 150, 0 }, { N_("Idioma"), S_IDIOMA, 94, 0 }, { N_("Horas UTC"), S_DESDE, 112, 2 }, { N_("Días"), S_DIAS, 62, 0 },
+        { N_("Transmisor"), S_SITIO, 125, 0 }, { "kW", S_KW, 48, 1 }, { "km", S_KM, 58, 1 }, { N_("Rumbo"), S_RUMBO, 74, 1 } };
+    GtkWidget *v = gtk_vbox_new(FALSE, 0), *h = gtk_hbox_new(FALSE, 8), *p = gtk_vpaned_new(), *ab = gtk_hbox_new(FALSE, 6), *vf = gtk_vbox_new(FALSE, 6), *hb = gtk_hbox_new(FALSE, 0);
+    gtk_container_set_border_width(GTK_CONTAINER(h), 6);
+    O.boton = gtk_button_new_with_mnemonic(_("_Actualizar"));
+    gtk_widget_set_tooltip_text(O.boton, _("Bajar los horarios de EiBi y del HFCC (R)"));
+    g_signal_connect(O.boton, "clicked", G_CALLBACK(al_boton), NULL);
+    O.estado = gtk_label_new("");
+    gtk_misc_set_alignment(GTK_MISC(O.estado), 0, 0.5);
+    gtk_label_set_ellipsize(GTK_LABEL(O.estado), PANGO_ELLIPSIZE_END);
+    gtk_box_pack_start(GTK_BOX(h), O.boton, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(h), O.estado, TRUE, TRUE, 0);
+
+    O.m = gtk_list_store_new(S_COLUMNAS, G_TYPE_INT, G_TYPE_INT, G_TYPE_DOUBLE, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_INT, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_DOUBLE, G_TYPE_DOUBLE, G_TYPE_DOUBLE);
+    gtk_tree_sortable_set_sort_column_id(GTK_TREE_SORTABLE(O.m), S_KHZ, GTK_SORT_ASCENDING);
+    O.lista = gtk_tree_view_new_with_model(GTK_TREE_MODEL(O.m));
+    gtk_tree_view_set_rules_hint(GTK_TREE_VIEW(O.lista), TRUE);
+    gtk_tree_view_set_enable_search(GTK_TREE_VIEW(O.lista), FALSE);
+    for (guint k = 0; k < G_N_ELEMENTS(COL); k++) {
+        GtkCellRenderer *r = gtk_cell_renderer_text_new();
+        GtkTreeViewColumn *c = gtk_tree_view_column_new_with_attributes(k == 0 || !strcmp(COL[k].t, "kW") || !strcmp(COL[k].t, "km") ? COL[k].t : _(COL[k].t), r, NULL);
+        g_object_set(r, "ellipsize", COL[k].numero ? PANGO_ELLIPSIZE_NONE : PANGO_ELLIPSIZE_END, "xalign", COL[k].numero == 1 ? 1.0 : 0.0, NULL);
+        if (COL[k].numero) gtk_tree_view_column_set_cell_data_func(c, r, escribir, GINT_TO_POINTER(COL[k].col), NULL);
+        else gtk_tree_view_column_add_attribute(c, r, "text", COL[k].col);
+        gtk_tree_view_column_set_sizing(c, GTK_TREE_VIEW_COLUMN_FIXED);
+        gtk_tree_view_column_set_fixed_width(c, COL[k].ancho);
+        gtk_tree_view_column_set_resizable(c, TRUE);
+        gtk_tree_view_column_set_expand(c, COL[k].col == S_EMISORA || COL[k].col == S_SITIO);
+        gtk_tree_view_column_set_sort_column_id(c, COL[k].col);
+        gtk_tree_view_append_column(GTK_TREE_VIEW(O.lista), c);
+    }
+    gtk_tree_view_set_fixed_height_mode(GTK_TREE_VIEW(O.lista), TRUE);
+    g_signal_connect(gtk_tree_view_get_selection(GTK_TREE_VIEW(O.lista)), "changed", G_CALLBACK(al_elegir), NULL);
+    g_signal_connect(O.lista, "row-activated", G_CALLBACK(al_activar), NULL);
+
+    O.ficha = gtk_label_new("");
+    gtk_misc_set_alignment(GTK_MISC(O.ficha), 0, 0);
+    gtk_label_set_line_wrap(GTK_LABEL(O.ficha), TRUE);
+    gtk_label_set_selectable(GTK_LABEL(O.ficha), TRUE);
+    gtk_widget_set_can_focus(O.ficha, FALSE);
+    gtk_widget_set_size_request(O.ficha, 285, -1);
+    O.anotar = gtk_button_new_with_mnemonic(_("An_otar la escucha…"));
+    gtk_widget_set_tooltip_text(O.anotar, _("Una ficha nueva en Contactos, con estos datos (Enter o doble clic en la lista)"));
+    g_signal_connect(O.anotar, "clicked", G_CALLBACK(al_anotar), NULL);
+    gtk_box_pack_start(GTK_BOX(hb), O.anotar, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(vf), O.ficha, TRUE, TRUE, 0);
+    gtk_box_pack_start(GTK_BOX(vf), hb, FALSE, FALSE, 0);
+    gtk_container_set_border_width(GTK_CONTAINER(vf), 8);
+    O.mapa = gtk_drawing_area_new();
+    gtk_widget_set_size_request(O.mapa, 300, 150);
+    gtk_widget_add_events(O.mapa, GDK_BUTTON_PRESS_MASK);
+    gtk_widget_set_tooltip_text(O.mapa, _("Los transmisores de la lista. Un clic elige el más cercano"));
+    g_signal_connect(O.mapa, "expose-event", G_CALLBACK(al_dibujar), NULL);
+    g_signal_connect(O.mapa, "button-press-event", G_CALLBACK(al_clic), NULL);
+    gtk_box_pack_start(GTK_BOX(ab), vf, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(ab), O.mapa, TRUE, TRUE, 0);
+    gtk_paned_pack1(GTK_PANED(p), con_barras(O.lista), TRUE, FALSE);
+    gtk_paned_pack2(GTK_PANED(p), ab, FALSE, FALSE);
+    gtk_paned_set_position(GTK_PANED(p), 270);
+    gtk_box_pack_start(GTK_BOX(v), h, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(v), p, TRUE, TRUE, 0);
+    GtkWidget *nota = gtk_label_new(_("Según el horario: no asegura que transmita ni que se oiga desde acá."));
+    gtk_misc_set_alignment(GTK_MISC(nota), 0, 0.5);
+    gtk_misc_set_padding(GTK_MISC(nota), 8, 3);
+    gtk_box_pack_start(GTK_BOX(v), nota, FALSE, FALSE, 0);
+    poner_estado(NULL);
+    mostrar_ficha();
+    g_timeout_add_seconds(60, cada_minuto, NULL);
+    return v;
+}
