@@ -2,9 +2,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Ionosphera\n"
-"Report-Msgid-Bugs-To: https://github.com/sculptor-astro-soft/ionosphera/"
-"issues\n"
-"POT-Creation-Date: 2026-12-26 11:34-0300\n"
+"Report-Msgid-Bugs-To: https://github.com/sculptor-astro-soft/ionosphera/issues\n"
+"POT-Creation-Date: 2026-12-26 12:23-0300\n"
 "PO-Revision-Date: 2026-12-25\n"
 "Last-Translator: Sculptor Astro Soft\n"
 "Language-Team: English\n"
@@ -190,7 +189,7 @@ msgstr "EIRP <b>%.4g W</b>; ERP (over a dipole) %.4g W"
 msgid "El conductor"
 msgstr "The conductor"
 
-#: src/antenas.c:275 src/app.c:426 src/contactos.c:644
+#: src/antenas.c:275 src/app.c:429 src/contactos.c:644
 msgid "_Frecuencia:"
 msgstr "_Frequency:"
 
@@ -212,8 +211,8 @@ msgstr "Short_ening:"
 
 #: src/antenas.c:277
 msgid ""
-"1 si el alambre está desnudo. La aislación acorta la antena; cuánto, depende "
-"del forro: se sabe midiendo la primera"
+"1 si el alambre está desnudo. La aislación acorta la antena; cuánto, depende"
+" del forro: se sabe midiendo la primera"
 msgstr ""
 "1 if the wire is bare. Insulation shortens the antenna; how much depends on "
 "the jacket: you find out by measuring the first one"
@@ -338,298 +337,298 @@ msgstr "_Remove…"
 msgid "_Nueva…"
 msgstr "_New…"
 
-#: src/app.c:430
+#: src/app.c:433
 msgid "En kHz, o con su unidad: 7150, 14.2 MHz, 10.1 GHz. Enter la busca (G)"
 msgstr ""
 "In kHz, or with its unit: 7150, 14.2 MHz, 10.1 GHz. Enter looks it up (G)"
 
-#: src/app.c:439
+#: src/app.c:442
 msgid "Orientativo. Antes de transmitir, consultá la norma de tu país."
 msgstr "For guidance only. Check your country's rules before transmitting."
 
-#: src/app.c:450
+#: src/app.c:453
 msgid "_Archivo"
 msgstr "_File"
 
-#: src/app.c:450
+#: src/app.c:453
 msgid "_Estación"
 msgstr "_Station"
 
-#: src/app.c:450
+#: src/app.c:453
 msgid "_Ver"
 msgstr "_View"
 
-#: src/app.c:451
+#: src/app.c:454
 msgid "_Preferencias"
 msgstr "_Preferences"
 
-#: src/app.c:451
+#: src/app.c:454
 msgid "A_yuda"
 msgstr "_Help"
 
-#: src/app.c:452
+#: src/app.c:455
 msgid "_Cargar un plan de banda…"
 msgstr "_Load a band plan…"
 
-#: src/app.c:452
+#: src/app.c:455
 msgid "Cargar un plan de banda (Ctrl+O)"
 msgstr "Load a band plan (Ctrl+O)"
 
-#: src/app.c:453
+#: src/app.c:456
 msgid "_Guardar una copia del plan de mi país…"
 msgstr "_Save a copy of my country's plan…"
 
-#: src/app.c:453
+#: src/app.c:456
 msgid "Para corregirlo o compartirlo"
 msgstr "To correct it or share it"
 
-#: src/app.c:454
+#: src/app.c:457
 msgid "_Quitar mi plan de banda…"
 msgstr "_Remove my band plan…"
 
-#: src/app.c:454
+#: src/app.c:457
 msgid "Volver al que trae el programa, si lo hay"
 msgstr "Go back to the one that comes with the program, if there is one"
 
-#: src/app.c:455
+#: src/app.c:458
 msgid "_Salir"
 msgstr "_Quit"
 
-#: src/app.c:456
+#: src/app.c:459
 msgid "_Nueva estación…"
 msgstr "_New station…"
 
-#: src/app.c:456
+#: src/app.c:459
 msgid "Agregar una estación (N)"
 msgstr "Add a station (N)"
 
-#: src/app.c:457
+#: src/app.c:460
 msgid "_Editar mi estación…"
 msgstr "_Edit my station…"
 
-#: src/app.c:457
+#: src/app.c:460
 msgid "Editar mi estación (E)"
 msgstr "Edit my station (E)"
 
-#: src/app.c:458
+#: src/app.c:461
 msgid "_Bandas"
 msgstr "_Bands"
 
-#: src/app.c:458
-msgid "Los planes de banda (1)"
-msgstr "Band plans (1)"
+#: src/app.c:461
+msgid "Los planes de banda (3)"
+msgstr "Band plans (3)"
 
-#: src/app.c:459
+#: src/app.c:462
 msgid "Con_tactos"
 msgstr "Con_tacts"
 
-#: src/app.c:459
-msgid "Mis contactos y escuchas (2)"
-msgstr "My contacts and logged stations heard (2)"
+#: src/app.c:462
+msgid "Mis contactos y escuchas (4)"
+msgstr "My contacts and logged stations heard (4)"
 
-#: src/app.c:460
+#: src/app.c:463
 msgid "_Ficha de contacto nueva"
 msgstr "New contact _card"
 
-#: src/app.c:460
+#: src/app.c:463
 msgid "Anotar un contacto o una escucha (C)"
 msgstr "Log a contact or a station heard (C)"
 
-#: src/app.c:461
+#: src/app.c:464
 msgid "G_uardar la ficha"
 msgstr "_Save the card"
 
-#: src/app.c:461
+#: src/app.c:464
 msgid "Guardar la ficha (Ctrl+S)"
 msgstr "Save the card (Ctrl+S)"
 
-#: src/app.c:462
+#: src/app.c:465
 msgid "_Importar contactos (ADIF)…"
 msgstr "_Import contacts (ADIF)…"
 
-#: src/app.c:463
+#: src/app.c:466
 msgid "_Exportar contactos (ADIF)…"
 msgstr "_Export contacts (ADIF)…"
 
-#: src/app.c:464
+#: src/app.c:467
 msgid "Mapa _DX"
 msgstr "_DX map"
 
-#: src/app.c:464
-msgid "El mundo desde tu estación (3)"
-msgstr "The world from your station (3)"
+#: src/app.c:467
+msgid "El mundo desde tu estación (5)"
+msgstr "The world from your station (5)"
 
-#: src/app.c:465
+#: src/app.c:468
 msgid "Onda _corta"
 msgstr "_Shortwave"
 
-#: src/app.c:465
-msgid "Qué emisoras están al aire (4)"
-msgstr "Which stations are on the air (4)"
+#: src/app.c:468
+msgid "Qué emisoras están al aire (2)"
+msgstr "Which stations are on the air (2)"
 
-#: src/app.c:466
+#: src/app.c:469
 msgid "M_is estaciones"
 msgstr "M_y stations"
 
-#: src/app.c:466
-msgid "Las emisoras que sigo, y cómo las oí (5)"
-msgstr "The stations I follow, and how I heard them (5)"
+#: src/app.c:469
+msgid "Las emisoras que sigo, y cómo las oí (1)"
+msgstr "The stations I follow, and how I heard them (1)"
 
-#: src/app.c:467
+#: src/app.c:470
 msgid "Actividad _solar"
 msgstr "_Solar activity"
 
-#: src/app.c:467
+#: src/app.c:470
 msgid "La actividad solar (6)"
 msgstr "Solar activity (6)"
 
-#: src/app.c:468
+#: src/app.c:471
 msgid "_Geomagnética"
 msgstr "_Geomagnetic"
 
-#: src/app.c:468
+#: src/app.c:471
 msgid "La actividad geomagnética (7)"
 msgstr "Geomagnetic activity (7)"
 
-#: src/app.c:469
+#: src/app.c:472
 msgid "_Ionosfera"
 msgstr "_Ionosphere"
 
-#: src/app.c:469
+#: src/app.c:472
 msgid "La ionosfera (8)"
 msgstr "The ionosphere (8)"
 
-#: src/app.c:470
+#: src/app.c:473
 msgid "A_ntenas"
 msgstr "A_ntennas"
 
-#: src/app.c:470
+#: src/app.c:473
 msgid "Medidas de antenas (9)"
 msgstr "Antenna dimensions (9)"
 
-#: src/app.c:471
+#: src/app.c:474
 msgid "N_oticias"
 msgstr "N_ews"
 
-#: src/app.c:471
+#: src/app.c:474
 msgid "Noticias de radio (0)"
 msgstr "Radio news (0)"
 
-#: src/app.c:472
+#: src/app.c:475
 msgid "E_ventos"
 msgstr "E_vents"
 
-#: src/app.c:472
+#: src/app.c:475
 msgid "Concursos, el JOTA y otras fechas (V)"
 msgstr "Contests, JOTA and other dates (V)"
 
-#: src/app.c:473
+#: src/app.c:476
 msgid "Act_ualizar"
 msgstr "_Update"
 
-#: src/app.c:473
+#: src/app.c:476
 msgid ""
-"Bajar ahora lo de la pestaña: los horarios, las noticias o el clima espacial "
-"(R)"
+"Bajar ahora lo de la pestaña: los horarios, las noticias o el clima espacial"
+" (R)"
 msgstr "Download this tab’s data now: schedules, news or space weather (R)"
 
-#: src/app.c:474
+#: src/app.c:477
 msgid "_Ir a una frecuencia"
 msgstr "_Go to a frequency"
 
-#: src/app.c:474
+#: src/app.c:477
 msgid "Ir a una frecuencia (G)"
 msgstr "Go to a frequency (G)"
 
-#: src/app.c:475
+#: src/app.c:478
 msgid "_Acercar"
 msgstr "Zoom _in"
 
-#: src/app.c:475
+#: src/app.c:478
 msgid "Acercar (+)"
 msgstr "Zoom in (+)"
 
-#: src/app.c:476
+#: src/app.c:479
 msgid "A_lejar"
 msgstr "Zoom _out"
 
-#: src/app.c:476
+#: src/app.c:479
 msgid "Alejar (-)"
 msgstr "Zoom out (-)"
 
-#: src/app.c:477
+#: src/app.c:480
 msgid "De onda _larga a onda corta"
 msgstr "_Long wave to shortwave"
 
-#: src/app.c:477
+#: src/app.c:480
 msgid "De onda larga a onda corta (T)"
 msgstr "Long wave to shortwave (T)"
 
-#: src/app.c:478
+#: src/app.c:481
 msgid "_Todo, hasta las microondas"
 msgstr "_Everything, up to microwaves"
 
-#: src/app.c:479
+#: src/app.c:482
 msgid "_Preferencias…"
 msgstr "_Preferences…"
 
-#: src/app.c:480
+#: src/app.c:483
 msgid "_Teclas"
 msgstr "_Keys"
 
-#: src/app.c:481
+#: src/app.c:484
 msgid "_Acerca de Ionosphera"
 msgstr "_About Ionosphera"
 
-#: src/app.c:483
+#: src/app.c:486
 msgid "Pantalla _completa"
 msgstr "_Full screen"
 
-#: src/app.c:510
-msgid "Bandas"
-msgstr "Bands"
-
-#: src/app.c:512 src/contactos.c:527
-msgid "Contactos"
-msgstr "Contacts"
-
-#: src/app.c:513
-msgid "Mapa DX"
-msgstr "DX map"
-
 #: src/app.c:514
-msgid "Onda corta"
-msgstr "Shortwave"
-
-#: src/app.c:515
 msgid "Mis estaciones"
 msgstr "My stations"
 
-#: src/app.c:517
+#: src/app.c:515
+msgid "Onda corta"
+msgstr "Shortwave"
+
+#: src/app.c:516
+msgid "Bandas"
+msgstr "Bands"
+
+#: src/app.c:517 src/contactos.c:527
+msgid "Contactos"
+msgstr "Contacts"
+
+#: src/app.c:518
+msgid "Mapa DX"
+msgstr "DX map"
+
+#: src/app.c:520
 msgid "Solar"
 msgstr "Solar"
 
-#: src/app.c:518
+#: src/app.c:521
 msgid "Geomagnética"
 msgstr "Geomagnetic"
 
-#: src/app.c:519
+#: src/app.c:522
 msgid "Ionosfera"
 msgstr "Ionosphere"
 
-#: src/app.c:520
+#: src/app.c:523
 msgid "Antenas"
 msgstr "Antennas"
 
-#: src/app.c:521
+#: src/app.c:524
 msgid "Noticias"
 msgstr "News"
 
-#: src/app.c:522 src/dialogos.c:450
+#: src/app.c:525 src/dialogos.c:450
 msgid "Eventos"
 msgstr "Events"
 
-#: src/app.c:548
+#: src/app.c:551
 msgid ""
 "uso: ionosphera [--version]\n"
 "En la terminal, sin ventana: ionosphera-bandas"
@@ -637,21 +636,21 @@ msgstr ""
 "usage: ionosphera [--version]\n"
 "In the terminal, without a window: ionosphera-bandas"
 
-#: src/app.c:552
+#: src/app.c:555
 msgid ""
 "No hay pantalla para abrir la ventana. En la terminal: ionosphera-bandas"
 msgstr ""
 "There is no display to open the window. In the terminal: ionosphera-bandas"
 
-#: src/app.c:564
+#: src/app.c:567
 msgid "Armando la ventana…"
 msgstr "Building the window…"
 
-#: src/app.c:567
+#: src/app.c:570
 msgid "Leyendo los planes de banda…"
 msgstr "Reading the band plans…"
 
-#: src/app.c:574
+#: src/app.c:577
 #, c-format
 msgid "Ionosphera %s — F1 muestra las teclas"
 msgstr "Ionosphera %s — F1 shows the keys"
@@ -742,14 +741,16 @@ msgstr ""
 
 #: src/climapag.c:275
 msgid "R5: apagón total de onda corta en el lado de día, por varias horas."
-msgstr "R5: complete shortwave blackout on the daylit side, for several hours."
+msgstr ""
+"R5: complete shortwave blackout on the daylit side, for several hours."
 
 #: src/climapag.c:291
 msgid "Sin tormenta: el campo magnético está tranquilo o apenas movido."
 msgstr "No storm: the magnetic field is quiet or slightly unsettled."
 
 #: src/climapag.c:292
-msgid "G1, tormenta menor: la onda corta puede debilitarse en latitudes altas."
+msgid ""
+"G1, tormenta menor: la onda corta puede debilitarse en latitudes altas."
 msgstr "G1, minor storm: shortwave may fade at high latitudes."
 
 #: src/climapag.c:293
@@ -773,8 +774,8 @@ msgstr ""
 
 #: src/climapag.c:369
 msgid ""
-"Absorción por los rayos X, en la capa D: hasta qué frecuencia se pierde 1 dB "
-"o más"
+"Absorción por los rayos X, en la capa D: hasta qué frecuencia se pierde 1 dB"
+" o más"
 msgstr ""
 "X-ray absorption in the D layer: up to what frequency 1 dB or more is lost"
 
@@ -801,7 +802,8 @@ msgstr "It is night at your station: X-rays do not reach it."
 msgid ""
 "En tu estación, con el Sol a %.0f°: %.1f MHz. Lo que pierde cada banda ahí:"
 msgstr ""
-"At your station, with the Sun at %.0f°: %.1f MHz. What each band loses there:"
+"At your station, with the Sun at %.0f°: %.1f MHz. What each band loses "
+"there:"
 
 #: src/climapag.c:401
 msgid "Poné las coordenadas de tu estación para verla ahí."
@@ -881,11 +883,11 @@ msgstr "There is no recent X-ray reading."
 
 #: src/climapag.c:460
 msgid ""
-"Una fulguración llega a la Tierra en 8 minutos y afecta solo al lado de día. "
-"Cuanto más alto el flujo de 10,7 cm, mejor suelen andar las bandas altas."
+"Una fulguración llega a la Tierra en 8 minutos y afecta solo al lado de día."
+" Cuanto más alto el flujo de 10,7 cm, mejor suelen andar las bandas altas."
 msgstr ""
-"A flare reaches the Earth in 8 minutes and affects only the daylit side. The "
-"higher the 10.7 cm flux, the better the high bands usually work."
+"A flare reaches the Earth in 8 minutes and affects only the daylit side. The"
+" higher the 10.7 cm flux, the better the high bands usually work."
 
 #: src/climapag.c:470
 msgid "Tormenta, ahora"
@@ -942,7 +944,7 @@ msgstr "Nothing could be downloaded: are you online?"
 msgid "Faltó una parte."
 msgstr "Part of it is missing."
 
-#: src/climapag.c:526 src/noticiaspag.c:249 src/ondacorta.c:665
+#: src/climapag.c:526 src/noticiaspag.c:249 src/ondacorta.c:656
 msgid "Hace falta curl o wget."
 msgstr "curl or wget is needed."
 
@@ -950,7 +952,7 @@ msgstr "curl or wget is needed."
 msgid "Bajando los datos de NOAA…"
 msgstr "Downloading the NOAA data…"
 
-#: src/climapag.c:586 src/noticiaspag.c:415 src/ondacorta.c:947
+#: src/climapag.c:586 src/noticiaspag.c:415 src/ondacorta.c:974
 msgid "_Actualizar"
 msgstr "_Update"
 
@@ -969,11 +971,11 @@ msgstr "While the program is open"
 #: src/contactos.c:57
 #, c-format
 msgid ""
-"Había %d contactos cortados en el registro. Quedó una copia en contactos.adi."
-"incompleto"
+"Había %d contactos cortados en el registro. Quedó una copia en "
+"contactos.adi.incompleto"
 msgstr ""
-"The log had %d truncated contacts. A copy was kept in contactos.adi."
-"incompleto"
+"The log had %d truncated contacts. A copy was kept in "
+"contactos.adi.incompleto"
 
 #: src/contactos.c:132
 msgid "escucha"
@@ -1061,12 +1063,12 @@ msgstr "The callsign is missing."
 msgid "La fecha no se entiende: día/mes/año, por ejemplo 05/03/2026."
 msgstr "The date is not understood: day/month/year, for example 05/03/2026."
 
-#: src/contactos.c:277 src/contactos.c:280 src/escuchaspag.c:391
-#: src/ondacorta.c:322
+#: src/contactos.c:277 src/contactos.c:280 src/escuchaspag.c:509
+#: src/ondacorta.c:327
 msgid "La hora no se entiende: por ejemplo 21:05, en UTC."
 msgstr "The time is not understood: for example 21:05, in UTC."
 
-#: src/contactos.c:284 src/ondacorta.c:326
+#: src/contactos.c:284 src/ondacorta.c:331
 msgid "Esa frecuencia no se entiende. Por ejemplo: 7150, 14.2 MHz."
 msgstr "That frequency is not understood. For example: 7150, 14.2 MHz."
 
@@ -1096,7 +1098,8 @@ msgstr "Import contacts"
 
 #: src/contactos.c:439
 msgid ""
-"No encontré contactos en ese archivo. Tiene que ser ADIF, con extensión .adi."
+"No encontré contactos en ese archivo. Tiene que ser ADIF, con extensión "
+".adi."
 msgstr ""
 "No contacts were found in that file. It must be ADIF, with the .adi "
 "extension."
@@ -1191,7 +1194,7 @@ msgstr "In watts"
 msgid "Día/mes/año"
 msgstr "Day/month/year"
 
-#: src/contactos.c:623 src/escuchaspag.c:597
+#: src/contactos.c:623 src/escuchaspag.c:730
 msgid "Tiempo universal (UTC)"
 msgstr "Universal time (UTC)"
 
@@ -1211,12 +1214,12 @@ msgstr "Date (UTC):"
 msgid "_Lugar:"
 msgstr "_Place:"
 
-#: src/contactos.c:637 src/escuchaspag.c:603 src/ondacorta.c:827
+#: src/contactos.c:637 src/escuchaspag.c:736 src/ondacorta.c:854
 msgid "_Hora (UTC):"
 msgstr "_Time (UTC):"
 
-#: src/contactos.c:637 src/contactos.c:639 src/escuchaspag.c:599
-#: src/ondacorta.c:823
+#: src/contactos.c:637 src/contactos.c:639 src/escuchaspag.c:732
+#: src/ondacorta.c:850
 msgid "Ahora"
 msgstr "Now"
 
@@ -1256,7 +1259,7 @@ msgstr "recei_ved"
 msgid "QSL:"
 msgstr "QSL:"
 
-#: src/contactos.c:663 src/escuchaspag.c:621
+#: src/contactos.c:663 src/escuchaspag.c:754
 msgid "No_tas:"
 msgstr "N_otes:"
 
@@ -1290,7 +1293,8 @@ msgstr "Give it a name: Home, Cabin…"
 
 #: src/dialogos.c:173
 msgid "Falta el país, o no lo reconozco: de ahí salen los planes de banda."
-msgstr "The country is missing or not recognized: the band plans depend on it."
+msgstr ""
+"The country is missing or not recognized: the band plans depend on it."
 
 #: src/dialogos.c:177
 msgid "No entiendo la latitud. Por ejemplo: -34.9 o 34°54' S"
@@ -1333,10 +1337,11 @@ msgid "En grados, o con minutos y segundos: -34.9, 34°54' S, 34 54 12 S"
 msgstr "In degrees, or with minutes and seconds: -34.9, 34°54' S, 34 54 12 S"
 
 #: src/dialogos.c:245
-msgid "Maidenhead, 4 o 6 caracteres. Se calcula de las coordenadas, o al revés"
+msgid ""
+"Maidenhead, 4 o 6 caracteres. Se calcula de las coordenadas, o al revés"
 msgstr ""
-"Maidenhead, 4 or 6 characters. Worked out from the coordinates, or the other "
-"way round"
+"Maidenhead, 4 or 6 characters. Worked out from the coordinates, or the other"
+" way round"
 
 #: src/dialogos.c:246
 msgid "_Latitud:"
@@ -1395,8 +1400,8 @@ msgstr "That file cannot be used as a band plan."
 msgid ""
 "El código «%s» no es de un país (dos letras, como UY), ni IARU-R1 o UIT-R1."
 msgstr ""
-"The code “%s” is not a country's (two letters, like UY), nor IARU-R1 or UIT-"
-"R1."
+"The code “%s” is not a country's (two letters, like UY), nor IARU-R1 or "
+"UIT-R1."
 
 #: src/dialogos.c:342
 #, c-format
@@ -1581,260 +1586,275 @@ msgid ""
 "Es software libre (GPL v3 o posterior): gratis, y lo seguirá siendo. Si te "
 "resulta útil, podés apoyar su desarrollo con una contribución voluntaria."
 msgstr ""
-"It is free software (GPL v3 or later): free of charge, and it will stay that "
-"way. If you find it useful, you can support its development with a voluntary "
-"contribution."
+"It is free software (GPL v3 or later): free of charge, and it will stay that"
+" way. If you find it useful, you can support its development with a "
+"voluntary contribution."
 
 #: src/dialogos.c:496
 msgid "Contribuir con PayPal"
 msgstr "Contribute with PayPal"
 
-#: src/escuchaspag.c:77
+#: src/escuchaspag.c:78
 msgid "Se guarda solo."
 msgstr "Saved automatically."
 
-#: src/escuchaspag.c:107 src/escuchaspag.c:169
+#: src/escuchaspag.c:108 src/escuchaspag.c:251
 msgid "esta sesión"
 msgstr "this session"
 
-#: src/escuchaspag.c:108
+#: src/escuchaspag.c:109
 msgid "Marcadas:"
 msgstr "Marked:"
 
-#: src/escuchaspag.c:108
+#: src/escuchaspag.c:109
 msgid "oídas:"
 msgstr "heard:"
 
-#: src/escuchaspag.c:108
+#: src/escuchaspag.c:109
 msgid "no oídas:"
 msgstr "not heard:"
 
-#: src/escuchaspag.c:145 src/ondacorta.c:433
+#: src/escuchaspag.c:169 src/mapadx.c:315
+msgid "N"
+msgstr "N"
+
+#: src/escuchaspag.c:170 src/mapadx.c:315
+msgid "S"
+msgstr "S"
+
+#: src/escuchaspag.c:171 src/mapadx.c:315
+msgid "E"
+msgstr "E"
+
+#: src/escuchaspag.c:172 src/mapadx.c:315
+msgid "O"
+msgstr "W"
+
+#: src/escuchaspag.c:226 src/ondacorta.c:472
 #, c-format
 msgid "Hacia: %s"
 msgstr "Towards: %s"
 
-#: src/escuchaspag.c:146 src/ondacorta.c:434
+#: src/escuchaspag.c:227 src/ondacorta.c:473
 #, c-format
 msgid "Transmisor: %s, %s"
 msgstr "Transmitter: %s, %s"
 
-#: src/escuchaspag.c:147 src/ondacorta.c:435
+#: src/escuchaspag.c:228 src/ondacorta.c:474
 #, c-format
 msgid "Transmisor: %s"
 msgstr "Transmitter: %s"
 
-#: src/escuchaspag.c:148 src/ondacorta.c:437
+#: src/escuchaspag.c:229 src/ondacorta.c:476
 #, c-format
 msgid "%g kW, antena a %d°"
 msgstr "%g kW, antenna at %d°"
 
-#: src/escuchaspag.c:149 src/ondacorta.c:439
+#: src/escuchaspag.c:230 src/ondacorta.c:478
 #, c-format
 msgid "Desde tu estación: %.0f km, rumbo %.0f°"
 msgstr "From your station: %.0f km, bearing %.0f°"
 
-#: src/escuchaspag.c:150
+#: src/escuchaspag.c:231
 msgid "Señal estimada para esa hora: ninguna"
 msgstr "Estimated signal for that time: none"
 
-#: src/escuchaspag.c:151
+#: src/escuchaspag.c:232
 #, c-format
 msgid "Señal estimada para esa hora: %.0f dB sobre el ruido"
 msgstr "Estimated signal for that time: %.0f dB above the noise"
 
-#: src/escuchaspag.c:174
+#: src/escuchaspag.c:256
 msgid "Elegí una de la lista para anotar cómo se oyó."
 msgstr "Choose one from the list to note how you heard it."
 
-#: src/escuchaspag.c:174
+#: src/escuchaspag.c:256
 msgid ""
-"Marcá emisoras en «Onda corta»: aparecen acá, aunque sean de bandas "
-"distintas.\n"
+"Marcá emisoras en «Onda corta»: aparecen acá, aunque sean de bandas distintas.\n"
 "Las de otros días están en las tarjetas de la izquierda."
 msgstr ""
 "Mark stations in “Shortwave”: they appear here, even from different bands.\n"
 "Those from other days are in the cards on the left."
 
-#: src/escuchaspag.c:248 src/eventospag.c:79
+#: src/escuchaspag.c:330 src/eventospag.c:81
 msgid "ahora"
 msgstr "now"
 
-#: src/escuchaspag.c:248
+#: src/escuchaspag.c:330
 msgid "no"
 msgstr "no"
 
-#: src/escuchaspag.c:248
+#: src/escuchaspag.c:330
 msgid "dudosa"
 msgstr "uncertain"
 
-#: src/escuchaspag.c:255
+#: src/escuchaspag.c:337
 msgid "Oída"
 msgstr "Heard"
 
-#: src/escuchaspag.c:255
+#: src/escuchaspag.c:337
 msgid "No oída"
 msgstr "Not heard"
 
-#: src/escuchaspag.c:291
+#: src/escuchaspag.c:373
 #, c-format
 msgid "%s, %g kHz: en «Mis estaciones»."
 msgstr "%s, %g kHz: in “My stations”."
 
-#: src/escuchaspag.c:300
+#: src/escuchaspag.c:382
 msgid "Sin marca, pero sigue en la tarjeta de hoy, porque tiene algo anotado."
 msgstr "Unmarked, but it stays in today’s card, because you noted something."
 
-#: src/escuchaspag.c:454
+#: src/escuchaspag.c:572
 msgid "¿Quitar esta emisora de la tarjeta, con lo que anotaste?"
 msgstr "Remove this station from the card, with what you noted?"
 
-#: src/escuchaspag.c:465
+#: src/escuchaspag.c:583
 #, c-format
 msgid "¿Borrar la tarjeta del %.2s/%.2s/%.4s, con todo lo anotado?"
 msgstr "Delete the card of %.2s/%.2s/%.4s, with everything noted?"
 
-#: src/escuchaspag.c:507
+#: src/escuchaspag.c:625
 msgid "_Borrar la tarjeta…"
 msgstr "_Delete the card…"
 
-#: src/escuchaspag.c:526 src/ondacorta.c:942
+#: src/escuchaspag.c:644 src/ondacorta.c:969
 msgid "Emisora"
 msgstr "Station"
 
-#: src/escuchaspag.c:526 src/i18n.c:129 src/ondacorta.c:942
+#: src/escuchaspag.c:644 src/i18n.c:129 src/ondacorta.c:969
 msgid "Idioma"
 msgstr "Language"
 
-#: src/escuchaspag.c:526 src/ondacorta.c:942
+#: src/escuchaspag.c:644 src/ondacorta.c:969
 msgid "Horas UTC"
 msgstr "Hours UTC"
 
-#: src/escuchaspag.c:526
+#: src/escuchaspag.c:644
 msgid "Al aire"
 msgstr "On air"
 
-#: src/escuchaspag.c:526 src/ondacorta.c:943
+#: src/escuchaspag.c:644 src/ondacorta.c:970
 msgid "Transmisor"
 msgstr "Transmitter"
 
-#: src/escuchaspag.c:526 src/ondacorta.c:943
+#: src/escuchaspag.c:644 src/ondacorta.c:970
 msgid "Rumbo"
 msgstr "Bearing"
 
-#: src/escuchaspag.c:527 src/ondacorta.c:944
+#: src/escuchaspag.c:645 src/ondacorta.c:971
 msgid "Señal"
 msgstr "Signal"
 
-#: src/escuchaspag.c:527
+#: src/escuchaspag.c:645
 msgid "Recepción"
 msgstr "Reception"
 
-#: src/escuchaspag.c:529 src/ondacorta.c:844
+#: src/escuchaspag.c:647 src/ondacorta.c:871
 msgid "_Señal:"
 msgstr "S_ignal:"
 
-#: src/escuchaspag.c:529
+#: src/escuchaspag.c:647
 msgid "_Interferencia:"
 msgstr "_Interference:"
 
-#: src/escuchaspag.c:529
+#: src/escuchaspag.c:647
 msgid "_Ruido:"
 msgstr "Noise:"
 
-#: src/escuchaspag.c:529
+#: src/escuchaspag.c:647
 msgid "Propa_gación:"
 msgstr "Propa_gation:"
 
-#: src/escuchaspag.c:529
+#: src/escuchaspag.c:647
 msgid "C_onjunto:"
 msgstr "_Overall:"
 
-#: src/escuchaspag.c:531 src/escuchaspag.c:533
+#: src/escuchaspag.c:649 src/escuchaspag.c:651
 msgid "Excelente"
 msgstr "Excellent"
 
-#: src/escuchaspag.c:531 src/escuchaspag.c:533 src/ondacorta.c:843
+#: src/escuchaspag.c:649 src/escuchaspag.c:651 src/ondacorta.c:870
 msgid "Buena"
 msgstr "Good"
 
-#: src/escuchaspag.c:531 src/escuchaspag.c:533
+#: src/escuchaspag.c:649 src/escuchaspag.c:651
 msgid "Aceptable"
 msgstr "Fair"
 
-#: src/escuchaspag.c:531 src/escuchaspag.c:533
+#: src/escuchaspag.c:649 src/escuchaspag.c:651
 msgid "Mediocre"
 msgstr "Poor"
 
-#: src/escuchaspag.c:531
+#: src/escuchaspag.c:649
 msgid "Apenas audible"
 msgstr "Barely audible"
 
-#: src/escuchaspag.c:531
+#: src/escuchaspag.c:649
 msgid "Nula"
 msgstr "Nil"
 
-#: src/escuchaspag.c:531
+#: src/escuchaspag.c:649
 msgid "Ligera"
 msgstr "Slight"
 
-#: src/escuchaspag.c:531
+#: src/escuchaspag.c:649
 msgid "Moderada"
 msgstr "Moderate"
 
-#: src/escuchaspag.c:531
+#: src/escuchaspag.c:649
 msgid "Intensa"
 msgstr "Severe"
 
-#: src/escuchaspag.c:531
+#: src/escuchaspag.c:649
 msgid "Muy intensa"
 msgstr "Extreme"
 
-#: src/escuchaspag.c:532
+#: src/escuchaspag.c:650
 msgid "Nulo"
 msgstr "Nil"
 
-#: src/escuchaspag.c:532
+#: src/escuchaspag.c:650
 msgid "Ligero"
 msgstr "Slight"
 
-#: src/escuchaspag.c:532
+#: src/escuchaspag.c:650
 msgid "Moderado"
 msgstr "Moderate"
 
-#: src/escuchaspag.c:532
+#: src/escuchaspag.c:650
 msgid "Intenso"
 msgstr "Severe"
 
-#: src/escuchaspag.c:532
+#: src/escuchaspag.c:650
 msgid "Muy intenso"
 msgstr "Extreme"
 
-#: src/escuchaspag.c:532
+#: src/escuchaspag.c:650
 msgid "Sin perturbaciones"
 msgstr "Nil"
 
-#: src/escuchaspag.c:532
+#: src/escuchaspag.c:650
 msgid "Ligeras"
 msgstr "Slight"
 
-#: src/escuchaspag.c:532
+#: src/escuchaspag.c:650
 msgid "Moderadas"
 msgstr "Moderate"
 
-#: src/escuchaspag.c:532
+#: src/escuchaspag.c:650
 msgid "Intensas"
 msgstr "Severe"
 
-#: src/escuchaspag.c:532
+#: src/escuchaspag.c:650
 msgid "Muy intensas"
 msgstr "Extreme"
 
-#: src/escuchaspag.c:533
+#: src/escuchaspag.c:651
 msgid "Inutilizable"
 msgstr "Unusable"
 
-#: src/escuchaspag.c:561
+#: src/escuchaspag.c:679
 msgid ""
 "La estimada: para ahora, o para la hora anotada. Se puede comparar con lo "
 "que oíste"
@@ -1842,230 +1862,238 @@ msgstr ""
 "The estimate: for now, or for the time you noted. You can compare it with "
 "what you heard"
 
-#: src/escuchaspag.c:562
+#: src/escuchaspag.c:680
 msgid "La hora UTC y el reporte SINPO"
 msgstr "The UTC time and the SINPO report"
 
-#: src/escuchaspag.c:582
+#: src/escuchaspag.c:693
+msgid ""
+"Las de esta tarjeta. A la derecha, el mundo desde tu estación: la línea "
+"muestra hacia dónde apuntar. Un clic elige"
+msgstr ""
+"The ones on this card. On the right, the world from your station: the line "
+"shows where to point. A click selects"
+
+#: src/escuchaspag.c:714
 msgid "Sin anotar"
 msgstr "Not noted"
 
-#: src/escuchaspag.c:582
+#: src/escuchaspag.c:714
 msgid "La oí"
 msgstr "Heard it"
 
-#: src/escuchaspag.c:582
+#: src/escuchaspag.c:714
 msgid "No se oyó"
 msgstr "Not heard"
 
-#: src/escuchaspag.c:589
+#: src/escuchaspag.c:721
 msgid ""
 "La buscaste y no estaba. También sirve: dice si la señal estimada acierta"
 msgstr ""
 "You looked for it and it was not there. It is useful too: it shows whether "
 "the estimated signal is right"
 
-#: src/escuchaspag.c:608
+#: src/escuchaspag.c:741
 msgid "sin evaluar"
 msgstr "not rated"
 
-#: src/escuchaspag.c:629
+#: src/escuchaspag.c:761
 msgid "Quitar"
 msgstr "Remove"
 
-#: src/escuchaspag.c:630
+#: src/escuchaspag.c:762
 msgid "Sacar esta emisora de la tarjeta"
 msgstr "Take this station off the card"
 
-#: src/escuchaspag.c:637
+#: src/escuchaspag.c:768
 #, c-format
 msgid ""
-"Había %d escuchas cortadas en el registro. Quedó una copia en escuchas.adi."
-"incompleto"
+"Había %d escuchas cortadas en el registro. Quedó una copia en "
+"escuchas.adi.incompleto"
 msgstr ""
-"There were %d truncated entries in the log. A copy was kept in escuchas.adi."
-"incompleto"
+"There were %d truncated entries in the log. A copy was kept in "
+"escuchas.adi.incompleto"
 
-#: src/eventospag.c:29
+#: src/eventospag.c:31
 msgid "Día Mundial de la Radio"
 msgstr "World Radio Day"
 
-#: src/eventospag.c:29
+#: src/eventospag.c:31
 msgid "Día Mundial del Radioaficionado"
 msgstr "World Amateur Radio Day"
 
-#: src/eventospag.c:29
+#: src/eventospag.c:31
 msgid "Fin de semana de los faros (ILLW)"
 msgstr "Lighthouse and Lightship Weekend (ILLW)"
 
-#: src/eventospag.c:29
+#: src/eventospag.c:31
 msgid "JOTA-JOTI, los scouts en el aire"
 msgstr "JOTA-JOTI, Scouts on the air"
 
-#: src/eventospag.c:30
+#: src/eventospag.c:32
 msgid "Onda corta: empieza la temporada A"
 msgstr "Shortwave: the A season starts"
 
-#: src/eventospag.c:30
+#: src/eventospag.c:32
 msgid "Onda corta: empieza la temporada B"
 msgstr "Shortwave: the B season starts"
 
-#: src/eventospag.c:30
+#: src/eventospag.c:32
 msgid "Solo con Estados Unidos y Canadá"
 msgstr "Only with the United States and Canada"
 
-#: src/eventospag.c:30
+#: src/eventospag.c:32
 msgid "Entre Europa y el resto del mundo"
 msgstr "Between Europe and the rest of the world"
 
-#: src/eventospag.c:34
+#: src/eventospag.c:36
 msgid "dom"
 msgstr "Sun"
 
-#: src/eventospag.c:34
+#: src/eventospag.c:36
 msgid "lun"
 msgstr "Mon"
 
-#: src/eventospag.c:34
+#: src/eventospag.c:36
 msgid "mar"
 msgstr "Tue"
 
-#: src/eventospag.c:34
+#: src/eventospag.c:36
 msgid "mié"
 msgstr "Wed"
 
-#: src/eventospag.c:34
+#: src/eventospag.c:36
 msgid "jue"
 msgstr "Thu"
 
-#: src/eventospag.c:34
+#: src/eventospag.c:36
 msgid "vie"
 msgstr "Fri"
 
-#: src/eventospag.c:34
+#: src/eventospag.c:36
 msgid "sáb"
 msgstr "Sat"
 
-#: src/eventospag.c:80
+#: src/eventospag.c:82
 msgid "hoy"
 msgstr "today"
 
-#: src/eventospag.c:81
+#: src/eventospag.c:83
 msgid "mañana"
 msgstr "tomorrow"
 
-#: src/eventospag.c:81
+#: src/eventospag.c:83
 #, c-format
 msgid "en %d días"
 msgstr "in %d days"
 
 #: src/eventospag.c:86
-msgid "último"
-msgstr "last"
-
-#: src/eventospag.c:86
-msgid "primer"
-msgstr "first"
-
-#: src/eventospag.c:86
-msgid "segundo"
-msgstr "second"
-
-#: src/eventospag.c:86
-msgid "tercer"
-msgstr "third"
-
-#: src/eventospag.c:86
-msgid "cuarto"
-msgstr "fourth"
-
-#: src/eventospag.c:87
 msgid "enero"
 msgstr "January"
 
-#: src/eventospag.c:87
+#: src/eventospag.c:86
 msgid "febrero"
 msgstr "February"
 
-#: src/eventospag.c:87
+#: src/eventospag.c:86
 msgid "marzo"
 msgstr "March"
 
-#: src/eventospag.c:87
+#: src/eventospag.c:86
 msgid "abril"
 msgstr "April"
 
-#: src/eventospag.c:87
+#: src/eventospag.c:86
 msgid "mayo"
 msgstr "May"
 
-#: src/eventospag.c:87
+#: src/eventospag.c:86
 msgid "junio"
 msgstr "June"
 
-#: src/eventospag.c:87
+#: src/eventospag.c:86
 msgid "julio"
 msgstr "July"
 
-#: src/eventospag.c:87
+#: src/eventospag.c:86
 msgid "agosto"
 msgstr "August"
 
-#: src/eventospag.c:87
+#: src/eventospag.c:86
 msgid "setiembre"
 msgstr "September"
 
-#: src/eventospag.c:87
+#: src/eventospag.c:86
 msgid "octubre"
 msgstr "October"
 
-#: src/eventospag.c:87
+#: src/eventospag.c:86
 msgid "noviembre"
 msgstr "November"
 
-#: src/eventospag.c:87
+#: src/eventospag.c:86
 msgid "diciembre"
 msgstr "December"
 
-#: src/eventospag.c:89
+#: src/eventospag.c:90
+msgid "último"
+msgstr "last"
+
+#: src/eventospag.c:90
+msgid "primer"
+msgstr "first"
+
+#: src/eventospag.c:90
+msgid "segundo"
+msgstr "second"
+
+#: src/eventospag.c:90
+msgid "tercer"
+msgstr "third"
+
+#: src/eventospag.c:90
+msgid "cuarto"
+msgstr "fourth"
+
+#: src/eventospag.c:92
 #, c-format
 msgid "Todos los años, el %d de %s"
 msgstr "Every year, on %d %s"
 
-#: src/eventospag.c:91
+#: src/eventospag.c:94
 #, c-format
 msgid "Todos los años, el %s domingo de %s"
 msgstr "Every year, on the %s Sunday of %s"
 
-#: src/eventospag.c:92
+#: src/eventospag.c:95
 #, c-format
 msgid "Todos los años, el %s fin de semana de %s"
 msgstr "Every year, on the %s weekend of %s"
 
-#: src/eventospag.c:93
+#: src/eventospag.c:96
 #, c-format
 msgid "Todos los años, el %s fin de semana completo de %s"
 msgstr "Every year, on the %s full weekend of %s"
 
-#: src/eventospag.c:99
+#: src/eventospag.c:103
 msgid "Elegí un evento de la lista."
 msgstr "Choose an event from the list."
 
-#: src/eventospag.c:107
+#: src/eventospag.c:111
 #, c-format
 msgid "Organiza: %s"
 msgstr "Organised by: %s"
 
-#: src/eventospag.c:109
+#: src/eventospag.c:113
 #, c-format
 msgid "Hora de esta PC: %s"
 msgstr "This computer’s time: %s"
 
-#: src/eventospag.c:115
+#: src/eventospag.c:119
 msgid "Nunca el 1: en ese caso, el siguiente"
 msgstr "Never on the 1st: in that case, the next one"
 
-#: src/eventospag.c:116
+#: src/eventospag.c:120
 msgid ""
 "A confirmar: el mes empieza en domingo, y el organizador no dice si ese fin "
 "de semana cuenta"
@@ -2073,51 +2101,67 @@ msgstr ""
 "To be confirmed: the month starts on a Sunday, and the organiser does not "
 "say whether that weekend counts"
 
-#: src/eventospag.c:172
+#: src/eventospag.c:324
 msgid "Cuándo (hora de esta PC)"
 msgstr "When (this computer’s time)"
 
-#: src/eventospag.c:172
+#: src/eventospag.c:324
 msgid "Evento"
 msgstr "Event"
 
-#: src/eventospag.c:172
+#: src/eventospag.c:324
 msgid "Organiza"
 msgstr "Organiser"
 
-#: src/eventospag.c:172
+#: src/eventospag.c:324
 msgid "Modos"
 msgstr "Modes"
 
-#: src/eventospag.c:172
+#: src/eventospag.c:324
 msgid "Faltan"
 msgstr "Starts"
 
-#: src/eventospag.c:173 src/ondacorta.c:95 src/ondacorta.c:835
+#: src/eventospag.c:325 src/ondacorta.c:99 src/ondacorta.c:862
 msgid "Todos"
 msgstr "All"
 
-#: src/eventospag.c:173
+#: src/eventospag.c:325
 msgid "Concursos"
 msgstr "Contests"
 
-#: src/eventospag.c:173
+#: src/eventospag.c:325
 msgid "Actividades y fechas"
 msgstr "Activities and dates"
 
-#: src/eventospag.c:174
+#: src/eventospag.c:326
 msgid "_Mostrar:"
 msgstr "S_how:"
 
-#: src/eventospag.c:213
+#: src/eventospag.c:335
+msgid "_Lista"
+msgstr "_List"
+
+#: src/eventospag.c:335
+msgid "_Tablero"
+msgstr "_Board"
+
+#: src/eventospag.c:338
+msgid ""
+"Una columna por mes. Un clic muestra los detalles; doble clic abre las "
+"reglas"
+msgstr ""
+"One column per month. A click shows the details; a double click opens the "
+"rules"
+
+#: src/eventospag.c:388
 msgid "Ver las reglas"
 msgstr "See the rules"
 
-#: src/eventospag.c:214
+#: src/eventospag.c:389
 msgid "Abre la página del organizador en el navegador"
 msgstr "Opens the organiser’s page in the browser"
 
-#: src/eventospag.c:220
+#: src/eventospag.c:395
 msgid ""
 "Fechas calculadas con la regla de cada organizador, leída el 26/12/2026. "
 "Antes de participar, mirá si cambió."
@@ -2139,8 +2183,8 @@ msgstr ""
 
 #: src/i18n.c:111
 msgid ""
-"El idioma nuevo se verá al volver a abrir las aplicaciones de Sculptor Astro "
-"Soft."
+"El idioma nuevo se verá al volver a abrir las aplicaciones de Sculptor Astro"
+" Soft."
 msgstr ""
 "The new language will show when the Sculptor Astro Soft applications are "
 "opened again."
@@ -2156,22 +2200,6 @@ msgstr "_OK"
 #: src/mapadx.c:239
 msgid "Poné las coordenadas de tu estación: el mapa va centrado en ella."
 msgstr "Enter your station's coordinates: the map is centred on it."
-
-#: src/mapadx.c:315
-msgid "N"
-msgstr "N"
-
-#: src/mapadx.c:315
-msgid "E"
-msgstr "E"
-
-#: src/mapadx.c:315
-msgid "S"
-msgstr "S"
-
-#: src/mapadx.c:315
-msgid "O"
-msgstr "W"
 
 #: src/mapadx.c:348
 msgid "Es de día"
@@ -2314,7 +2342,7 @@ msgstr "Downloaded on %s."
 msgid "Se bajan directo de cada sitio, solo cuando lo pedís."
 msgstr "Downloaded straight from each site, only when you ask."
 
-#: src/noticiaspag.c:228 src/ondacorta.c:656
+#: src/noticiaspag.c:228 src/ondacorta.c:647
 #, c-format
 msgid "No se pudo con: %s."
 msgstr "Failed: %s."
@@ -2401,71 +2429,71 @@ msgstr "The whole article, on its site (Enter or double click in the list)"
 msgid "Abre el audio en el navegador"
 msgstr "Opens the audio in the browser"
 
-#: src/ondacorta.c:149
+#: src/ondacorta.c:154
 msgid "demasiado débil"
 msgstr "too weak"
 
-#: src/ondacorta.c:149
+#: src/ondacorta.c:154
 msgid "apenas utilizable"
 msgstr "just usable"
 
-#: src/ondacorta.c:149
+#: src/ondacorta.c:154
 msgid "aceptable"
 msgstr "fair"
 
-#: src/ondacorta.c:149
+#: src/ondacorta.c:154
 msgid "buena"
 msgstr "good"
 
-#: src/ondacorta.c:264
+#: src/ondacorta.c:269
 msgid "lu"
 msgstr "Mo"
 
-#: src/ondacorta.c:264
+#: src/ondacorta.c:269
 msgid "ma"
 msgstr "Tu"
 
-#: src/ondacorta.c:264
+#: src/ondacorta.c:269
 msgid "mi"
 msgstr "We"
 
-#: src/ondacorta.c:264
+#: src/ondacorta.c:269
 msgid "ju"
 msgstr "Th"
 
-#: src/ondacorta.c:264
+#: src/ondacorta.c:269
 msgid "vi"
 msgstr "Fr"
 
-#: src/ondacorta.c:264
+#: src/ondacorta.c:269
 msgid "sá"
 msgstr "Sa"
 
-#: src/ondacorta.c:264
+#: src/ondacorta.c:269
 msgid "do"
 msgstr "Su"
 
-#: src/ondacorta.c:265
+#: src/ondacorta.c:270
 msgid "irregular"
 msgstr "irregular"
 
-#: src/ondacorta.c:265
+#: src/ondacorta.c:270
 msgid "alternativa"
 msgstr "alternative"
 
-#: src/ondacorta.c:265
+#: src/ondacorta.c:270
 msgid "a confirmar"
 msgstr "tentative"
 
-#: src/ondacorta.c:265
+#: src/ondacorta.c:270
 msgid "a prueba"
 msgstr "test"
 
-#: src/ondacorta.c:286
+#: src/ondacorta.c:291
 msgid "varios idiomas"
 msgstr "several languages"
 
-#: src/ondacorta.c:308
+#: src/ondacorta.c:313
 #, c-format
 msgid ""
 "%d emisiones. Otras %d no se muestran: falta un dato para estimar su señal."
@@ -2473,21 +2501,31 @@ msgstr ""
 "%d broadcasts. Another %d are not shown: data is missing to estimate their "
 "signal."
 
-#: src/ondacorta.c:309
+#: src/ondacorta.c:314
 #, c-format
 msgid "%d emisiones, %d dudosas (?)"
 msgstr "%d broadcasts, %d uncertain (?)"
 
-#: src/ondacorta.c:310
+#: src/ondacorta.c:315
 #, c-format
 msgid "%d emisiones"
 msgstr "%d broadcasts"
 
-#: src/ondacorta.c:357
+#: src/ondacorta.c:362
 msgid "Calculando la señal…"
 msgstr "Calculating the signal…"
 
-#: src/ondacorta.c:419
+#: src/ondacorta.c:444
+#, c-format
+msgid "Otras emisiones de %s: %d"
+msgstr "Other broadcasts of %s: %d"
+
+#: src/ondacorta.c:444
+#, c-format
+msgid "%s no tiene otras emisiones en el horario."
+msgstr "%s has no other broadcasts in the schedule."
+
+#: src/ondacorta.c:458
 msgid ""
 "Apretá «Actualizar» para bajar los horarios de esta temporada. Son unos 800 "
 "kB, y después sirven sin conexión."
@@ -2495,131 +2533,135 @@ msgstr ""
 "Press “Update” to download this season’s schedules. They are about 800 kB "
 "and then work offline."
 
-#: src/ondacorta.c:419
+#: src/ondacorta.c:458
 msgid "Elegí una emisora de la lista, o un transmisor del mapa."
 msgstr "Choose a station from the list, or a transmitter on the map."
 
-#: src/ondacorta.c:436
+#: src/ondacorta.c:475
 msgid "No se sabe desde dónde transmite."
 msgstr "The transmitter site is not known."
 
-#: src/ondacorta.c:440
+#: src/ondacorta.c:479
 #, c-format
 msgid "La antena apunta a %.0f° de tu rumbo"
 msgstr "The antenna points %.0f° away from you"
 
-#: src/ondacorta.c:444
+#: src/ondacorta.c:483
 msgid "No se sabe la potencia: no se estima la señal."
 msgstr "The power is not known: no signal estimate."
 
-#: src/ondacorta.c:445
+#: src/ondacorta.c:484
 msgid "Señal estimada: ninguna."
 msgstr "Estimated signal: none."
 
-#: src/ondacorta.c:446
+#: src/ondacorta.c:485
 #, c-format
 msgid "Señal estimada: %.0f dB sobre el ruido, %s"
 msgstr "Estimated signal: %.0f dB above the noise, %s"
 
-#: src/ondacorta.c:447
+#: src/ondacorta.c:486
 #, c-format
 msgid "MUF: %.1f MHz a las %02d UTC"
 msgstr "MUF: %.1f MHz at %02d UTC"
 
-#: src/ondacorta.c:448
+#: src/ondacorta.c:487
 msgid ""
 "Para estimar la señal, apretá «Actualizar»: falta el pronóstico de manchas "
 "solares."
 msgstr ""
 "To estimate the signal, press “Update”: the sunspot forecast is missing."
 
-#: src/ondacorta.c:450
+#: src/ondacorta.c:489
 #, c-format
 msgid "Última escucha anotada en EiBi: %02d/%d"
 msgstr "Last logged in EiBi: %02d/%d"
 
-#: src/ondacorta.c:451
+#: src/ondacorta.c:490
 msgid "EiBi; la potencia, del HFCC"
 msgstr "EiBi; power from HFCC"
 
-#: src/ondacorta.c:621
+#: src/ondacorta.c:612
 #, c-format
 msgid "Temporada %c%s, bajada el %s."
 msgstr "Season %c%s, downloaded on %s."
 
-#: src/ondacorta.c:622
+#: src/ondacorta.c:613
 msgid "Se bajan directo de EiBi, del HFCC y de NOAA, solo cuando lo pedís."
 msgstr "Downloaded straight from EiBi, HFCC and NOAA, only when you ask."
 
-#: src/ondacorta.c:671
+#: src/ondacorta.c:662
 msgid "Bajando los horarios…"
 msgstr "Downloading the schedules…"
 
-#: src/ondacorta.c:770 src/ondacorta.c:838
+#: src/ondacorta.c:726
+msgid "Esa emisión hoy no sale."
+msgstr "That broadcast is not on air today."
+
+#: src/ondacorta.c:797 src/ondacorta.c:865
 msgid "Todas"
 msgstr "All"
 
-#: src/ondacorta.c:773
+#: src/ondacorta.c:800
 msgid "Toda la onda corta (2300–30000)"
 msgstr "All shortwave (2300–30000)"
 
-#: src/ondacorta.c:812
+#: src/ondacorta.c:839
 msgid "Buscar"
 msgstr "Search"
 
-#: src/ondacorta.c:812
+#: src/ondacorta.c:839
 msgid "_Limpiar"
 msgstr "C_lear"
 
-#: src/ondacorta.c:822
+#: src/ondacorta.c:849
 msgid "_Cuándo:"
 msgstr "_When:"
 
-#: src/ondacorta.c:824
+#: src/ondacorta.c:851
 msgid "Hoy, a esta hora:"
 msgstr "Today, at this time:"
 
-#: src/ondacorta.c:825
+#: src/ondacorta.c:852
 msgid "Hoy, a cualquier hora"
 msgstr "Today, at any time"
 
-#: src/ondacorta.c:831
+#: src/ondacorta.c:858
 msgid "E_misora:"
 msgstr "S_tation:"
 
-#: src/ondacorta.c:833
+#: src/ondacorta.c:860
 msgid "Parte del nombre, del lugar o del país del transmisor"
 msgstr "Part of the name, or of the transmitter’s site or country"
 
-#: src/ondacorta.c:834
+#: src/ondacorta.c:861
 msgid "_Idioma:"
 msgstr "_Language:"
 
-#: src/ondacorta.c:837
+#: src/ondacorta.c:864
 msgid "_Banda:"
 msgstr "_Band:"
 
-#: src/ondacorta.c:840
+#: src/ondacorta.c:867
 msgid "C_erca de (kHz):"
 msgstr "_Near (kHz):"
 
-#: src/ondacorta.c:842
+#: src/ondacorta.c:869
 msgid "Lo que marca tu radio: busca 5 kHz para cada lado"
 msgstr "What your radio shows: it searches 5 kHz either side"
 
-#: src/ondacorta.c:843
+#: src/ondacorta.c:870
 msgid "Cualquiera"
 msgstr "Any"
 
-#: src/ondacorta.c:843
+#: src/ondacorta.c:870
 msgid "Apenas utilizable o mejor"
 msgstr "Just usable or better"
 
-#: src/ondacorta.c:843
+#: src/ondacorta.c:870
 msgid "Aceptable o mejor"
 msgstr "Fair or better"
 
-#: src/ondacorta.c:848
+#: src/ondacorta.c:875
 msgid ""
 "Según la señal estimada: una, dos o tres barras. Hace falta tu estación en "
 "el mapa y mirar una hora sola"
@@ -2627,73 +2669,95 @@ msgstr ""
 "By estimated signal: one, two or three bars. It needs your station’s "
 "position and a single time"
 
-#: src/ondacorta.c:851
+#: src/ondacorta.c:878
 msgid "Ciudad"
 msgstr "City"
 
-#: src/ondacorta.c:851
+#: src/ondacorta.c:878
 msgid "Residencial"
 msgstr "Residential"
 
-#: src/ondacorta.c:851
+#: src/ondacorta.c:878
 msgid "Rural"
 msgstr "Rural"
 
-#: src/ondacorta.c:851
+#: src/ondacorta.c:878
 msgid "Rural tranquilo"
 msgstr "Quiet rural"
 
-#: src/ondacorta.c:852
+#: src/ondacorta.c:879
 msgid "_Ruido del lugar:"
 msgstr "L_ocal noise:"
 
-#: src/ondacorta.c:855
+#: src/ondacorta.c:882
 msgid "El ruido eléctrico donde escuchás, para estimar la señal"
 msgstr "The electrical noise where you listen, to estimate the signal"
 
-#: src/ondacorta.c:942
+#: src/ondacorta.c:969
 msgid "Días"
 msgstr "Days"
 
-#: src/ondacorta.c:948
+#: src/ondacorta.c:975
 msgid "Bajar los horarios de EiBi y del HFCC (R)"
 msgstr "Download the EiBi and HFCC schedules (R)"
 
-#: src/ondacorta.c:967
+#: src/ondacorta.c:994
 msgid ""
 "Las marcadas van a «Mis estaciones» (la barra espaciadora marca la elegida)"
-msgstr "Marked ones go to “My stations” (the space bar marks the selected one)"
-
-#: src/ondacorta.c:989
-msgid ""
-"dB sobre el ruido, estimados con la Recomendación UIT-R P.533: la mitad de "
-"los días del mes es mejor y la mitad, peor. No cuenta lo que gana la antena "
-"de la emisora.\n"
-"\n"
-"Las barras siguen la Recomendación UIT-R F.339, para voz en AM con "
-"desvanecimiento: una, apenas utilizable; dos, aceptable; tres, buena"
 msgstr ""
-"dB above the noise, estimated with Recommendation ITU-R P.533: half the days "
-"of the month are better and half are worse. It does not count the gain of "
-"the station’s antenna.\n"
-"\n"
-"The bars follow Recommendation ITU-R F.339, for AM voice with fading: one, "
-"just usable; two, fair; three, good"
+"Marked ones go to “My stations” (the space bar marks the selected one)"
 
-#: src/ondacorta.c:1004
+#: src/ondacorta.c:1016
+msgid ""
+"dB sobre el ruido, estimados con la Recomendación UIT-R P.533: la mitad de los días del mes es mejor y la mitad, peor. No cuenta lo que gana la antena de la emisora.\n"
+"\n"
+"Las barras siguen la Recomendación UIT-R F.339, para voz en AM con desvanecimiento: una, apenas utilizable; dos, aceptable; tres, buena"
+msgstr ""
+"dB above the noise, estimated with Recommendation ITU-R P.533: half the days of the month are better and half are worse. It does not count the gain of the station’s antenna.\n"
+"\n"
+"The bars follow Recommendation ITU-R F.339, for AM voice with fading: one, just usable; two, fair; three, good"
+
+#: src/ondacorta.c:1031
 msgid "An_otar la escucha…"
 msgstr "L_og this station…"
 
-#: src/ondacorta.c:1005
-msgid "La marca y la abre en «Mis estaciones» (Enter o doble clic en la lista)"
+#: src/ondacorta.c:1032
+msgid ""
+"La marca y la abre en «Mis estaciones» (Enter o doble clic en la lista)"
 msgstr ""
 "Marks it and opens it in “My stations” (Enter or double click in the list)"
 
-#: src/ondacorta.c:1014
+#: src/ondacorta.c:1052
+msgid ""
+"En negrita, las que están al aire. Un clic va a esa emisión. Horas en UTC"
+msgstr "In bold, those on air. A click goes to that broadcast. Times in UTC"
+
+#: src/ondacorta.c:1057
+msgid "Buscar su web"
+msgstr "Find its website"
+
+#: src/ondacorta.c:1058
+msgid ""
+"Busca la emisora por su nombre en DuckDuckGo, en el navegador: los horarios "
+"no traen su dirección"
+msgstr ""
+"Searches for the station by name on DuckDuckGo, in the browser: the "
+"schedules do not include its address"
+
+#: src/ondacorta.c:1060
+msgid "El horario"
+msgstr "The schedule"
+
+#: src/ondacorta.c:1061
+msgid ""
+"Abre en el navegador la página de donde sale este horario: EiBi o el HFCC"
+msgstr "Opens in the browser the page this schedule comes from: EiBi or HFCC"
+
+#: src/ondacorta.c:1075
 msgid "Los transmisores de la lista. Un clic elige el más cercano"
 msgstr "The transmitters in the list. A click picks the nearest one"
 
-#: src/ondacorta.c:1024
+#: src/ondacorta.c:1086
 msgid ""
 "Según el horario. La señal es una estimación para el mes, no lo que pasa "
 "hoy, y no cuenta la antena de la emisora."
@@ -2976,8 +3040,8 @@ msgstr ""
 
 #: src/vista.c:346
 msgid ""
-"De 7200 a 7300 kHz, en las regiones 1 y 3 es de radiodifusión: se pueden oír "
-"emisoras de esos lugares."
+"De 7200 a 7300 kHz, en las regiones 1 y 3 es de radiodifusión: se pueden oír"
+" emisoras de esos lugares."
 msgstr ""
 "From 7200 to 7300 kHz, Regions 1 and 3 use it for broadcasting: stations "
 "from there may be heard."

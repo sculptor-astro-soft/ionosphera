@@ -7,6 +7,7 @@
 #include "escuchaspag.h"
 #include "archivo.h"
 #include "i18n.h"
+#include "mundo.h"
 #include "ondacorta.h"
 #include "../core/escuchas.h"
 #include "../core/geo.h"
@@ -30,13 +31,13 @@ static struct {
     char       sesion[9];               /* el día de la tarjeta en curso; vacío hasta que se marca algo */
     double     ultimo;
     char       dia[9];                  /* la tarjeta abierta; vacío si ninguna */
-    int        cual;                    /* índice en r; −1 si no hay */
+    int        cual, sobre;             /* índices en r: la elegida y la que está bajo el puntero; −1 si no hay */
     int        llenando;
     guint      por_escribir;
     const char *error;
     GtkListStore *md, *mt;
-    GtkWidget *dias, *borrar, *titulo, *tabla, *abajo, *vacio, *datos, *estado[3], *hora, *ahora, *sinpo[5], *notas, *aviso, *quitar;
-} E = { .cual = -1 };
+    GtkWidget *dias, *borrar, *titulo, *tabla, *abajo, *vacio, *datos, *estado[3], *hora, *ahora, *sinpo[5], *notas, *aviso, *quitar, *mapas;
+} E = { .cual = -1, .sobre = -1 };
 
 /* ---- los días ---- */
 
@@ -115,6 +116,86 @@ static void llenar_dias(void)
     E.llenando--;
 }
 
+/* ---- los mapas: el planisferio y, al lado, el mundo desde la estación, para saber hacia dónde apuntar ---- */
+
+static int donde(const Contacto *c, double *la, double *lo)
+{
+    *la = escucha_numero(c, ESC_LAT);
+    *lo = escucha_numero(c, ESC_LON);
+    return isfinite(*la) && isfinite(*lo);
+}
+static int en_el_mapa(int k) { return k >= 0 && k < E.r.n && *E.dia && !strcmp(contacto_dar(&E.r.v[k], ESC_DIA), E.dia); }
+
+static Marco planisferio(double *cx, double *cy, double *radio)
+{
+    double an = E.mapas->allocation.width, al = E.mapas->allocation.height - 4, w = MIN(al * 2, an - al - 14);
+    Marco m = { 0, 2, w, w / 2 };
+    *radio = al / 2 - 13;                               /* lugar para las letras */
+    *cx = m.w + 14 + al / 2;
+    *cy = 2 + al / 2;
+    return m;
+}
+
+static void letra(cairo_t *cr, const char *t, double x, double y, double ax, double ay)
+{
+    PangoLayout *l = gtk_widget_create_pango_layout(E.mapas, NULL);
+    int w, h;
+    char *s = g_markup_printf_escaped("<small>%s</small>", t);
+    pango_layout_set_markup(l, s, -1);
+    g_free(s);
+    pango_layout_get_pixel_size(l, &w, &h);
+    cairo_move_to(cr, floor(x - w * ax), floor(y - h * ay));
+    gdk_cairo_set_source_color(cr, &E.mapas->style->fg[GTK_STATE_NORMAL]);
+    pango_cairo_show_layout(cr, l);
+    cairo_new_path(cr);
+    g_object_unref(l);
+}
+
+static gboolean al_dibujar(GtkWidget *w, GdkEventExpose *ev, gpointer nada)
+{
+    cairo_t *cr = gdk_cairo_create(w->window);
+    const Estacion *e = ajustes_estacion(&E.a->aj);
+    double cx, cy, ra, la, lo, x, y;
+    Marco m = planisferio(&cx, &cy, &ra);
+    int con = e && isfinite(e->lat) && isfinite(e->lon), sobre = en_el_mapa(E.sobre) && E.sobre != E.cual ? E.sobre : -1;
+    gdk_cairo_region(cr, ev->region);
+    cairo_clip(cr);
+    gdk_cairo_set_source_color(cr, &w->style->bg[GTK_STATE_NORMAL]);
+    cairo_paint(cr);
+    if (m.w < 60) { cairo_destroy(cr); return TRUE; }
+    mundo_fondo(cr, m, en_curso() ? (double)time(NULL) : NAN);
+    if (con) {
+        mundo_acimutal(cr, cx, cy, ra, e->lat, e->lon);
+        letra(cr, _("N"), cx, cy - ra - 1, 0.5, 1);
+        letra(cr, _("S"), cx, cy + ra + 1, 0.5, 0);
+        letra(cr, _("E"), cx + ra + 3, cy, 0, 0.5);
+        letra(cr, _("O"), cx - ra - 3, cy, 1, 0.5);
+        int k = sobre >= 0 ? sobre : en_el_mapa(E.cual) ? E.cual : -1;                  /* la que se recorre manda */
+        if (k >= 0 && donde(&E.r.v[k], &la, &lo)) {
+            double g = geo_rumbo(e->lat, e->lon, la, lo), a = g * G_PI / 180;
+            mundo_camino(cr, m, e->lat, e->lon, la, lo);
+            cairo_move_to(cr, cx, cy);
+            cairo_line_to(cr, cx + ra * sin(a), cy - ra * cos(a));
+            cairo_set_line_width(cr, 1.5);
+            cairo_set_source_rgb(cr, 0.10, 0.30, 0.85);
+            cairo_stroke(cr);
+            char b[16];
+            g_snprintf(b, sizeof b, "%.0f°", g >= 359.5 ? 0 : g);
+            letra(cr, b, cx + ra + 12, cy + ra + 12, 1, 1);
+        }
+    }
+    for (int paso = 0; paso < 3; paso++) for (int k = 0; k < E.r.n; k++) {
+        int que = k == E.cual ? 2 : k == sobre ? 1 : 0;                                   /* las resaltadas, encima */
+        if (que != paso || !en_el_mapa(k) || !donde(&E.r.v[k], &la, &lo)) continue;
+        Punto p = que == 2 ? PUNTO_ELEGIDO : que == 1 ? PUNTO_SOBRE : PUNTO_COMUN;
+        mundo_punto(cr, MUNDO_X(m, lo), MUNDO_Y(m, la), p);
+        if (con) { mundo_acimutal_punto(cx, cy, ra, e->lat, e->lon, la, lo, &x, &y); mundo_punto(cr, x, y, p); }
+    }
+    if (con) { mundo_punto(cr, MUNDO_X(m, e->lon), MUNDO_Y(m, e->lat), PUNTO_PROPIO); mundo_punto(cr, cx, cy, PUNTO_PROPIO); }
+    cairo_destroy(cr);
+    return TRUE;
+}
+
 /* ---- la ficha de abajo ---- */
 
 static const Contacto *este(void) { return E.cual >= 0 && E.cual < E.r.n ? &E.r.v[E.cual] : NULL; }
@@ -164,6 +245,7 @@ static void poner_hora_escrita(const Contacto *c)
 
 static void mostrar(void)
 {
+    gtk_widget_queue_draw(E.mapas);
     const Contacto *c = este();
     if (*E.dia) {
         char *t = g_strdup_printf("<big><b>%.2s/%.2s/%.4s</b></big>%s%s", E.dia + 6, E.dia + 4, E.dia, en_curso() ? "  · " : "", en_curso() ? _("esta sesión") : "");
@@ -172,7 +254,7 @@ static void mostrar(void)
     } else gtk_label_set_markup(GTK_LABEL(E.titulo), "");
     if (c) { gtk_widget_show(E.abajo); gtk_widget_hide(E.vacio); } else { gtk_widget_hide(E.abajo); gtk_widget_show(E.vacio); }
     gtk_label_set_text(GTK_LABEL(E.vacio), *E.dia ? _("Elegí una de la lista para anotar cómo se oyó.") : _("Marcá emisoras en «Onda corta»: aparecen acá, aunque sean de bandas distintas.\nLas de otros días están en las tarjetas de la izquierda."));
-    if (!c) return;
+    if (!c) { gtk_label_set_text(GTK_LABEL(E.datos), ""); return; }
     E.llenando++;
     gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(E.estado[escucha_estado(c)]), TRUE);
     poner_hora_escrita(c);
@@ -317,6 +399,42 @@ void escuchas_al_ver(void) { if (E.tabla) rehacer(); }
 void escuchas_estacion_cambio(void) { if (E.tabla && gtk_notebook_get_current_page(GTK_NOTEBOOK(E.a->paginas)) == PAG_ESCUCHAS) rehacer(); }
 
 /* ---- señales ---- */
+
+static void poner_sobre(int k) { if (k != E.sobre) { E.sobre = k; gtk_widget_queue_draw(E.mapas); } }
+static gboolean al_pasar(GtkWidget *w, GdkEventMotion *ev, gpointer nada)
+{
+    GtkTreePath *p = NULL;
+    GtkTreeIter it;
+    int k = -1;
+    if (ev->window == gtk_tree_view_get_bin_window(GTK_TREE_VIEW(w)) && gtk_tree_view_get_path_at_pos(GTK_TREE_VIEW(w), (int)ev->x, (int)ev->y, &p, NULL, NULL, NULL)) {
+        if (gtk_tree_model_get_iter(GTK_TREE_MODEL(E.mt), &it, p)) gtk_tree_model_get(GTK_TREE_MODEL(E.mt), &it, 0, &k, -1);
+        gtk_tree_path_free(p);
+    }
+    poner_sobre(k);
+    return FALSE;
+}
+static gboolean al_salir(GtkWidget *w, GdkEventCrossing *ev, gpointer nada) { poner_sobre(-1); return FALSE; }
+
+/* Un clic en cualquiera de los dos mapas elige la más cercana. */
+static gboolean al_clic(GtkWidget *w, GdkEventButton *ev, gpointer nada)
+{
+    const Estacion *e = ajustes_estacion(&E.a->aj);
+    double cx, cy, ra, la, lo, x, y, mejor = 144;
+    Marco m = planisferio(&cx, &cy, &ra);
+    int cerca = -1;
+    if (ev->button != 1 || ev->type != GDK_BUTTON_PRESS) return FALSE;
+    for (int k = 0; k < E.r.n; k++) {
+        if (!en_el_mapa(k) || !donde(&E.r.v[k], &la, &lo)) continue;
+        double d = pow(MUNDO_X(m, lo) - ev->x, 2) + pow(MUNDO_Y(m, la) - ev->y, 2);
+        if (e && isfinite(e->lat) && isfinite(e->lon)) { mundo_acimutal_punto(cx, cy, ra, e->lat, e->lon, la, lo, &x, &y); d = MIN(d, pow(x - ev->x, 2) + pow(y - ev->y, 2)); }
+        if (d < mejor) { mejor = d; cerca = k; }
+    }
+    if (cerca < 0) return TRUE;
+    E.cual = cerca;
+    llenar_tabla();
+    mostrar();
+    return TRUE;
+}
 
 static void al_elegir_dia(GtkTreeSelection *s, gpointer nada)
 {
@@ -531,7 +649,7 @@ GtkWidget *escuchas_pagina(void)
         { N_("Excelente"), N_("Buena"), N_("Aceptable"), N_("Mediocre"), N_("Apenas audible") }, { N_("Nula"), N_("Ligera"), N_("Moderada"), N_("Intensa"), N_("Muy intensa") },
         { N_("Nulo"), N_("Ligero"), N_("Moderado"), N_("Intenso"), N_("Muy intenso") }, { N_("Sin perturbaciones"), N_("Ligeras"), N_("Moderadas"), N_("Intensas"), N_("Muy intensas") },
         { N_("Excelente"), N_("Buena"), N_("Aceptable"), N_("Mediocre"), N_("Inutilizable") } };
-    GtkWidget *todo = gtk_vbox_new(FALSE, 6), *v = E.abajo = gtk_hbox_new(FALSE, 12), *f = gtk_vbox_new(FALSE, 6), *t = gtk_table_new(4, 4, FALSE), *h;
+    GtkWidget *todo = gtk_vbox_new(FALSE, 6), *v = E.abajo = gtk_vbox_new(FALSE, 0), *f = gtk_vbox_new(FALSE, 6), *t = gtk_table_new(3, 6, FALSE), *h;
     gtk_container_set_border_width(GTK_CONTAINER(todo), 8);
     E.titulo = gtk_label_new("");
     gtk_misc_set_alignment(GTK_MISC(E.titulo), 0, 0.5);
@@ -564,9 +682,23 @@ GtkWidget *escuchas_pagina(void)
     g_signal_connect(gtk_tree_view_get_selection(GTK_TREE_VIEW(E.tabla)), "changed", G_CALLBACK(al_elegir), NULL);
     gtk_box_pack_start(GTK_BOX(todo), con_barras(E.tabla, GTK_POLICY_AUTOMATIC), TRUE, TRUE, 0);
 
+    gtk_widget_add_events(E.tabla, GDK_POINTER_MOTION_MASK | GDK_LEAVE_NOTIFY_MASK);
+    g_signal_connect(E.tabla, "motion-notify-event", G_CALLBACK(al_pasar), NULL);
+    g_signal_connect(E.tabla, "leave-notify-event", G_CALLBACK(al_salir), NULL);
+
+    GtkWidget *hm = gtk_hbox_new(FALSE, 10);
+    E.mapas = gtk_drawing_area_new();
+    gtk_widget_set_size_request(E.mapas, 528, 176);
+    gtk_widget_add_events(E.mapas, GDK_BUTTON_PRESS_MASK);
+    gtk_widget_set_tooltip_text(E.mapas, _("Las de esta tarjeta. A la derecha, el mundo desde tu estación: la línea muestra hacia dónde apuntar. Un clic elige"));
+    g_signal_connect(E.mapas, "expose-event", G_CALLBACK(al_dibujar), NULL);
+    g_signal_connect(E.mapas, "button-press-event", G_CALLBACK(al_clic), NULL);
+    gtk_box_pack_start(GTK_BOX(hm), E.mapas, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(todo), hm, FALSE, FALSE, 0);
+
     E.vacio = gtk_label_new("");
     gtk_label_set_justify(GTK_LABEL(E.vacio), GTK_JUSTIFY_CENTER);
-    gtk_misc_set_padding(GTK_MISC(E.vacio), 0, 30);
+    gtk_misc_set_padding(GTK_MISC(E.vacio), 0, 20);
     gtk_box_pack_start(GTK_BOX(todo), E.vacio, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(todo), v, FALSE, FALSE, 0);
 
@@ -575,8 +707,8 @@ GtkWidget *escuchas_pagina(void)
     gtk_label_set_line_wrap(GTK_LABEL(E.datos), TRUE);
     gtk_label_set_selectable(GTK_LABEL(E.datos), TRUE);
     gtk_widget_set_can_focus(E.datos, FALSE);
-    gtk_widget_set_size_request(E.datos, 270, -1);
-    gtk_box_pack_start(GTK_BOX(v), E.datos, FALSE, FALSE, 0);
+    gtk_widget_set_size_request(E.datos, 250, 176);
+    gtk_box_pack_start(GTK_BOX(hm), E.datos, TRUE, TRUE, 0);
     gtk_box_pack_start(GTK_BOX(v), f, TRUE, TRUE, 0);
 
     static const char *const ESTADO[3] = { N_("Sin anotar"), N_("La oí"), N_("No se oyó") };
@@ -587,6 +719,7 @@ GtkWidget *escuchas_pagina(void)
         gtk_box_pack_start(GTK_BOX(h), E.estado[k], FALSE, FALSE, 0);
     }
     gtk_widget_set_tooltip_text(E.estado[ESC_NO_OIDA], _("La buscaste y no estaba. También sirve: dice si la señal estimada acierta"));
+    GtkWidget *arriba = h;
     gtk_box_pack_start(GTK_BOX(f), h, FALSE, FALSE, 0);
 
     gtk_table_set_row_spacings(GTK_TABLE(t), 5);
@@ -603,7 +736,7 @@ GtkWidget *escuchas_pagina(void)
     renglon(t, 0, 0, _("_Hora (UTC):"), E.hora);
     gtk_table_attach(GTK_TABLE(t), h, 1, 2, 0, 1, GTK_EXPAND | GTK_FILL, 0, 0, 0);
     for (int k = 0; k < 5; k++) {
-        int fi = (k + 1) / 2, co = (k + 1) % 2 * 2;
+        int fi = (k + 1) / 3, co = (k + 1) % 3 * 2;
         E.sinpo[k] = gtk_combo_box_new_text();
         gtk_combo_box_append_text(GTK_COMBO_BOX(E.sinpo[k]), _("sin evaluar"));
         for (int j = 0; j < 5; j++) { char *x = g_strdup_printf("%d  %s", 5 - j, _(ESCALA[k][j])); gtk_combo_box_append_text(GTK_COMBO_BOX(E.sinpo[k]), x); g_free(x); }
@@ -617,21 +750,19 @@ GtkWidget *escuchas_pagina(void)
     gtk_text_view_set_accepts_tab(GTK_TEXT_VIEW(E.notas), FALSE);
     g_signal_connect(gtk_text_view_get_buffer(GTK_TEXT_VIEW(E.notas)), "changed", G_CALLBACK(al_notas), NULL);
     h = con_barras(E.notas, GTK_POLICY_NEVER);
-    gtk_widget_set_size_request(h, -1, 58);
-    renglon(t, 3, 0, _("No_tas:"), E.notas);
-    gtk_table_attach(GTK_TABLE(t), h, 1, 4, 3, 4, GTK_EXPAND | GTK_FILL, GTK_FILL, 0, 0);
+    gtk_widget_set_size_request(h, -1, 42);
+    renglon(t, 2, 0, _("No_tas:"), E.notas);
+    gtk_table_attach(GTK_TABLE(t), h, 1, 6, 2, 3, GTK_EXPAND | GTK_FILL, GTK_FILL, 0, 0);
     gtk_box_pack_start(GTK_BOX(f), t, FALSE, FALSE, 0);
 
-    h = gtk_hbox_new(FALSE, 6);
     E.aviso = gtk_label_new("");
-    gtk_misc_set_alignment(GTK_MISC(E.aviso), 0, 0.5);
+    gtk_misc_set_alignment(GTK_MISC(E.aviso), 1, 0.5);
     gtk_label_set_ellipsize(GTK_LABEL(E.aviso), PANGO_ELLIPSIZE_END);
     E.quitar = gtk_button_new_with_label(_("Quitar"));
     gtk_widget_set_tooltip_text(E.quitar, _("Sacar esta emisora de la tarjeta"));
     g_signal_connect(E.quitar, "clicked", G_CALLBACK(al_quitar), NULL);
-    gtk_box_pack_start(GTK_BOX(h), E.aviso, TRUE, TRUE, 0);
-    gtk_box_pack_start(GTK_BOX(h), E.quitar, FALSE, FALSE, 0);
-    gtk_box_pack_start(GTK_BOX(f), h, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(arriba), E.aviso, TRUE, TRUE, 0);
+    gtk_box_pack_start(GTK_BOX(arriba), E.quitar, FALSE, FALSE, 0);
 
     int mal = archivo_leer(&E.archivo, &E.r, "escuchas.adi");
     if (mal) app_estado(E.a, _("Había %d escuchas cortadas en el registro. Quedó una copia en escuchas.adi.incompleto"), mal);

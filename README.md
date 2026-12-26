@@ -71,6 +71,9 @@ Qué emisoras están al aire ahora, a otra hora o en todo el día, según los ho
   publica, también la potencia y el acimut de la antena.
 - El mapa muestra los transmisores de la lista: un clic elige el más cercano. Al recorrer la lista con las flechas o pasar el
   puntero por encima, el transmisor se resalta.
+- La ficha de la elegida muestra también **las otras emisiones de esa emisora**, en otras frecuencias y horas: un clic va a ellas.
+  «Buscar su web» la busca por su nombre en DuckDuckGo, porque los horarios no traen su dirección; «El horario» abre EiBi o
+  el HFCC.
 - Las que marcás con el tilde, o con la barra espaciadora, van a «Mis estaciones». «Anotar la escucha» marca la elegida y la
   abre ahí.
 
@@ -100,6 +103,8 @@ conexión.
 
 Las emisoras que marcaste en «Onda corta», juntas aunque sean de bandas distintas, para seguirlas y anotar cómo se oyeron.
 
+- Las ubica en dos mapas: el planisferio y el mundo visto desde tu estación, que muestra **hacia dónde apuntar la antena**.
+  Al pasar el puntero por la lista se resalta cada una.
 - Dice cuáles están al aire ahora, con su transmisor, distancia, rumbo y señal estimada.
 - Se anota si la oíste o no, la hora, el reporte SINPO y una nota. La hora se pone sola, y se puede corregir. Se guarda solo.
 - El SINPO sigue la escala de la Recomendación [UIT-R SM.1135](https://www.itu.int/rec/R-REC-SM.1135/en). Lo que no se evalúa
@@ -149,6 +154,7 @@ Un lector de feeds RSS y Atom: título, fuente, fecha y el resumen que manda cad
 
 Los concursos, el JOTA, el fin de semana de los faros y otras fechas de los próximos doce meses, en la hora de tu PC y en UTC.
 
+- Se ven en una lista o en un **tablero**, con una columna por mes.
 - La fecha se calcula con la regla de cada organizador, como «último fin de semana completo de octubre». No se conecta.
 - «Ver las reglas» abre la página del organizador. Conviene mirarla antes de participar, por si cambió.
 - Con un «?» van las que el organizador no define del todo.
