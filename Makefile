@@ -43,9 +43,9 @@ MO      = $(LINGUAS:%=locale/%/LC_MESSAGES/ionosphera.mo)
 DEFS    = -DGETTEXT_PACKAGE='"ionosphera"' -DLOCALEDIR='"$(LOCALEDIR)"' -DDATADIR='"$(DATADIR)"'
 
 # core/: sin GTK. bandas, estacion, geo, clima, contacto, antena, noticias, emisoras, escuchas y propagacion son propios; profile, json y sas_compat son los comunes de la familia.
-NUCLEO = core/bandas.c core/estacion.c core/geo.c core/clima.c core/contacto.c core/antena.c core/noticias.c core/emisoras.c core/escuchas.c core/propagacion.c core/json.c core/sas_compat.c
-CORE   = core/bandas.o core/estacion.o core/geo.o core/clima.o core/contacto.o core/antena.o core/noticias.o core/emisoras.o core/escuchas.o core/propagacion.o core/profile.o core/json.o core/sas_compat.o
-SRC    = src/app.o src/vista.o src/climapag.o src/contactos.o src/mapadx.o src/antenas.o src/noticiaspag.o src/ondacorta.o src/escuchaspag.o src/archivo.o src/mundo.o src/red.o src/dialogos.o src/ajustes.o src/textos.o src/iconos.o src/splash.o src/i18n.o src/app_icon.o src/sculptor_icons.o
+NUCLEO = core/bandas.c core/estacion.c core/geo.c core/clima.c core/contacto.c core/antena.c core/noticias.c core/emisoras.c core/escuchas.c core/eventos.c core/propagacion.c core/json.c core/sas_compat.c
+CORE   = core/bandas.o core/estacion.o core/geo.o core/clima.o core/contacto.o core/antena.o core/noticias.o core/emisoras.o core/escuchas.o core/eventos.o core/propagacion.o core/profile.o core/json.o core/sas_compat.o
+SRC    = src/app.o src/vista.o src/climapag.o src/contactos.o src/mapadx.o src/antenas.o src/noticiaspag.o src/ondacorta.o src/escuchaspag.o src/eventospag.o src/archivo.o src/mundo.o src/red.o src/dialogos.o src/ajustes.o src/textos.o src/iconos.o src/splash.o src/i18n.o src/app_icon.o src/sculptor_icons.o
 
 # El cálculo de P.533 y P.372 de la UIT, tal como viene (ver tools/p533/traer.py). Sus avisos de compilación no son nuestros.
 P533   = $(patsubst %.c,%.o,$(wildcard terceros/p533/*.c))

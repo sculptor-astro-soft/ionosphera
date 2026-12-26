@@ -9,6 +9,9 @@
 #include "../core/noticias.h"
 #include "../core/emisoras.h"
 #include "../core/escuchas.h"
+#include "../core/eventos.h"
+#include <time.h>
+#include "../core/sas_compat.h"
 #include "../core/propagacion.h"
 
 #include <locale.h>
@@ -650,6 +653,61 @@ static void escuchas(void)
     registro_liberar(&r);
 }
 
+static double utc(int a, int m, int d, int h, int mi)
+{
+    struct tm t = { .tm_year = a - 1900, .tm_mon = m - 1, .tm_mday = d, .tm_hour = h, .tm_min = mi };
+    return (double)timegm(&t);
+}
+
+static const Evento *evento(const char *nombre)
+{
+    for (int k = 0; k < N_EVENTOS; k++) if (!strcmp(EVENTOS[k].nombre, nombre)) return &EVENTOS[k];
+    return NULL;
+}
+
+static void eventos(void)
+{
+    /* Las fechas que publica cada organizador, vistas el 26-dic-2026. */
+    static const struct { const char *n; int a, m0, d0, h0, m1, d1, h1; } F[] = {
+        { "CQ WW, SSB", 2026, 10, 24, 0, 10, 25, 2359 }, { "CQ WW, SSB", 2027, 10, 30, 0, 10, 31, 2359 }, { "CQ WW, SSB", 2028, 10, 28, 0, 10, 29, 2359 }, { "CQ WW, SSB", 2029, 10, 27, 0, 10, 28, 2359 },
+        { "CQ WW, CW", 2026, 11, 28, 0, 11, 29, 2359 }, { "CQ WW, CW", 2027, 11, 27, 0, 11, 28, 2359 }, { "CQ WW, CW", 2028, 11, 25, 0, 11, 26, 2359 }, { "CQ WW, CW", 2029, 11, 24, 0, 11, 25, 2359 },
+        { "CQ WPX, SSB", 2026, 3, 28, 0, 3, 29, 2359 }, { "CQ WPX, SSB", 2028, 3, 25, 0, 3, 26, 2359 }, { "CQ WPX, CW", 2027, 5, 29, 0, 5, 30, 2359 }, { "CQ WPX, CW", 2029, 5, 26, 0, 5, 27, 2359 },
+        { "CQ 160 m, CW", 2026, 1, 23, 2200, 1, 25, 2200 }, { "CQ 160 m, CW", 2027, 1, 29, 2200, 1, 31, 2200 }, { "CQ 160 m, CW", 2028, 1, 28, 2200, 1, 30, 2200 },
+        { "CQ 160 m, SSB", 2026, 2, 20, 2200, 2, 22, 2200 }, { "CQ 160 m, SSB", 2027, 2, 26, 2200, 2, 28, 2200 }, { "CQ 160 m, SSB", 2028, 2, 25, 2200, 2, 27, 2200 },
+        { "ARRL RTTY Roundup", 2027, 1, 2, 1800, 1, 3, 2359 }, { "ARRL International DX, CW", 2027, 2, 20, 0, 2, 21, 2359 }, { "ARRL International DX, SSB", 2027, 3, 6, 0, 3, 7, 2359 },
+        { "IARU HF World Championship", 2027, 7, 10, 1200, 7, 11, 1159 }, { "ARRL 160 m", 2026, 12, 4, 2200, 12, 6, 1559 }, { "ARRL 10 m", 2026, 12, 12, 0, 12, 13, 2359 },
+        { "Worked All Europe, CW", 2026, 8, 8, 0, 8, 9, 2359 }, { "Worked All Europe, SSB", 2026, 9, 12, 0, 9, 13, 2359 }, { "Worked All Europe, RTTY", 2026, 11, 14, 0, 11, 15, 2359 },
+        { "Worked All Germany", 2026, 10, 17, 1500, 10, 18, 1459 }, { "CVA DX, CW", 2026, 8, 15, 1800, 8, 16, 2100 }, { "CVA DX, SSB", 2026, 8, 22, 1800, 8, 23, 2100 },
+        { "GACW World Wide South America", 2026, 6, 13, 1500, 6, 14, 1500 }, { "Fin de semana de los faros (ILLW)", 2026, 8, 15, 1, 8, 16, 2400 }, { "Fin de semana de los faros (ILLW)", 2027, 8, 21, 1, 8, 22, 2400 },
+        { "JOTA-JOTI, los scouts en el aire", 2026, 10, 16, 0, 10, 18, 2400 } };
+    for (size_t k = 0; k < sizeof F / sizeof *F; k++) {
+        const Evento *e = evento(F[k].n);
+        VER(e != NULL);
+        if (!e) continue;
+        FechaEvento f = evento_en(e, F[k].a);
+        VER(f.desde == utc(F[k].a, F[k].m0, F[k].d0, F[k].h0 / 100, F[k].h0 % 100) && f.hasta == utc(F[k].a, F[k].m1, F[k].d1, F[k].h1 / 100, F[k].h1 % 100) && !f.a_confirmar);
+    }
+    /* nunca el 1 de enero: en 2028 es sábado */
+    VER(evento_en(evento("ARRL RTTY Roundup"), 2028).desde == utc(2028, 1, 8, 18, 0));
+    /* agosto de 2027 empieza en domingo: el CVA no dice si ese cuenta; los faros sí */
+    VER(evento_en(evento("CVA DX, CW"), 2027).a_confirmar && !evento_en(evento("Fin de semana de los faros (ILLW)"), 2027).a_confirmar);
+    VER(evento_en(evento("Día Mundial del Radioaficionado"), 2027).desde == utc(2027, 4, 18, 0, 0) && evento_en(evento("Día Mundial del Radioaficionado"), 2027).hasta == utc(2027, 4, 19, 0, 0));
+    /* la temporada, igual que en los horarios */
+    for (int a = 2024; a < 2060; a++) {
+        char x[4], y[4];
+        double t = evento_en(evento("Onda corta: empieza la temporada A"), a).desde, u = evento_en(evento("Onda corta: empieza la temporada B"), a).desde;
+        temporada(t - 1, x); temporada(t, y); VER(x[0] == 'b' && y[0] == 'a');
+        temporada(u - 1, x); temporada(u, y); VER(x[0] == 'a' && y[0] == 'b');
+    }
+    FechaEvento v[200];
+    double t = utc(2026, 12, 26, 14, 30);
+    int n = eventos_proximos(t, 366, v, 200);
+    VER(n >= N_EVENTOS && n <= N_EVENTOS + 2 && v[0].e == evento("ARRL Straight Key Night"));
+    for (int k = 1; k < n; k++) VER(v[k].desde >= v[k - 1].desde && v[k].hasta > t);
+    VER(eventos_proximos(utc(2027, 10, 31, 12, 0), 0, v, 200) == 2);              /* CQ WW en curso, y el cambio de temporada */
+    VER(eventos_proximos(t, 366, v, 3) == 3);
+}
+
 int main(void)
 {
     /* Con coma decimal en el sistema, si está, tiene que dar lo mismo. */
@@ -671,6 +729,7 @@ int main(void)
     emisoras();
     propagacion();
     escuchas();
+    eventos();
     printf("%d comprobaciones, %d mal\n", hechas, malas);
     return malas != 0;
 }

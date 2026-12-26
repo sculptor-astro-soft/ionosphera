@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: Ionosphera\n"
 "Report-Msgid-Bugs-To: https://github.com/sculptor-astro-soft/ionosphera/"
 "issues\n"
-"POT-Creation-Date: 2026-12-26 00:37-0300\n"
+"POT-Creation-Date: 2026-12-26 11:35-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -183,7 +183,7 @@ msgstr ""
 msgid "El conductor"
 msgstr ""
 
-#: src/antenas.c:275 src/app.c:423 src/contactos.c:644
+#: src/antenas.c:275 src/app.c:426 src/contactos.c:644
 msgid "_Frecuencia:"
 msgstr ""
 
@@ -260,368 +260,380 @@ msgid ""
 "elementos van aislados del soporte y sin pasar por adentro de metal."
 msgstr ""
 
-#: src/app.c:94
+#: src/app.c:95
 msgid "solo oír"
 msgstr ""
 
-#: src/app.c:107
+#: src/app.c:108
 msgid "Todavía no hay ninguna."
 msgstr ""
 
-#: src/app.c:113
+#: src/app.c:114
 msgid "Sin país"
 msgstr ""
 
-#: src/app.c:113
+#: src/app.c:114
 msgid "Radioaficionado"
 msgstr ""
 
-#: src/app.c:113
+#: src/app.c:114
 msgid "Radioescucha"
 msgstr ""
 
-#: src/app.c:123 src/vista.c:190
+#: src/app.c:124 src/vista.c:190
 #, c-format
 msgid "Región %d de la UIT"
 msgstr ""
 
-#: src/app.c:145
+#: src/app.c:146
 msgid "Aficionados"
 msgstr ""
 
-#: src/app.c:145
+#: src/app.c:146
 msgid "Aficionados (IARU)"
 msgstr ""
 
-#: src/app.c:146
+#: src/app.c:147
 msgid "Radiodifusión"
 msgstr ""
 
-#: src/app.c:249
+#: src/app.c:252
 #, c-format
 msgid "¿Quitar la estación «%s»?"
 msgstr ""
 
-#: src/app.c:288
+#: src/app.c:291
 msgid ""
 "No entiendo esa frecuencia. Por ejemplo: 7150, 14.2 MHz, 10.1 GHz (de 100 "
 "kHz a 100 GHz)"
 msgstr ""
 
-#: src/app.c:366 src/dialogos.c:204
+#: src/app.c:369 src/dialogos.c:204
 msgid "Mi estación"
 msgstr ""
 
-#: src/app.c:372
+#: src/app.c:375
 msgid "E_ditar…"
 msgstr ""
 
-#: src/app.c:373 src/noticiaspag.c:398
+#: src/app.c:376 src/noticiaspag.c:398
 msgid "_Quitar…"
 msgstr ""
 
-#: src/app.c:374
+#: src/app.c:377
 msgid "_Nueva…"
 msgstr ""
 
-#: src/app.c:427
+#: src/app.c:430
 msgid "En kHz, o con su unidad: 7150, 14.2 MHz, 10.1 GHz. Enter la busca (G)"
 msgstr ""
 
-#: src/app.c:436
+#: src/app.c:439
 msgid "Orientativo. Antes de transmitir, consultá la norma de tu país."
 msgstr ""
 
-#: src/app.c:447
+#: src/app.c:450
 msgid "_Archivo"
 msgstr ""
 
-#: src/app.c:447
+#: src/app.c:450
 msgid "_Estación"
 msgstr ""
 
-#: src/app.c:447
+#: src/app.c:450
 msgid "_Ver"
 msgstr ""
 
-#: src/app.c:448
+#: src/app.c:451
 msgid "_Preferencias"
 msgstr ""
 
-#: src/app.c:448
+#: src/app.c:451
 msgid "A_yuda"
 msgstr ""
 
-#: src/app.c:449
+#: src/app.c:452
 msgid "_Cargar un plan de banda…"
 msgstr ""
 
-#: src/app.c:449
+#: src/app.c:452
 msgid "Cargar un plan de banda (Ctrl+O)"
 msgstr ""
 
-#: src/app.c:450
+#: src/app.c:453
 msgid "_Guardar una copia del plan de mi país…"
 msgstr ""
 
-#: src/app.c:450
+#: src/app.c:453
 msgid "Para corregirlo o compartirlo"
 msgstr ""
 
-#: src/app.c:451
+#: src/app.c:454
 msgid "_Quitar mi plan de banda…"
 msgstr ""
 
-#: src/app.c:451
+#: src/app.c:454
 msgid "Volver al que trae el programa, si lo hay"
 msgstr ""
 
-#: src/app.c:452
+#: src/app.c:455
 msgid "_Salir"
 msgstr ""
 
-#: src/app.c:453
+#: src/app.c:456
 msgid "_Nueva estación…"
 msgstr ""
 
-#: src/app.c:453
+#: src/app.c:456
 msgid "Agregar una estación (N)"
 msgstr ""
 
-#: src/app.c:454
+#: src/app.c:457
 msgid "_Editar mi estación…"
 msgstr ""
 
-#: src/app.c:454
+#: src/app.c:457
 msgid "Editar mi estación (E)"
 msgstr ""
 
-#: src/app.c:455
+#: src/app.c:458
 msgid "_Bandas"
 msgstr ""
 
-#: src/app.c:455
+#: src/app.c:458
 msgid "Los planes de banda (1)"
 msgstr ""
 
-#: src/app.c:456
+#: src/app.c:459
 msgid "Con_tactos"
 msgstr ""
 
-#: src/app.c:456
+#: src/app.c:459
 msgid "Mis contactos y escuchas (2)"
 msgstr ""
 
-#: src/app.c:457
+#: src/app.c:460
 msgid "_Ficha de contacto nueva"
 msgstr ""
 
-#: src/app.c:457
+#: src/app.c:460
 msgid "Anotar un contacto o una escucha (C)"
 msgstr ""
 
-#: src/app.c:458
+#: src/app.c:461
 msgid "G_uardar la ficha"
 msgstr ""
 
-#: src/app.c:458
+#: src/app.c:461
 msgid "Guardar la ficha (Ctrl+S)"
 msgstr ""
 
-#: src/app.c:459
+#: src/app.c:462
 msgid "_Importar contactos (ADIF)…"
 msgstr ""
 
-#: src/app.c:460
+#: src/app.c:463
 msgid "_Exportar contactos (ADIF)…"
 msgstr ""
 
-#: src/app.c:461
+#: src/app.c:464
 msgid "Mapa _DX"
 msgstr ""
 
-#: src/app.c:461
+#: src/app.c:464
 msgid "El mundo desde tu estación (3)"
 msgstr ""
 
-#: src/app.c:462
+#: src/app.c:465
 msgid "Onda _corta"
 msgstr ""
 
-#: src/app.c:462
+#: src/app.c:465
 msgid "Qué emisoras están al aire (4)"
 msgstr ""
 
-#: src/app.c:463
+#: src/app.c:466
 msgid "M_is estaciones"
 msgstr ""
 
-#: src/app.c:463
+#: src/app.c:466
 msgid "Las emisoras que sigo, y cómo las oí (5)"
 msgstr ""
 
-#: src/app.c:464
+#: src/app.c:467
 msgid "Actividad _solar"
 msgstr ""
 
-#: src/app.c:464
+#: src/app.c:467
 msgid "La actividad solar (6)"
 msgstr ""
 
-#: src/app.c:465
+#: src/app.c:468
 msgid "_Geomagnética"
 msgstr ""
 
-#: src/app.c:465
+#: src/app.c:468
 msgid "La actividad geomagnética (7)"
 msgstr ""
 
-#: src/app.c:466
+#: src/app.c:469
 msgid "_Ionosfera"
 msgstr ""
 
-#: src/app.c:466
+#: src/app.c:469
 msgid "La ionosfera (8)"
 msgstr ""
 
-#: src/app.c:467
+#: src/app.c:470
 msgid "A_ntenas"
 msgstr ""
 
-#: src/app.c:467
+#: src/app.c:470
 msgid "Medidas de antenas (9)"
 msgstr ""
 
-#: src/app.c:468
+#: src/app.c:471
 msgid "N_oticias"
 msgstr ""
 
-#: src/app.c:468
+#: src/app.c:471
 msgid "Noticias de radio (0)"
 msgstr ""
 
-#: src/app.c:469
+#: src/app.c:472
+msgid "E_ventos"
+msgstr ""
+
+#: src/app.c:472
+msgid "Concursos, el JOTA y otras fechas (V)"
+msgstr ""
+
+#: src/app.c:473
 msgid "Act_ualizar"
 msgstr ""
 
-#: src/app.c:469
+#: src/app.c:473
 msgid ""
 "Bajar ahora lo de la pestaña: los horarios, las noticias o el clima espacial "
 "(R)"
 msgstr ""
 
-#: src/app.c:470
+#: src/app.c:474
 msgid "_Ir a una frecuencia"
 msgstr ""
 
-#: src/app.c:470
+#: src/app.c:474
 msgid "Ir a una frecuencia (G)"
 msgstr ""
 
-#: src/app.c:471
+#: src/app.c:475
 msgid "_Acercar"
 msgstr ""
 
-#: src/app.c:471
+#: src/app.c:475
 msgid "Acercar (+)"
 msgstr ""
 
-#: src/app.c:472
+#: src/app.c:476
 msgid "A_lejar"
 msgstr ""
 
-#: src/app.c:472
+#: src/app.c:476
 msgid "Alejar (-)"
 msgstr ""
 
-#: src/app.c:473
+#: src/app.c:477
 msgid "De onda _larga a onda corta"
 msgstr ""
 
-#: src/app.c:473
+#: src/app.c:477
 msgid "De onda larga a onda corta (T)"
 msgstr ""
 
-#: src/app.c:474
+#: src/app.c:478
 msgid "_Todo, hasta las microondas"
 msgstr ""
 
-#: src/app.c:475
+#: src/app.c:479
 msgid "_Preferencias…"
 msgstr ""
 
-#: src/app.c:476
+#: src/app.c:480
 msgid "_Teclas"
 msgstr ""
 
-#: src/app.c:477
+#: src/app.c:481
 msgid "_Acerca de Ionosphera"
 msgstr ""
 
-#: src/app.c:479
+#: src/app.c:483
 msgid "Pantalla _completa"
 msgstr ""
 
-#: src/app.c:506
+#: src/app.c:510
 msgid "Bandas"
 msgstr ""
 
-#: src/app.c:508 src/contactos.c:527
+#: src/app.c:512 src/contactos.c:527
 msgid "Contactos"
 msgstr ""
 
-#: src/app.c:509
+#: src/app.c:513
 msgid "Mapa DX"
 msgstr ""
 
-#: src/app.c:510
+#: src/app.c:514
 msgid "Onda corta"
 msgstr ""
 
-#: src/app.c:511
+#: src/app.c:515
 msgid "Mis estaciones"
 msgstr ""
 
-#: src/app.c:513
-msgid "Actividad solar"
+#: src/app.c:517
+msgid "Solar"
 msgstr ""
 
-#: src/app.c:514
+#: src/app.c:518
 msgid "Geomagnética"
 msgstr ""
 
-#: src/app.c:515
+#: src/app.c:519
 msgid "Ionosfera"
 msgstr ""
 
-#: src/app.c:516
+#: src/app.c:520
 msgid "Antenas"
 msgstr ""
 
-#: src/app.c:517
+#: src/app.c:521
 msgid "Noticias"
 msgstr ""
 
-#: src/app.c:542
+#: src/app.c:522 src/dialogos.c:450
+msgid "Eventos"
+msgstr ""
+
+#: src/app.c:548
 msgid ""
 "uso: ionosphera [--version]\n"
 "En la terminal, sin ventana: ionosphera-bandas"
 msgstr ""
 
-#: src/app.c:546
+#: src/app.c:552
 msgid ""
 "No hay pantalla para abrir la ventana. En la terminal: ionosphera-bandas"
 msgstr ""
 
-#: src/app.c:558
+#: src/app.c:564
 msgid "Armando la ventana…"
 msgstr ""
 
-#: src/app.c:561
+#: src/app.c:567
 msgid "Leyendo los planes de banda…"
 msgstr ""
 
-#: src/app.c:568
+#: src/app.c:574
 #, c-format
 msgid "Ionosphera %s — F1 muestra las teclas"
 msgstr ""
@@ -1582,7 +1594,7 @@ msgid ""
 "Las de otros días están en las tarjetas de la izquierda."
 msgstr ""
 
-#: src/escuchaspag.c:248
+#: src/escuchaspag.c:248 src/eventospag.c:79
 msgid "ahora"
 msgstr ""
 
@@ -1804,6 +1816,241 @@ msgstr ""
 msgid ""
 "Había %d escuchas cortadas en el registro. Quedó una copia en escuchas.adi."
 "incompleto"
+msgstr ""
+
+#: src/eventospag.c:29
+msgid "Día Mundial de la Radio"
+msgstr ""
+
+#: src/eventospag.c:29
+msgid "Día Mundial del Radioaficionado"
+msgstr ""
+
+#: src/eventospag.c:29
+msgid "Fin de semana de los faros (ILLW)"
+msgstr ""
+
+#: src/eventospag.c:29
+msgid "JOTA-JOTI, los scouts en el aire"
+msgstr ""
+
+#: src/eventospag.c:30
+msgid "Onda corta: empieza la temporada A"
+msgstr ""
+
+#: src/eventospag.c:30
+msgid "Onda corta: empieza la temporada B"
+msgstr ""
+
+#: src/eventospag.c:30
+msgid "Solo con Estados Unidos y Canadá"
+msgstr ""
+
+#: src/eventospag.c:30
+msgid "Entre Europa y el resto del mundo"
+msgstr ""
+
+#: src/eventospag.c:34
+msgid "dom"
+msgstr ""
+
+#: src/eventospag.c:34
+msgid "lun"
+msgstr ""
+
+#: src/eventospag.c:34
+msgid "mar"
+msgstr ""
+
+#: src/eventospag.c:34
+msgid "mié"
+msgstr ""
+
+#: src/eventospag.c:34
+msgid "jue"
+msgstr ""
+
+#: src/eventospag.c:34
+msgid "vie"
+msgstr ""
+
+#: src/eventospag.c:34
+msgid "sáb"
+msgstr ""
+
+#: src/eventospag.c:80
+msgid "hoy"
+msgstr ""
+
+#: src/eventospag.c:81
+msgid "mañana"
+msgstr ""
+
+#: src/eventospag.c:81
+#, c-format
+msgid "en %d días"
+msgstr ""
+
+#: src/eventospag.c:86
+msgid "último"
+msgstr ""
+
+#: src/eventospag.c:86
+msgid "primer"
+msgstr ""
+
+#: src/eventospag.c:86
+msgid "segundo"
+msgstr ""
+
+#: src/eventospag.c:86
+msgid "tercer"
+msgstr ""
+
+#: src/eventospag.c:86
+msgid "cuarto"
+msgstr ""
+
+#: src/eventospag.c:87
+msgid "enero"
+msgstr ""
+
+#: src/eventospag.c:87
+msgid "febrero"
+msgstr ""
+
+#: src/eventospag.c:87
+msgid "marzo"
+msgstr ""
+
+#: src/eventospag.c:87
+msgid "abril"
+msgstr ""
+
+#: src/eventospag.c:87
+msgid "mayo"
+msgstr ""
+
+#: src/eventospag.c:87
+msgid "junio"
+msgstr ""
+
+#: src/eventospag.c:87
+msgid "julio"
+msgstr ""
+
+#: src/eventospag.c:87
+msgid "agosto"
+msgstr ""
+
+#: src/eventospag.c:87
+msgid "setiembre"
+msgstr ""
+
+#: src/eventospag.c:87
+msgid "octubre"
+msgstr ""
+
+#: src/eventospag.c:87
+msgid "noviembre"
+msgstr ""
+
+#: src/eventospag.c:87
+msgid "diciembre"
+msgstr ""
+
+#: src/eventospag.c:89
+#, c-format
+msgid "Todos los años, el %d de %s"
+msgstr ""
+
+#: src/eventospag.c:91
+#, c-format
+msgid "Todos los años, el %s domingo de %s"
+msgstr ""
+
+#: src/eventospag.c:92
+#, c-format
+msgid "Todos los años, el %s fin de semana de %s"
+msgstr ""
+
+#: src/eventospag.c:93
+#, c-format
+msgid "Todos los años, el %s fin de semana completo de %s"
+msgstr ""
+
+#: src/eventospag.c:99
+msgid "Elegí un evento de la lista."
+msgstr ""
+
+#: src/eventospag.c:107
+#, c-format
+msgid "Organiza: %s"
+msgstr ""
+
+#: src/eventospag.c:109
+#, c-format
+msgid "Hora de esta PC: %s"
+msgstr ""
+
+#: src/eventospag.c:115
+msgid "Nunca el 1: en ese caso, el siguiente"
+msgstr ""
+
+#: src/eventospag.c:116
+msgid ""
+"A confirmar: el mes empieza en domingo, y el organizador no dice si ese fin "
+"de semana cuenta"
+msgstr ""
+
+#: src/eventospag.c:172
+msgid "Cuándo (hora de esta PC)"
+msgstr ""
+
+#: src/eventospag.c:172
+msgid "Evento"
+msgstr ""
+
+#: src/eventospag.c:172
+msgid "Organiza"
+msgstr ""
+
+#: src/eventospag.c:172
+msgid "Modos"
+msgstr ""
+
+#: src/eventospag.c:172
+msgid "Faltan"
+msgstr ""
+
+#: src/eventospag.c:173 src/ondacorta.c:95 src/ondacorta.c:835
+msgid "Todos"
+msgstr ""
+
+#: src/eventospag.c:173
+msgid "Concursos"
+msgstr ""
+
+#: src/eventospag.c:173
+msgid "Actividades y fechas"
+msgstr ""
+
+#: src/eventospag.c:174
+msgid "_Mostrar:"
+msgstr ""
+
+#: src/eventospag.c:213
+msgid "Ver las reglas"
+msgstr ""
+
+#: src/eventospag.c:214
+msgid "Abre la página del organizador en el navegador"
+msgstr ""
+
+#: src/eventospag.c:220
+msgid ""
+"Fechas calculadas con la regla de cada organizador, leída el 26/12/2026. "
+"Antes de participar, mirá si cambió."
 msgstr ""
 
 #: src/i18n.c:101
@@ -2070,10 +2317,6 @@ msgstr ""
 
 #: src/noticiaspag.c:454
 msgid "Abre el audio en el navegador"
-msgstr ""
-
-#: src/ondacorta.c:95 src/ondacorta.c:835
-msgid "Todos"
 msgstr ""
 
 #: src/ondacorta.c:149

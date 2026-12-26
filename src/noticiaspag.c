@@ -254,16 +254,16 @@ void noticias_actualizar(void)
 /* ---- señales ---- */
 
 /* El enlace ya pasó por enlace_vale: es http o https, y va como argumento, sin intérprete de comandos. */
-static void abrir(const char *u)
+void abrir_enlace(const char *u)
 {
     if (!u || !enlace_vale(u) || gtk_show_uri(gtk_widget_get_screen(N.lista), u, GDK_CURRENT_TIME, NULL)) return;
     char *argv[] = { (char *)"xdg-open", (char *)u, NULL };
     if (!g_spawn_async(NULL, argv, NULL, G_SPAWN_SEARCH_PATH, NULL, NULL, NULL, NULL)) app_estado(N.a, _("No se pudo abrir el navegador: %s"), u);
 }
 
-static void al_abrir(GtkButton *b, gpointer nada) { abrir(N.enlace); }
-static void al_oir(GtkButton *b, gpointer nada) { abrir(N.audio); }
-static void al_activar(GtkTreeView *v, GtkTreePath *p, GtkTreeViewColumn *c, gpointer nada) { abrir(N.enlace); }
+static void al_abrir(GtkButton *b, gpointer nada) { abrir_enlace(N.enlace); }
+static void al_oir(GtkButton *b, gpointer nada) { abrir_enlace(N.audio); }
+static void al_activar(GtkTreeView *v, GtkTreePath *p, GtkTreeViewColumn *c, gpointer nada) { abrir_enlace(N.enlace); }
 static void al_boton(GtkButton *b, gpointer nada) { noticias_actualizar(); }
 
 static void al_noticia(GtkTreeSelection *s, gpointer nada)

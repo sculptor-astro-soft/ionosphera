@@ -6,4 +6,5 @@
 GtkWidget *noticias_fuentes(App *a);        /* las fuentes, para la barra izquierda; primero esta */
 GtkWidget *noticias_pagina(void);
 void noticias_actualizar(void);
+void abrir_enlace(const char *u);            /* en el navegador; solo http y https */
 #endif

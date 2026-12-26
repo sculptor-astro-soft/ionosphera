@@ -2,8 +2,9 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Ionosphera\n"
-"Report-Msgid-Bugs-To: https://github.com/sculptor-astro-soft/ionosphera/issues\n"
-"POT-Creation-Date: 2026-12-26 00:37-0300\n"
+"Report-Msgid-Bugs-To: https://github.com/sculptor-astro-soft/ionosphera/"
+"issues\n"
+"POT-Creation-Date: 2026-12-26 11:34-0300\n"
 "PO-Revision-Date: 2026-12-25\n"
 "Last-Translator: Sculptor Astro Soft\n"
 "Language-Team: French\n"
@@ -189,7 +190,7 @@ msgstr "PIRE <b>%.4g W</b> ; PAR (sur un dipôle) %.4g W"
 msgid "El conductor"
 msgstr "Le conducteur"
 
-#: src/antenas.c:275 src/app.c:423 src/contactos.c:644
+#: src/antenas.c:275 src/app.c:426 src/contactos.c:644
 msgid "_Frecuencia:"
 msgstr "_Fréquence :"
 
@@ -211,11 +212,11 @@ msgstr "Raccourcisse_ment :"
 
 #: src/antenas.c:277
 msgid ""
-"1 si el alambre está desnudo. La aislación acorta la antena; cuánto, depende"
-" del forro: se sabe midiendo la primera"
+"1 si el alambre está desnudo. La aislación acorta la antena; cuánto, depende "
+"del forro: se sabe midiendo la primera"
 msgstr ""
-"1 si le fil est nu. L'isolant raccourcit l'antenne ; de combien dépend de la"
-" gaine : on le sait en mesurant la première"
+"1 si le fil est nu. L'isolant raccourcit l'antenne ; de combien dépend de la "
+"gaine : on le sait en mesurant la première"
 
 #: src/antenas.c:278
 msgid "El cable"
@@ -271,356 +272,368 @@ msgstr ""
 "décalent : coupez un peu plus long et ajustez en mesurant. Dans les Yagi, "
 "les éléments sont isolés du support et ne traversent pas de métal."
 
-#: src/app.c:94
+#: src/app.c:95
 msgid "solo oír"
 msgstr "écoute seule"
 
-#: src/app.c:107
+#: src/app.c:108
 msgid "Todavía no hay ninguna."
 msgstr "Aucune pour l'instant."
 
-#: src/app.c:113
+#: src/app.c:114
 msgid "Sin país"
 msgstr "Sans pays"
 
-#: src/app.c:113
+#: src/app.c:114
 msgid "Radioaficionado"
 msgstr "Radioamateur"
 
-#: src/app.c:113
+#: src/app.c:114
 msgid "Radioescucha"
 msgstr "Écouteur (SWL)"
 
-#: src/app.c:123 src/vista.c:190
+#: src/app.c:124 src/vista.c:190
 #, c-format
 msgid "Región %d de la UIT"
 msgstr "Région %d de l'UIT"
 
-#: src/app.c:145
+#: src/app.c:146
 msgid "Aficionados"
 msgstr "Amateurs"
 
-#: src/app.c:145
+#: src/app.c:146
 msgid "Aficionados (IARU)"
 msgstr "Amateurs (IARU)"
 
-#: src/app.c:146
+#: src/app.c:147
 msgid "Radiodifusión"
 msgstr "Radiodiffusion"
 
-#: src/app.c:249
+#: src/app.c:252
 #, c-format
 msgid "¿Quitar la estación «%s»?"
 msgstr "Retirer la station « %s » ?"
 
-#: src/app.c:288
+#: src/app.c:291
 msgid ""
 "No entiendo esa frecuencia. Por ejemplo: 7150, 14.2 MHz, 10.1 GHz (de 100 "
 "kHz a 100 GHz)"
 msgstr ""
-"Fréquence non comprise. Par exemple : 7150, 14.2 MHz, 10.1 GHz (de 100 kHz à"
-" 100 GHz)"
+"Fréquence non comprise. Par exemple : 7150, 14.2 MHz, 10.1 GHz (de 100 kHz à "
+"100 GHz)"
 
-#: src/app.c:366 src/dialogos.c:204
+#: src/app.c:369 src/dialogos.c:204
 msgid "Mi estación"
 msgstr "Ma station"
 
-#: src/app.c:372
+#: src/app.c:375
 msgid "E_ditar…"
 msgstr "Mo_difier…"
 
-#: src/app.c:373 src/noticiaspag.c:398
+#: src/app.c:376 src/noticiaspag.c:398
 msgid "_Quitar…"
 msgstr "_Retirer…"
 
-#: src/app.c:374
+#: src/app.c:377
 msgid "_Nueva…"
 msgstr "_Nouvelle…"
 
-#: src/app.c:427
+#: src/app.c:430
 msgid "En kHz, o con su unidad: 7150, 14.2 MHz, 10.1 GHz. Enter la busca (G)"
 msgstr ""
 "En kHz, ou avec son unité : 7150, 14.2 MHz, 10.1 GHz. Entrée la cherche (G)"
 
-#: src/app.c:436
+#: src/app.c:439
 msgid "Orientativo. Antes de transmitir, consultá la norma de tu país."
 msgstr ""
 "À titre indicatif. Avant d'émettre, consultez la réglementation de votre "
 "pays."
 
-#: src/app.c:447
+#: src/app.c:450
 msgid "_Archivo"
 msgstr "_Fichier"
 
-#: src/app.c:447
+#: src/app.c:450
 msgid "_Estación"
 msgstr "_Station"
 
-#: src/app.c:447
+#: src/app.c:450
 msgid "_Ver"
 msgstr "_Affichage"
 
-#: src/app.c:448
+#: src/app.c:451
 msgid "_Preferencias"
 msgstr "_Préférences"
 
-#: src/app.c:448
+#: src/app.c:451
 msgid "A_yuda"
 msgstr "_Aide"
 
-#: src/app.c:449
+#: src/app.c:452
 msgid "_Cargar un plan de banda…"
 msgstr "_Charger un plan de bandes…"
 
-#: src/app.c:449
+#: src/app.c:452
 msgid "Cargar un plan de banda (Ctrl+O)"
 msgstr "Charger un plan de bandes (Ctrl+O)"
 
-#: src/app.c:450
+#: src/app.c:453
 msgid "_Guardar una copia del plan de mi país…"
 msgstr "_Enregistrer une copie du plan de mon pays…"
 
-#: src/app.c:450
+#: src/app.c:453
 msgid "Para corregirlo o compartirlo"
 msgstr "Pour le corriger ou le partager"
 
-#: src/app.c:451
+#: src/app.c:454
 msgid "_Quitar mi plan de banda…"
 msgstr "_Retirer mon plan de bandes…"
 
-#: src/app.c:451
+#: src/app.c:454
 msgid "Volver al que trae el programa, si lo hay"
 msgstr "Revenir à celui du programme, s'il existe"
 
-#: src/app.c:452
+#: src/app.c:455
 msgid "_Salir"
 msgstr "_Quitter"
 
-#: src/app.c:453
+#: src/app.c:456
 msgid "_Nueva estación…"
 msgstr "_Nouvelle station…"
 
-#: src/app.c:453
+#: src/app.c:456
 msgid "Agregar una estación (N)"
 msgstr "Ajouter une station (N)"
 
-#: src/app.c:454
+#: src/app.c:457
 msgid "_Editar mi estación…"
 msgstr "_Modifier ma station…"
 
-#: src/app.c:454
+#: src/app.c:457
 msgid "Editar mi estación (E)"
 msgstr "Modifier ma station (E)"
 
-#: src/app.c:455
+#: src/app.c:458
 msgid "_Bandas"
 msgstr "_Bandes"
 
-#: src/app.c:455
+#: src/app.c:458
 msgid "Los planes de banda (1)"
 msgstr "Les plans de bande (1)"
 
-#: src/app.c:456
+#: src/app.c:459
 msgid "Con_tactos"
 msgstr "Con_tacts"
 
-#: src/app.c:456
+#: src/app.c:459
 msgid "Mis contactos y escuchas (2)"
 msgstr "Mes contacts et écoutes (2)"
 
-#: src/app.c:457
+#: src/app.c:460
 msgid "_Ficha de contacto nueva"
 msgstr "_Nouvelle fiche de contact"
 
-#: src/app.c:457
+#: src/app.c:460
 msgid "Anotar un contacto o una escucha (C)"
 msgstr "Noter un contact ou une écoute (C)"
 
-#: src/app.c:458
+#: src/app.c:461
 msgid "G_uardar la ficha"
 msgstr "_Enregistrer la fiche"
 
-#: src/app.c:458
+#: src/app.c:461
 msgid "Guardar la ficha (Ctrl+S)"
 msgstr "Enregistrer la fiche (Ctrl+S)"
 
-#: src/app.c:459
+#: src/app.c:462
 msgid "_Importar contactos (ADIF)…"
 msgstr "_Importer des contacts (ADIF)…"
 
-#: src/app.c:460
+#: src/app.c:463
 msgid "_Exportar contactos (ADIF)…"
 msgstr "E_xporter les contacts (ADIF)…"
 
-#: src/app.c:461
+#: src/app.c:464
 msgid "Mapa _DX"
 msgstr "Carte _DX"
 
-#: src/app.c:461
+#: src/app.c:464
 msgid "El mundo desde tu estación (3)"
 msgstr "Le monde depuis votre station (3)"
 
-#: src/app.c:462
+#: src/app.c:465
 msgid "Onda _corta"
 msgstr "_Ondes courtes"
 
-#: src/app.c:462
+#: src/app.c:465
 msgid "Qué emisoras están al aire (4)"
 msgstr "Quelles stations émettent (4)"
 
-#: src/app.c:463
+#: src/app.c:466
 msgid "M_is estaciones"
 msgstr "Me_s stations"
 
-#: src/app.c:463
+#: src/app.c:466
 msgid "Las emisoras que sigo, y cómo las oí (5)"
 msgstr "Les stations que je suis, et comment je les ai entendues (5)"
 
-#: src/app.c:464
+#: src/app.c:467
 msgid "Actividad _solar"
 msgstr "Activité _solaire"
 
-#: src/app.c:464
+#: src/app.c:467
 msgid "La actividad solar (6)"
 msgstr "L’activité solaire (6)"
 
-#: src/app.c:465
+#: src/app.c:468
 msgid "_Geomagnética"
 msgstr "_Géomagnétique"
 
-#: src/app.c:465
+#: src/app.c:468
 msgid "La actividad geomagnética (7)"
 msgstr "L’activité géomagnétique (7)"
 
-#: src/app.c:466
+#: src/app.c:469
 msgid "_Ionosfera"
 msgstr "_Ionosphère"
 
-#: src/app.c:466
+#: src/app.c:469
 msgid "La ionosfera (8)"
 msgstr "L’ionosphère (8)"
 
-#: src/app.c:467
+#: src/app.c:470
 msgid "A_ntenas"
 msgstr "A_ntennes"
 
-#: src/app.c:467
+#: src/app.c:470
 msgid "Medidas de antenas (9)"
 msgstr "Dimensions d’antennes (9)"
 
-#: src/app.c:468
+#: src/app.c:471
 msgid "N_oticias"
 msgstr "Act_ualités"
 
-#: src/app.c:468
+#: src/app.c:471
 msgid "Noticias de radio (0)"
 msgstr "Actualités de la radio (0)"
 
-#: src/app.c:469
+#: src/app.c:472
+msgid "E_ventos"
+msgstr "É_vénements"
+
+#: src/app.c:472
+msgid "Concursos, el JOTA y otras fechas (V)"
+msgstr "Concours, le JOTA et autres dates (V)"
+
+#: src/app.c:473
 msgid "Act_ualizar"
 msgstr "Mettre à jo_ur"
 
-#: src/app.c:469
+#: src/app.c:473
 msgid ""
-"Bajar ahora lo de la pestaña: los horarios, las noticias o el clima espacial"
-" (R)"
+"Bajar ahora lo de la pestaña: los horarios, las noticias o el clima espacial "
+"(R)"
 msgstr ""
 "Télécharger maintenant les données de l’onglet : horaires, actualités ou "
 "météo spatiale (R)"
 
-#: src/app.c:470
+#: src/app.c:474
 msgid "_Ir a una frecuencia"
 msgstr "_Aller à une fréquence"
 
-#: src/app.c:470
+#: src/app.c:474
 msgid "Ir a una frecuencia (G)"
 msgstr "Aller à une fréquence (G)"
 
-#: src/app.c:471
+#: src/app.c:475
 msgid "_Acercar"
 msgstr "_Zoomer"
 
-#: src/app.c:471
+#: src/app.c:475
 msgid "Acercar (+)"
 msgstr "Zoomer (+)"
 
-#: src/app.c:472
+#: src/app.c:476
 msgid "A_lejar"
 msgstr "_Dézoomer"
 
-#: src/app.c:472
+#: src/app.c:476
 msgid "Alejar (-)"
 msgstr "Zoom arrière (-)"
 
-#: src/app.c:473
+#: src/app.c:477
 msgid "De onda _larga a onda corta"
 msgstr "Des grandes ondes aux ondes _courtes"
 
-#: src/app.c:473
+#: src/app.c:477
 msgid "De onda larga a onda corta (T)"
 msgstr "Des grandes ondes aux ondes courtes (T)"
 
-#: src/app.c:474
+#: src/app.c:478
 msgid "_Todo, hasta las microondas"
 msgstr "_Tout, jusqu'aux micro-ondes"
 
-#: src/app.c:475
+#: src/app.c:479
 msgid "_Preferencias…"
 msgstr "_Préférences…"
 
-#: src/app.c:476
+#: src/app.c:480
 msgid "_Teclas"
 msgstr "_Touches"
 
-#: src/app.c:477
+#: src/app.c:481
 msgid "_Acerca de Ionosphera"
 msgstr "À _propos d'Ionosphera"
 
-#: src/app.c:479
+#: src/app.c:483
 msgid "Pantalla _completa"
 msgstr "Plein é_cran"
 
-#: src/app.c:506
+#: src/app.c:510
 msgid "Bandas"
 msgstr "Bandes"
 
-#: src/app.c:508 src/contactos.c:527
+#: src/app.c:512 src/contactos.c:527
 msgid "Contactos"
 msgstr "Contacts"
 
-#: src/app.c:509
+#: src/app.c:513
 msgid "Mapa DX"
 msgstr "Carte DX"
 
-#: src/app.c:510
+#: src/app.c:514
 msgid "Onda corta"
 msgstr "Ondes courtes"
 
-#: src/app.c:511
+#: src/app.c:515
 msgid "Mis estaciones"
 msgstr "Mes stations"
 
-#: src/app.c:513
-msgid "Actividad solar"
-msgstr "Activité solaire"
+#: src/app.c:517
+msgid "Solar"
+msgstr "Soleil"
 
-#: src/app.c:514
+#: src/app.c:518
 msgid "Geomagnética"
 msgstr "Géomagnétique"
 
-#: src/app.c:515
+#: src/app.c:519
 msgid "Ionosfera"
 msgstr "Ionosphère"
 
-#: src/app.c:516
+#: src/app.c:520
 msgid "Antenas"
 msgstr "Antennes"
 
-#: src/app.c:517
+#: src/app.c:521
 msgid "Noticias"
 msgstr "Actualités"
 
-#: src/app.c:542
+#: src/app.c:522 src/dialogos.c:450
+msgid "Eventos"
+msgstr "Événements"
+
+#: src/app.c:548
 msgid ""
 "uso: ionosphera [--version]\n"
 "En la terminal, sin ventana: ionosphera-bandas"
@@ -628,21 +641,21 @@ msgstr ""
 "usage : ionosphera [--version]\n"
 "Dans le terminal, sans fenêtre : ionosphera-bandas"
 
-#: src/app.c:546
+#: src/app.c:552
 msgid ""
 "No hay pantalla para abrir la ventana. En la terminal: ionosphera-bandas"
 msgstr ""
 "Pas d'écran pour ouvrir la fenêtre. Dans le terminal : ionosphera-bandas"
 
-#: src/app.c:558
+#: src/app.c:564
 msgid "Armando la ventana…"
 msgstr "Construction de la fenêtre…"
 
-#: src/app.c:561
+#: src/app.c:567
 msgid "Leyendo los planes de banda…"
 msgstr "Lecture des plans de bandes…"
 
-#: src/app.c:568
+#: src/app.c:574
 #, c-format
 msgid "Ionosphera %s — F1 muestra las teclas"
 msgstr "Ionosphera %s — F1 affiche les touches"
@@ -656,8 +669,8 @@ msgid ""
 "No se guardó, para no perder esos cambios. Copiá lo que escribiste, cerrá "
 "Ionosphera y volvé a abrirlo."
 msgstr ""
-"Rien n'a été enregistré, pour ne pas perdre ces modifications. Copiez ce que"
-" vous avez écrit, fermez Ionosphera et rouvrez-le."
+"Rien n'a été enregistré, pour ne pas perdre ces modifications. Copiez ce que "
+"vous avez écrit, fermez Ionosphera et rouvrez-le."
 
 #: src/archivo.c:47
 msgid "Otro programa cambió el registro mientras estaba abierto."
@@ -718,36 +731,33 @@ msgstr ""
 msgid ""
 "R2: apagón limitado de onda corta en el lado de día, por decenas de minutos."
 msgstr ""
-"R2 : coupure limitée des ondes courtes du côté jour, pendant des dizaines de"
-" minutes."
+"R2 : coupure limitée des ondes courtes du côté jour, pendant des dizaines de "
+"minutes."
 
 #: src/climapag.c:273
 msgid ""
 "R3: apagón amplio de onda corta en el lado de día, por cerca de una hora."
 msgstr ""
-"R3 : large coupure des ondes courtes du côté jour, pendant une heure "
-"environ."
+"R3 : large coupure des ondes courtes du côté jour, pendant une heure environ."
 
 #: src/climapag.c:274
 msgid ""
 "R4: apagón de onda corta en casi todo el lado de día, por una o dos horas."
 msgstr ""
-"R4 : coupure des ondes courtes sur presque tout le côté jour, pendant une ou"
-" deux heures."
+"R4 : coupure des ondes courtes sur presque tout le côté jour, pendant une ou "
+"deux heures."
 
 #: src/climapag.c:275
 msgid "R5: apagón total de onda corta en el lado de día, por varias horas."
 msgstr ""
-"R5 : coupure totale des ondes courtes du côté jour, pendant plusieurs "
-"heures."
+"R5 : coupure totale des ondes courtes du côté jour, pendant plusieurs heures."
 
 #: src/climapag.c:291
 msgid "Sin tormenta: el campo magnético está tranquilo o apenas movido."
 msgstr "Pas d'orage : le champ magnétique est calme ou à peine agité."
 
 #: src/climapag.c:292
-msgid ""
-"G1, tormenta menor: la onda corta puede debilitarse en latitudes altas."
+msgid "G1, tormenta menor: la onda corta puede debilitarse en latitudes altas."
 msgstr ""
 "G1, orage mineur : les ondes courtes peuvent faiblir aux hautes latitudes."
 
@@ -773,8 +783,8 @@ msgstr ""
 
 #: src/climapag.c:369
 msgid ""
-"Absorción por los rayos X, en la capa D: hasta qué frecuencia se pierde 1 dB"
-" o más"
+"Absorción por los rayos X, en la capa D: hasta qué frecuencia se pierde 1 dB "
+"o más"
 msgstr ""
 "Absorption due aux rayons X, dans la couche D : jusqu'à quelle fréquence on "
 "perd 1 dB ou plus"
@@ -886,8 +896,8 @@ msgstr "Il n'y a pas de mesure récente de rayons X."
 
 #: src/climapag.c:460
 msgid ""
-"Una fulguración llega a la Tierra en 8 minutos y afecta solo al lado de día."
-" Cuanto más alto el flujo de 10,7 cm, mejor suelen andar las bandas altas."
+"Una fulguración llega a la Tierra en 8 minutos y afecta solo al lado de día. "
+"Cuanto más alto el flujo de 10,7 cm, mejor suelen andar las bandas altas."
 msgstr ""
 "Une éruption atteint la Terre en 8 minutes et ne touche que le côté jour. "
 "Plus le flux à 10,7 cm est élevé, mieux marchent en général les bandes "
@@ -923,8 +933,8 @@ msgid ""
 "Sol: avisan con menos de una hora. Con Bz negativo por un rato largo, la "
 "tormenta crece."
 msgstr ""
-"Le vent et le champ sont mesurés à un million et demi de kilomètres, vers le"
-" Soleil : ils préviennent moins d'une heure avant. Si Bz reste longtemps "
+"Le vent et le champ sont mesurés à un million et demi de kilomètres, vers le "
+"Soleil : ils préviennent moins d'une heure avant. Si Bz reste longtemps "
 "négatif, l'orage grandit."
 
 #: src/climapag.c:504
@@ -937,8 +947,8 @@ msgid ""
 "Los datos son de NOAA. Se baja solo lo que ves acá: tu ubicación y tu "
 "indicativo no se mandan."
 msgstr ""
-"Les données viennent de la NOAA. On ne télécharge que ce que vous voyez ici "
-": votre position et votre indicatif ne sont pas envoyés."
+"Les données viennent de la NOAA. On ne télécharge que ce que vous voyez "
+"ici : votre position et votre indicatif ne sont pas envoyés."
 
 #: src/climapag.c:520
 msgid "No se pudo bajar nada: ¿hay conexión?"
@@ -975,11 +985,11 @@ msgstr "Tant que le programme est ouvert"
 #: src/contactos.c:57
 #, c-format
 msgid ""
-"Había %d contactos cortados en el registro. Quedó una copia en "
-"contactos.adi.incompleto"
+"Había %d contactos cortados en el registro. Quedó una copia en contactos.adi."
+"incompleto"
 msgstr ""
-"Le journal avait %d contacts tronqués. Une copie est dans "
-"contactos.adi.incompleto"
+"Le journal avait %d contacts tronqués. Une copie est dans contactos.adi."
+"incompleto"
 
 #: src/contactos.c:132
 msgid "escucha"
@@ -1102,11 +1112,10 @@ msgstr "Importer des contacts"
 
 #: src/contactos.c:439
 msgid ""
-"No encontré contactos en ese archivo. Tiene que ser ADIF, con extensión "
-".adi."
+"No encontré contactos en ese archivo. Tiene que ser ADIF, con extensión .adi."
 msgstr ""
-"Aucun contact trouvé dans ce fichier. Il doit être en ADIF, avec l'extension"
-" .adi."
+"Aucun contact trouvé dans ce fichier. Il doit être en ADIF, avec "
+"l'extension .adi."
 
 #: src/contactos.c:444
 #, c-format
@@ -1340,11 +1349,9 @@ msgid "En grados, o con minutos y segundos: -34.9, 34°54' S, 34 54 12 S"
 msgstr "En degrés, ou avec minutes et secondes : -34.9, 34°54' S, 34 54 12 S"
 
 #: src/dialogos.c:245
-msgid ""
-"Maidenhead, 4 o 6 caracteres. Se calcula de las coordenadas, o al revés"
+msgid "Maidenhead, 4 o 6 caracteres. Se calcula de las coordenadas, o al revés"
 msgstr ""
-"Maidenhead, 4 ou 6 caractères. Calculé à partir des coordonnées, ou "
-"l'inverse"
+"Maidenhead, 4 ou 6 caractères. Calculé à partir des coordonnées, ou l'inverse"
 
 #: src/dialogos.c:246
 msgid "_Latitud:"
@@ -1403,8 +1410,8 @@ msgstr "Ce fichier ne peut pas servir de plan de bandes."
 msgid ""
 "El código «%s» no es de un país (dos letras, como UY), ni IARU-R1 o UIT-R1."
 msgstr ""
-"Le code « %s » n'est pas celui d'un pays (deux lettres, comme UY), ni "
-"IARU-R1 ou UIT-R1."
+"Le code « %s » n'est pas celui d'un pays (deux lettres, comme UY), ni IARU-"
+"R1 ou UIT-R1."
 
 #: src/dialogos.c:342
 #, c-format
@@ -1458,8 +1465,7 @@ msgstr "Enregistrer une copie du plan"
 #: src/dialogos.c:391
 #, c-format
 msgid "Copia guardada en %s. Se corrige con cualquier editor de texto."
-msgstr ""
-"Copie enregistrée dans %s. Elle se modifie avec tout éditeur de texte."
+msgstr "Copie enregistrée dans %s. Elle se modifie avec tout éditeur de texte."
 
 #: src/dialogos.c:392
 msgid "No se pudo guardar la copia."
@@ -1570,8 +1576,8 @@ msgid ""
 "Nombres de los países: Unicode CLDR."
 msgstr ""
 "Outils pour radioamateurs et écouteurs. Radiodiffusion : UIT-R. "
-"Recommandations : IARU Région 2 (2020). Uruguay : URSEC, résolution 322/022."
-" Noms des pays : Unicode CLDR."
+"Recommandations : IARU Région 2 (2020). Uruguay : URSEC, résolution 322/022. "
+"Noms des pays : Unicode CLDR."
 
 #: src/dialogos.c:493
 msgid "Desarrollo"
@@ -1659,13 +1665,15 @@ msgstr ""
 
 #: src/escuchaspag.c:174
 msgid ""
-"Marcá emisoras en «Onda corta»: aparecen acá, aunque sean de bandas distintas.\n"
+"Marcá emisoras en «Onda corta»: aparecen acá, aunque sean de bandas "
+"distintas.\n"
 "Las de otros días están en las tarjetas de la izquierda."
 msgstr ""
-"Marquez des stations dans « Ondes courtes » : elles apparaissent ici, même de bandes différentes.\n"
+"Marquez des stations dans « Ondes courtes » : elles apparaissent ici, même "
+"de bandes différentes.\n"
 "Celles des autres jours sont dans les fiches à gauche."
 
-#: src/escuchaspag.c:248
+#: src/escuchaspag.c:248 src/eventospag.c:79
 msgid "ahora"
 msgstr "maintenant"
 
@@ -1891,11 +1899,250 @@ msgstr "Retirer cette station de la fiche"
 #: src/escuchaspag.c:637
 #, c-format
 msgid ""
-"Había %d escuchas cortadas en el registro. Quedó una copia en "
-"escuchas.adi.incompleto"
+"Había %d escuchas cortadas en el registro. Quedó una copia en escuchas.adi."
+"incompleto"
 msgstr ""
 "Il y avait %d écoutes tronquées dans le journal. Une copie est restée dans "
 "escuchas.adi.incompleto"
+
+#: src/eventospag.c:29
+msgid "Día Mundial de la Radio"
+msgstr "Journée mondiale de la radio"
+
+#: src/eventospag.c:29
+msgid "Día Mundial del Radioaficionado"
+msgstr "Journée mondiale des radioamateurs"
+
+#: src/eventospag.c:29
+msgid "Fin de semana de los faros (ILLW)"
+msgstr "Week-end des phares (ILLW)"
+
+#: src/eventospag.c:29
+msgid "JOTA-JOTI, los scouts en el aire"
+msgstr "JOTA-JOTI, les scouts sur les ondes"
+
+#: src/eventospag.c:30
+msgid "Onda corta: empieza la temporada A"
+msgstr "Ondes courtes : début de la saison A"
+
+#: src/eventospag.c:30
+msgid "Onda corta: empieza la temporada B"
+msgstr "Ondes courtes : début de la saison B"
+
+#: src/eventospag.c:30
+msgid "Solo con Estados Unidos y Canadá"
+msgstr "Seulement avec les États-Unis et le Canada"
+
+#: src/eventospag.c:30
+msgid "Entre Europa y el resto del mundo"
+msgstr "Entre l’Europe et le reste du monde"
+
+#: src/eventospag.c:34
+msgid "dom"
+msgstr "dim"
+
+#: src/eventospag.c:34
+msgid "lun"
+msgstr "lun"
+
+#: src/eventospag.c:34
+msgid "mar"
+msgstr "mar"
+
+#: src/eventospag.c:34
+msgid "mié"
+msgstr "mer"
+
+#: src/eventospag.c:34
+msgid "jue"
+msgstr "jeu"
+
+#: src/eventospag.c:34
+msgid "vie"
+msgstr "ven"
+
+#: src/eventospag.c:34
+msgid "sáb"
+msgstr "sam"
+
+#: src/eventospag.c:80
+msgid "hoy"
+msgstr "aujourd’hui"
+
+#: src/eventospag.c:81
+msgid "mañana"
+msgstr "demain"
+
+#: src/eventospag.c:81
+#, c-format
+msgid "en %d días"
+msgstr "dans %d jours"
+
+#: src/eventospag.c:86
+msgid "último"
+msgstr "dernier"
+
+#: src/eventospag.c:86
+msgid "primer"
+msgstr "premier"
+
+#: src/eventospag.c:86
+msgid "segundo"
+msgstr "deuxième"
+
+#: src/eventospag.c:86
+msgid "tercer"
+msgstr "troisième"
+
+#: src/eventospag.c:86
+msgid "cuarto"
+msgstr "quatrième"
+
+#: src/eventospag.c:87
+msgid "enero"
+msgstr "janvier"
+
+#: src/eventospag.c:87
+msgid "febrero"
+msgstr "février"
+
+#: src/eventospag.c:87
+msgid "marzo"
+msgstr "mars"
+
+#: src/eventospag.c:87
+msgid "abril"
+msgstr "avril"
+
+#: src/eventospag.c:87
+msgid "mayo"
+msgstr "mai"
+
+#: src/eventospag.c:87
+msgid "junio"
+msgstr "juin"
+
+#: src/eventospag.c:87
+msgid "julio"
+msgstr "juillet"
+
+#: src/eventospag.c:87
+msgid "agosto"
+msgstr "août"
+
+#: src/eventospag.c:87
+msgid "setiembre"
+msgstr "septembre"
+
+#: src/eventospag.c:87
+msgid "octubre"
+msgstr "octobre"
+
+#: src/eventospag.c:87
+msgid "noviembre"
+msgstr "novembre"
+
+#: src/eventospag.c:87
+msgid "diciembre"
+msgstr "décembre"
+
+#: src/eventospag.c:89
+#, c-format
+msgid "Todos los años, el %d de %s"
+msgstr "Chaque année, le %d %s"
+
+#: src/eventospag.c:91
+#, c-format
+msgid "Todos los años, el %s domingo de %s"
+msgstr "Chaque année, %s dimanche (%s)"
+
+#: src/eventospag.c:92
+#, c-format
+msgid "Todos los años, el %s fin de semana de %s"
+msgstr "Chaque année, %s week-end (%s)"
+
+#: src/eventospag.c:93
+#, c-format
+msgid "Todos los años, el %s fin de semana completo de %s"
+msgstr "Chaque année, %s week-end complet (%s)"
+
+#: src/eventospag.c:99
+msgid "Elegí un evento de la lista."
+msgstr "Choisissez un événement dans la liste."
+
+#: src/eventospag.c:107
+#, c-format
+msgid "Organiza: %s"
+msgstr "Organisé par : %s"
+
+#: src/eventospag.c:109
+#, c-format
+msgid "Hora de esta PC: %s"
+msgstr "Heure de cet ordinateur : %s"
+
+#: src/eventospag.c:115
+msgid "Nunca el 1: en ese caso, el siguiente"
+msgstr "Jamais le 1er : dans ce cas, le suivant"
+
+#: src/eventospag.c:116
+msgid ""
+"A confirmar: el mes empieza en domingo, y el organizador no dice si ese fin "
+"de semana cuenta"
+msgstr ""
+"À confirmer : le mois commence un dimanche, et l’organisateur ne dit pas si "
+"ce week-end compte"
+
+#: src/eventospag.c:172
+msgid "Cuándo (hora de esta PC)"
+msgstr "Quand (heure de cet ordinateur)"
+
+#: src/eventospag.c:172
+msgid "Evento"
+msgstr "Événement"
+
+#: src/eventospag.c:172
+msgid "Organiza"
+msgstr "Organisateur"
+
+#: src/eventospag.c:172
+msgid "Modos"
+msgstr "Modes"
+
+#: src/eventospag.c:172
+msgid "Faltan"
+msgstr "Début"
+
+#: src/eventospag.c:173 src/ondacorta.c:95 src/ondacorta.c:835
+msgid "Todos"
+msgstr "Toutes"
+
+#: src/eventospag.c:173
+msgid "Concursos"
+msgstr "Concours"
+
+#: src/eventospag.c:173
+msgid "Actividades y fechas"
+msgstr "Activités et dates"
+
+#: src/eventospag.c:174
+msgid "_Mostrar:"
+msgstr "A_fficher :"
+
+#: src/eventospag.c:213
+msgid "Ver las reglas"
+msgstr "Voir les règles"
+
+#: src/eventospag.c:214
+msgid "Abre la página del organizador en el navegador"
+msgstr "Ouvre la page de l’organisateur dans le navigateur"
+
+#: src/eventospag.c:220
+msgid ""
+"Fechas calculadas con la regla de cada organizador, leída el 26/12/2026. "
+"Antes de participar, mirá si cambió."
+msgstr ""
+"Dates calculées selon la règle de chaque organisateur, lue le 26/12/2026. "
+"Avant de participer, vérifiez si elle a changé."
 
 #: src/i18n.c:101
 msgid "Automático (el del sistema)"
@@ -1906,13 +2153,13 @@ msgid ""
 "El idioma de todas las aplicaciones de Sculptor Astro Soft. Se aplica al "
 "volver a abrirlas."
 msgstr ""
-"La langue de toutes les applications de Sculptor Astro Soft. Elle s'applique"
-" à leur prochaine ouverture."
+"La langue de toutes les applications de Sculptor Astro Soft. Elle s'applique "
+"à leur prochaine ouverture."
 
 #: src/i18n.c:111
 msgid ""
-"El idioma nuevo se verá al volver a abrir las aplicaciones de Sculptor Astro"
-" Soft."
+"El idioma nuevo se verá al volver a abrir las aplicaciones de Sculptor Astro "
+"Soft."
 msgstr ""
 "La nouvelle langue apparaîtra à la prochaine ouverture des applications de "
 "Sculptor Astro Soft."
@@ -2176,10 +2423,6 @@ msgstr "L'article entier, sur son site (Entrée ou double clic dans la liste)"
 msgid "Abre el audio en el navegador"
 msgstr "Ouvre l'audio dans le navigateur"
 
-#: src/ondacorta.c:95 src/ondacorta.c:835
-msgid "Todos"
-msgstr "Toutes"
-
 #: src/ondacorta.c:149
 msgid "demasiado débil"
 msgstr "trop faible"
@@ -2310,8 +2553,8 @@ msgid ""
 "Para estimar la señal, apretá «Actualizar»: falta el pronóstico de manchas "
 "solares."
 msgstr ""
-"Pour estimer le signal, appuyez sur « Actualiser » : la prévision des taches"
-" solaires manque."
+"Pour estimer le signal, appuyez sur « Actualiser » : la prévision des taches "
+"solaires manque."
 
 #: src/ondacorta.c:450
 #, c-format
@@ -2450,21 +2693,26 @@ msgstr ""
 
 #: src/ondacorta.c:989
 msgid ""
-"dB sobre el ruido, estimados con la Recomendación UIT-R P.533: la mitad de los días del mes es mejor y la mitad, peor. No cuenta lo que gana la antena de la emisora.\n"
+"dB sobre el ruido, estimados con la Recomendación UIT-R P.533: la mitad de "
+"los días del mes es mejor y la mitad, peor. No cuenta lo que gana la antena "
+"de la emisora.\n"
 "\n"
-"Las barras siguen la Recomendación UIT-R F.339, para voz en AM con desvanecimiento: una, apenas utilizable; dos, aceptable; tres, buena"
+"Las barras siguen la Recomendación UIT-R F.339, para voz en AM con "
+"desvanecimiento: una, apenas utilizable; dos, aceptable; tres, buena"
 msgstr ""
-"dB au-dessus du bruit, estimés avec la Recommandation UIT-R P.533 : la moitié des jours du mois est meilleure, l’autre moitié moins bonne. Le gain de l’antenne de la station n’est pas compté.\n"
+"dB au-dessus du bruit, estimés avec la Recommandation UIT-R P.533 : la "
+"moitié des jours du mois est meilleure, l’autre moitié moins bonne. Le gain "
+"de l’antenne de la station n’est pas compté.\n"
 "\n"
-"Les barres suivent la Recommandation UIT-R F.339, pour la voix en AM avec évanouissement : une, à peine utilisable ; deux, acceptable ; trois, bon"
+"Les barres suivent la Recommandation UIT-R F.339, pour la voix en AM avec "
+"évanouissement : une, à peine utilisable ; deux, acceptable ; trois, bon"
 
 #: src/ondacorta.c:1004
 msgid "An_otar la escucha…"
 msgstr "N_oter l’écoute…"
 
 #: src/ondacorta.c:1005
-msgid ""
-"La marca y la abre en «Mis estaciones» (Enter o doble clic en la lista)"
+msgid "La marca y la abre en «Mis estaciones» (Enter o doble clic en la lista)"
 msgstr ""
 "La marque et l’ouvre dans « Mes stations » (Entrée ou double clic dans la "
 "liste)"
@@ -2757,8 +3005,8 @@ msgstr ""
 
 #: src/vista.c:346
 msgid ""
-"De 7200 a 7300 kHz, en las regiones 1 y 3 es de radiodifusión: se pueden oír"
-" emisoras de esos lugares."
+"De 7200 a 7300 kHz, en las regiones 1 y 3 es de radiodifusión: se pueden oír "
+"emisoras de esos lugares."
 msgstr ""
 "De 7200 à 7300 kHz, c'est de la radiodiffusion dans les régions 1 et 3 : on "
 "peut entendre des stations de là-bas."
