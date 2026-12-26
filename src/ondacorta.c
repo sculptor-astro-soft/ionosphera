@@ -48,9 +48,10 @@ static struct {
     GArray    *visibles;                /* int: los índices de la lista, para no rehacerla si no cambió nada */
     GArray    *candidatas;              /* int: las que pasan los demás filtros, antes de mirar la señal */
     int        cual, sobre;             /* la elegida y la que está bajo el puntero; −1 si no hay */
-    int        de_otras;                /* de cuál son las que muestra la lista de al lado */
+    char       otras_de[200];           /* la emisora de la lista de otras emisiones, que se ve en «Mis estaciones» */
+    int        otras_menos;             /* y cuál no va, porque es la elegida ahí */
     GtkListStore *mo;
-    GtkWidget *otras, *web, *fuente;
+    GtkWidget *otras, *lo, *web, *fuente;
     int        falta, forzar;           /* el filtro de la señal espera el cálculo; y hay que rehacer la lista cuando termine */
     guint      espera;
     /* la señal estimada, de todas las emisiones, para una hora y un lugar */
@@ -65,7 +66,7 @@ static struct {
     GtkWidget *lista, *ficha, *mapa, *estado, *boton, *anotar;
     GPtrArray *idiomas;                 /* los códigos del combo, en su orden */
     GArray    *bandas;                  /* Hz desde y hasta, de a pares */
-} O = { .cual = -1, .sobre = -1, .de_otras = -1 };
+} O = { .cual = -1, .sobre = -1, .otras_menos = -1 };
 
 /* ---- los archivos ---- */
 
@@ -135,7 +136,8 @@ static int leer(void)
     O.ciclo = d[ARCH_CICLO];
     d[ARCH_CICLO] = NULL;
     O.cual = O.sobre = -1;
-    O.de_otras = -2;                                    /* los índices ya no valen */
+    O.otras_menos = -2;                                 /* los índices ya no valen */
+    if (O.mo) gtk_list_store_clear(O.mo);
     O.falta = 0;
     g_array_set_size(O.visibles, 0);
     g_array_set_size(O.candidatas, 0);
@@ -427,29 +429,37 @@ static int por_otras(const void *a, const void *b)
 static void llenar_otras(void)
 {
     GArray *v = g_array_new(FALSE, FALSE, sizeof(int));
-    const Emisora *m = O.cual >= 0 ? &O.e.v[O.cual] : NULL;
-    for (int k = 0; m && k < O.e.n; k++) if (k != O.cual && !strcmp(O.e.v[k].emisora, m->emisora)) g_array_append_val(v, k);
+    for (int k = 0; *O.otras_de && k < O.e.n; k++) if (k != O.otras_menos && !strcmp(O.e.v[k].emisora, O.otras_de)) g_array_append_val(v, k);
     if (v->len) qsort(v->data, v->len, sizeof(int), por_otras);
-    O.llenando++;
     gtk_list_store_clear(O.mo);
     for (guint i = 0; i < v->len; i++) {
         int k = g_array_index(v, int, i);
         const Emisora *n = &O.e.v[k];
-        char f[32], h[32];
+        char f[32], h[32], *d = dias_visible(n);
         g_snprintf(f, sizeof f, "%g", n->khz);
         g_snprintf(h, sizeof h, "%02d:%02d–%02d:%02d", n->desde / 60, n->desde % 60, n->hasta / 60, n->hasta % 60);
-        gtk_list_store_insert_with_values(O.mo, NULL, -1, 0, k, 1, f, 2, h, 3, nombre_idioma(n), 4, al_aire_ahora(k) ? PANGO_WEIGHT_BOLD : PANGO_WEIGHT_NORMAL, -1);
+        gtk_list_store_insert_with_values(O.mo, NULL, -1, 0, k, 1, f, 2, h, 3, nombre_idioma(n), 4, al_aire_ahora(k) ? PANGO_WEIGHT_BOLD : PANGO_WEIGHT_NORMAL, 5, d, -1);
+        g_free(d);
     }
-    O.llenando--;
-    char *t = !m ? g_strdup("") : v->len ? g_strdup_printf(_("Otras emisiones de %s: %d"), m->emisora, (int)v->len) : g_strdup_printf(_("%s no tiene otras emisiones en el horario."), m->emisora);
+    char *t = !*O.otras_de ? g_strdup("") : v->len ? g_strdup_printf(_("Otras emisiones de %s: %d"), O.otras_de, (int)v->len) : g_strdup_printf(_("%s no tiene otras emisiones en el horario."), O.otras_de);
     gtk_label_set_text(GTK_LABEL(O.otras), t);
     g_free(t);
     g_array_free(v, TRUE);
 }
 
+void ondacorta_otras_de(const Contacto *c)
+{
+    const Emisora *m = c ? ondacorta_buscar(c) : NULL;
+    const char *n = c ? contacto_dar(c, "CALL") : "";
+    int menos = m ? (int)(m - O.e.v) : -1;
+    if (O.otras_menos == menos && !strcmp(O.otras_de, n)) return;          /* sin rehacerla: se perdería por dónde iba */
+    O.otras_menos = menos;
+    g_strlcpy(O.otras_de, n, sizeof O.otras_de);
+    llenar_otras();
+}
+
 static void mostrar_ficha(void)
 {
-    if (O.cual != O.de_otras) { O.de_otras = O.cual; llenar_otras(); }
     gtk_widget_set_sensitive(O.web, O.cual >= 0);
     gtk_widget_set_sensitive(O.fuente, O.cual >= 0);
     gtk_widget_queue_draw(O.mapa);
@@ -647,6 +657,7 @@ static void al_bajar(int ok, gpointer k)
     char *m = O.fallas ? g_strdup_printf(_("No se pudo con: %s."), O.fallaron->str) : NULL;
     poner_estado(m);
     g_free(m);
+    escuchas_estacion_cambio();                         /* si se está viendo «Mis estaciones», que se ponga al día */
 }
 
 void ondacorta_actualizar(void)
@@ -730,28 +741,41 @@ static gboolean ir_a_emision(gpointer cual)
     elegir(k);
     return FALSE;
 }
-static void al_otra(GtkTreeSelection *s, gpointer nada)
+/* Doble clic en la lista de otras emisiones: la abre en esta pestaña. */
+static void al_otra(GtkTreeView *v, GtkTreePath *p, GtkTreeViewColumn *c, gpointer nada)
 {
     GtkTreeIter it;
     int k;
-    if (O.llenando || !gtk_tree_selection_get_selected(s, NULL, &it)) return;
+    if (!gtk_tree_model_get_iter(GTK_TREE_MODEL(O.mo), &it, p)) return;
     gtk_tree_model_get(GTK_TREE_MODEL(O.mo), &it, 0, &k, -1);
-    g_idle_add(ir_a_emision, GINT_TO_POINTER(k));       /* después: elegirla rehace esta misma lista */
+    if (!emisora_ese_dia(&O.e.v[k], (double)time(NULL))) { app_estado(O.a, _("Esa emisión hoy no sale.")); return; }
+    gtk_notebook_set_current_page(GTK_NOTEBOOK(O.a->paginas), PAG_EMISORAS);
+    g_idle_add(ir_a_emision, GINT_TO_POINTER(k));
 }
 
 /* La dirección de cada emisora no está en ninguna de las dos fuentes: se busca por su nombre. */
-static void al_web(GtkButton *b, gpointer nada)
+void ondacorta_abrir_web(const char *emisora)
 {
-    if (O.cual < 0) return;
-    char *q = g_strconcat(O.e.v[O.cual].emisora, " shortwave radio", NULL), *c = g_uri_escape_string(q, NULL, FALSE), *u = g_strconcat("https://duckduckgo.com/?q=", c, NULL);
+    char *q = g_strconcat(emisora, " shortwave radio", NULL), *c = g_uri_escape_string(q, NULL, FALSE), *u = g_strconcat("https://duckduckgo.com/?q=", c, NULL);
     abrir_enlace(u);
     g_free(u);
     g_free(c);
     g_free(q);
 }
-static void al_fuente(GtkButton *b, gpointer nada) { if (O.cual >= 0) abrir_enlace(O.e.v[O.cual].solo_hfcc ? "https://new.hfcc.org/data/" : "http://www.eibispace.de/"); }
+void ondacorta_abrir_fuente(const Emisora *m) { abrir_enlace(m && m->solo_hfcc ? "https://new.hfcc.org/data/" : "http://www.eibispace.de/"); }
+static void al_web(GtkButton *b, gpointer nada) { if (O.cual >= 0) ondacorta_abrir_web(O.e.v[O.cual].emisora); }
+static void al_fuente(GtkButton *b, gpointer nada) { if (O.cual >= 0) ondacorta_abrir_fuente(&O.e.v[O.cual]); }
 
 static void cambiar_marca(int k) { escuchas_marcar(&O.e.v[k], !escuchas_marcada(&O.e.v[k])); }
+static gboolean marcar_otra(gpointer k) { if (GPOINTER_TO_INT(k) < O.e.n) cambiar_marca(GPOINTER_TO_INT(k)); return FALSE; }
+static void al_marcar_otra(GtkCellRendererToggle *r, char *camino, gpointer nada)
+{
+    GtkTreeIter it;
+    int k;
+    if (!gtk_tree_model_get_iter_from_string(GTK_TREE_MODEL(O.mo), &it, camino)) return;
+    gtk_tree_model_get(GTK_TREE_MODEL(O.mo), &it, 0, &k, -1);
+    g_idle_add(marcar_otra, GINT_TO_POINTER(k));
+}
 static void al_marcar(GtkCellRendererToggle *r, char *camino, gpointer nada)
 {
     GtkTreeIter it;
@@ -773,6 +797,12 @@ static int a_la_vista(void) { return gtk_notebook_get_current_page(GTK_NOTEBOOK(
 static gboolean cada_minuto(gpointer nada)
 {
     char t[4];
+    GtkTreeIter it;
+    int k;
+    for (gboolean si = O.mo && gtk_tree_model_get_iter_first(GTK_TREE_MODEL(O.mo), &it); si; si = gtk_tree_model_iter_next(GTK_TREE_MODEL(O.mo), &it)) {
+        gtk_tree_model_get(GTK_TREE_MODEL(O.mo), &it, 0, &k, -1);
+        gtk_list_store_set(O.mo, &it, 4, al_aire_ahora(k) ? PANGO_WEIGHT_BOLD : PANGO_WEIGHT_NORMAL, -1);
+    }
     temporada((double)time(NULL), t);
     if (*O.temp && strcmp(t, O.temp)) { leer(); poner_estado(NULL); filtrar(1); }      /* empezó otra temporada: lo viejo ya no vale */
     else if (a_la_vista()) filtrar(0);
@@ -963,13 +993,56 @@ static GtkWidget *con_barras(GtkWidget *w)
     return s;
 }
 
+/* La lista de otras emisiones de una emisora, para «Mis estaciones». */
+static void marca_otra(GtkTreeViewColumn *c, GtkCellRenderer *r, GtkTreeModel *m, GtkTreeIter *it, gpointer nada)
+{
+    int k;
+    gtk_tree_model_get(m, it, 0, &k, -1);
+    g_object_set(r, "active", k < O.e.n && escuchas_marcada(&O.e.v[k]), NULL);
+}
+GtkWidget *ondacorta_otras(void)
+{
+    static const int ORDEN[] = { 1, 2, 5, 3 };                               /* kHz, horas, días e idioma */
+    GtkWidget *v = gtk_vbox_new(FALSE, 4), *so = gtk_scrolled_window_new(NULL, NULL);
+    O.otras = gtk_label_new("");
+    gtk_misc_set_alignment(GTK_MISC(O.otras), 0, 0.5);
+    gtk_label_set_ellipsize(GTK_LABEL(O.otras), PANGO_ELLIPSIZE_END);
+    O.mo = gtk_list_store_new(6, G_TYPE_INT, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_INT, G_TYPE_STRING);
+    O.lo = gtk_tree_view_new_with_model(GTK_TREE_MODEL(O.mo));
+    gtk_tree_view_set_headers_visible(GTK_TREE_VIEW(O.lo), FALSE);
+    gtk_tree_view_set_rules_hint(GTK_TREE_VIEW(O.lo), TRUE);
+    gtk_tree_view_set_enable_search(GTK_TREE_VIEW(O.lo), FALSE);
+    GtkCellRenderer *r = gtk_cell_renderer_toggle_new();
+    GtkTreeViewColumn *c = gtk_tree_view_column_new_with_attributes("", r, NULL);
+    gtk_tree_view_column_set_cell_data_func(c, r, marca_otra, NULL, NULL);
+    gtk_tree_view_append_column(GTK_TREE_VIEW(O.lo), c);
+    g_signal_connect(r, "toggled", G_CALLBACK(al_marcar_otra), NULL);
+    for (guint k = 0; k < G_N_ELEMENTS(ORDEN); k++) {
+        r = gtk_cell_renderer_text_new();
+        g_object_set(r, "scale", 0.9, NULL);
+        if (ORDEN[k] == 1) g_object_set(r, "xalign", 1.0, NULL);
+        if (ORDEN[k] == 3) g_object_set(r, "ellipsize", PANGO_ELLIPSIZE_END, NULL);
+        c = gtk_tree_view_column_new_with_attributes("", r, "text", ORDEN[k], "weight", 4, NULL);
+        gtk_tree_view_column_set_expand(c, ORDEN[k] == 3);
+        gtk_tree_view_append_column(GTK_TREE_VIEW(O.lo), c);
+    }
+    gtk_widget_set_tooltip_text(O.lo, _("En negrita, las que están al aire. El tilde la suma a esta lista; doble clic la abre en «Onda corta». Horas en UTC"));
+    g_signal_connect(O.lo, "row-activated", G_CALLBACK(al_otra), NULL);
+    gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(so), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
+    gtk_scrolled_window_set_shadow_type(GTK_SCROLLED_WINDOW(so), GTK_SHADOW_IN);
+    gtk_container_add(GTK_CONTAINER(so), O.lo);
+    gtk_box_pack_start(GTK_BOX(v), O.otras, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(v), so, TRUE, TRUE, 0);
+    return v;
+}
+
 GtkWidget *ondacorta_pagina(void)
 {
     static const struct { const char *t; int col, ancho, numero; } COL[] = {
         { "kHz", S_KHZ, 58, 1 }, { N_("Emisora"), S_EMISORA, 108, 0 }, { N_("Idioma"), S_IDIOMA, 90, 0 }, { N_("Horas UTC"), S_DESDE, 110, 2 }, { N_("Días"), S_DIAS, 58, 0 },
         { N_("Transmisor"), S_SITIO, 90, 0 }, { "kW", S_KW, 48, 1 }, { "km", S_KM, 54, 1 }, { N_("Rumbo"), S_RUMBO, 74, 1 },
         { N_("Señal"), S_SENAL, 76, 1 } };
-    GtkWidget *v = gtk_vbox_new(FALSE, 0), *h = gtk_hbox_new(FALSE, 8), *p = gtk_vpaned_new(), *ab = gtk_hbox_new(FALSE, 0), *vf = gtk_vbox_new(FALSE, 6), *hb = gtk_hbox_new(FALSE, 0);
+    GtkWidget *v = gtk_vbox_new(FALSE, 0), *h = gtk_hbox_new(FALSE, 8), *p = gtk_vpaned_new(), *ab = gtk_hbox_new(FALSE, 0), *vf = gtk_vbox_new(FALSE, 6), *hb = gtk_hbox_new(FALSE, 6);
     gtk_container_set_border_width(GTK_CONTAINER(h), 6);
     O.boton = gtk_button_new_with_mnemonic(_("_Actualizar"));
     gtk_widget_set_tooltip_text(O.boton, _("Bajar los horarios de EiBi y del HFCC (R)"));
@@ -1027,61 +1100,33 @@ GtkWidget *ondacorta_pagina(void)
     gtk_label_set_line_wrap(GTK_LABEL(O.ficha), TRUE);
     gtk_label_set_selectable(GTK_LABEL(O.ficha), TRUE);
     gtk_widget_set_can_focus(O.ficha, FALSE);
-    gtk_widget_set_size_request(O.ficha, 262, -1);
+    gtk_widget_set_size_request(O.ficha, 330, -1);
     O.anotar = gtk_button_new_with_mnemonic(_("An_otar la escucha…"));
     gtk_widget_set_tooltip_text(O.anotar, _("La marca y la abre en «Mis estaciones» (Enter o doble clic en la lista)"));
     g_signal_connect(O.anotar, "clicked", G_CALLBACK(al_anotar), NULL);
     gtk_box_pack_start(GTK_BOX(hb), O.anotar, FALSE, FALSE, 0);
-    GtkWidget *vo = gtk_vbox_new(FALSE, 4), *lo, *so = gtk_scrolled_window_new(NULL, NULL), *ho = gtk_hbox_new(FALSE, 6);
-    O.otras = gtk_label_new("");
-    gtk_misc_set_alignment(GTK_MISC(O.otras), 0, 0.5);
-    gtk_label_set_ellipsize(GTK_LABEL(O.otras), PANGO_ELLIPSIZE_END);
-    O.mo = gtk_list_store_new(5, G_TYPE_INT, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_INT);
-    lo = gtk_tree_view_new_with_model(GTK_TREE_MODEL(O.mo));
-    gtk_tree_view_set_headers_visible(GTK_TREE_VIEW(lo), FALSE);
-    gtk_tree_view_set_rules_hint(GTK_TREE_VIEW(lo), TRUE);
-    gtk_tree_view_set_enable_search(GTK_TREE_VIEW(lo), FALSE);
-    for (int k = 1; k < 4; k++) {
-        GtkCellRenderer *r = gtk_cell_renderer_text_new();
-        g_object_set(r, "scale", 0.9, NULL);
-        if (k == 1) g_object_set(r, "xalign", 1.0, NULL);
-        if (k == 3) g_object_set(r, "ellipsize", PANGO_ELLIPSIZE_END, NULL);
-        GtkTreeViewColumn *c = gtk_tree_view_column_new_with_attributes("", r, "text", k, "weight", 4, NULL);
-        gtk_tree_view_column_set_expand(c, k == 3);
-        gtk_tree_view_append_column(GTK_TREE_VIEW(lo), c);
-    }
-    gtk_widget_set_tooltip_text(lo, _("En negrita, las que están al aire. Un clic va a esa emisión. Horas en UTC"));
-    g_signal_connect(gtk_tree_view_get_selection(GTK_TREE_VIEW(lo)), "changed", G_CALLBACK(al_otra), NULL);
-    gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(so), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
-    gtk_scrolled_window_set_shadow_type(GTK_SCROLLED_WINDOW(so), GTK_SHADOW_IN);
-    gtk_container_add(GTK_CONTAINER(so), lo);
     O.web = gtk_button_new_with_label(_("Buscar su web"));
     gtk_widget_set_tooltip_text(O.web, _("Busca la emisora por su nombre en DuckDuckGo, en el navegador: los horarios no traen su dirección"));
     g_signal_connect(O.web, "clicked", G_CALLBACK(al_web), NULL);
     O.fuente = gtk_button_new_with_label(_("El horario"));
     gtk_widget_set_tooltip_text(O.fuente, _("Abre en el navegador la página de donde sale este horario: EiBi o el HFCC"));
     g_signal_connect(O.fuente, "clicked", G_CALLBACK(al_fuente), NULL);
-    gtk_box_pack_start(GTK_BOX(ho), O.web, FALSE, FALSE, 0);
-    gtk_box_pack_start(GTK_BOX(ho), O.fuente, FALSE, FALSE, 0);
-    gtk_box_pack_start(GTK_BOX(vo), O.otras, FALSE, FALSE, 0);
-    gtk_box_pack_start(GTK_BOX(vo), so, TRUE, TRUE, 0);
-    gtk_box_pack_start(GTK_BOX(vo), ho, FALSE, FALSE, 0);
-    gtk_container_set_border_width(GTK_CONTAINER(vo), 8);
+    gtk_box_pack_start(GTK_BOX(hb), O.web, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(hb), O.fuente, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(vf), O.ficha, TRUE, TRUE, 0);
     gtk_box_pack_start(GTK_BOX(vf), hb, FALSE, FALSE, 0);
     gtk_container_set_border_width(GTK_CONTAINER(vf), 8);
     O.mapa = gtk_drawing_area_new();
-    gtk_widget_set_size_request(O.mapa, 300, 150);
+    gtk_widget_set_size_request(O.mapa, 300, 270);
     gtk_widget_add_events(O.mapa, GDK_BUTTON_PRESS_MASK);
     gtk_widget_set_tooltip_text(O.mapa, _("Los transmisores de la lista. Un clic elige el más cercano"));
     g_signal_connect(O.mapa, "expose-event", G_CALLBACK(al_dibujar), NULL);
     g_signal_connect(O.mapa, "button-press-event", G_CALLBACK(al_clic), NULL);
     gtk_box_pack_start(GTK_BOX(ab), vf, FALSE, FALSE, 0);
-    gtk_box_pack_start(GTK_BOX(ab), vo, TRUE, TRUE, 0);
     gtk_box_pack_start(GTK_BOX(ab), O.mapa, TRUE, TRUE, 0);
     gtk_paned_pack1(GTK_PANED(p), con_barras(O.lista), TRUE, FALSE);
     gtk_paned_pack2(GTK_PANED(p), ab, FALSE, FALSE);
-    gtk_paned_set_position(GTK_PANED(p), 270);
+    gtk_paned_set_position(GTK_PANED(p), 200);
     gtk_box_pack_start(GTK_BOX(v), h, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(v), p, TRUE, TRUE, 0);
     GtkWidget *nota = gtk_label_new(_("Según el horario. La señal es una estimación para el mes, no lo que pasa hoy, y no cuenta la antena de la emisora."));
@@ -1119,4 +1164,4 @@ double ondacorta_senal(const Contacto *c, double t)
 }
 
 int ondacorta_grado(double sr) { return prop_grado(sr, ANCHO); }
-void ondacorta_marcas_cambio(void) { if (O.lista) gtk_widget_queue_draw(O.lista); }
+void ondacorta_marcas_cambio(void) { if (O.lista) gtk_widget_queue_draw(O.lista); if (O.lo) gtk_widget_queue_draw(O.lo); }

@@ -36,7 +36,7 @@ static struct {
     guint      por_escribir;
     const char *error;
     GtkListStore *md, *mt;
-    GtkWidget *dias, *borrar, *titulo, *tabla, *abajo, *vacio, *datos, *estado[3], *hora, *ahora, *sinpo[5], *notas, *aviso, *quitar, *mapas;
+    GtkWidget *dias, *borrar, *titulo, *tabla, *abajo, *vacio, *datos, *estado[3], *hora, *ahora, *sinpo[5], *notas, *aviso, *quitar, *mapas, *web, *fuente;
 } E = { .cual = -1, .sobre = -1 };
 
 /* ---- los días ---- */
@@ -116,7 +116,7 @@ static void llenar_dias(void)
     E.llenando--;
 }
 
-/* ---- los mapas: el planisferio y, al lado, el mundo desde la estación, para saber hacia dónde apuntar ---- */
+/* ---- el mapa: el mundo desde la estación, para saber hacia dónde apuntar ---- */
 
 static int donde(const Contacto *c, double *la, double *lo)
 {
@@ -126,14 +126,12 @@ static int donde(const Contacto *c, double *la, double *lo)
 }
 static int en_el_mapa(int k) { return k >= 0 && k < E.r.n && *E.dia && !strcmp(contacto_dar(&E.r.v[k], ESC_DIA), E.dia); }
 
-static Marco planisferio(double *cx, double *cy, double *radio)
+static double centro(double *cx, double *cy)
 {
-    double an = E.mapas->allocation.width, al = E.mapas->allocation.height - 4, w = MIN(al * 2, an - al - 14);
-    Marco m = { 0, 2, w, w / 2 };
-    *radio = al / 2 - 13;                               /* lugar para las letras */
-    *cx = m.w + 14 + al / 2;
-    *cy = 2 + al / 2;
-    return m;
+    double an = E.mapas->allocation.width, al = E.mapas->allocation.height;
+    *cx = an / 2;
+    *cy = al / 2;
+    return MIN(an, al) / 2 - 15;                        /* el radio, con lugar para las letras */
 }
 
 static void letra(cairo_t *cr, const char *t, double x, double y, double ax, double ay)
@@ -155,43 +153,38 @@ static gboolean al_dibujar(GtkWidget *w, GdkEventExpose *ev, gpointer nada)
 {
     cairo_t *cr = gdk_cairo_create(w->window);
     const Estacion *e = ajustes_estacion(&E.a->aj);
-    double cx, cy, ra, la, lo, x, y;
-    Marco m = planisferio(&cx, &cy, &ra);
+    double cx, cy, ra = centro(&cx, &cy), la, lo, x, y;
     int con = e && isfinite(e->lat) && isfinite(e->lon), sobre = en_el_mapa(E.sobre) && E.sobre != E.cual ? E.sobre : -1;
     gdk_cairo_region(cr, ev->region);
     cairo_clip(cr);
     gdk_cairo_set_source_color(cr, &w->style->bg[GTK_STATE_NORMAL]);
     cairo_paint(cr);
-    if (m.w < 60) { cairo_destroy(cr); return TRUE; }
-    mundo_fondo(cr, m, en_curso() ? (double)time(NULL) : NAN);
-    if (con) {
-        mundo_acimutal(cr, cx, cy, ra, e->lat, e->lon);
-        letra(cr, _("N"), cx, cy - ra - 1, 0.5, 1);
-        letra(cr, _("S"), cx, cy + ra + 1, 0.5, 0);
-        letra(cr, _("E"), cx + ra + 3, cy, 0, 0.5);
-        letra(cr, _("O"), cx - ra - 3, cy, 1, 0.5);
-        int k = sobre >= 0 ? sobre : en_el_mapa(E.cual) ? E.cual : -1;                  /* la que se recorre manda */
-        if (k >= 0 && donde(&E.r.v[k], &la, &lo)) {
-            double g = geo_rumbo(e->lat, e->lon, la, lo), a = g * G_PI / 180;
-            mundo_camino(cr, m, e->lat, e->lon, la, lo);
-            cairo_move_to(cr, cx, cy);
-            cairo_line_to(cr, cx + ra * sin(a), cy - ra * cos(a));
-            cairo_set_line_width(cr, 1.5);
-            cairo_set_source_rgb(cr, 0.10, 0.30, 0.85);
-            cairo_stroke(cr);
-            char b[16];
-            g_snprintf(b, sizeof b, "%.0f°", g >= 359.5 ? 0 : g);
-            letra(cr, b, cx + ra + 12, cy + ra + 12, 1, 1);
-        }
+    if (!con) letra(cr, _("Falta el lugar de tu estación."), cx, cy, 0.5, 0.5);
+    if (!con || ra < 20) { cairo_destroy(cr); return TRUE; }
+    mundo_acimutal(cr, cx, cy, ra, e->lat, e->lon);
+    letra(cr, _("N"), cx, cy - ra - 1, 0.5, 1);
+    letra(cr, _("S"), cx, cy + ra + 1, 0.5, 0);
+    letra(cr, _("E"), cx + ra + 3, cy, 0, 0.5);
+    letra(cr, _("O"), cx - ra - 3, cy, 1, 0.5);
+    int k = sobre >= 0 ? sobre : en_el_mapa(E.cual) ? E.cual : -1;                      /* la que se recorre manda */
+    if (k >= 0 && donde(&E.r.v[k], &la, &lo)) {
+        double g = geo_rumbo(e->lat, e->lon, la, lo), a = g * G_PI / 180;
+        cairo_move_to(cr, cx, cy);
+        cairo_line_to(cr, cx + ra * sin(a), cy - ra * cos(a));
+        cairo_set_line_width(cr, 1.5);
+        cairo_set_source_rgb(cr, 0.10, 0.30, 0.85);
+        cairo_stroke(cr);
+        char b[16];
+        g_snprintf(b, sizeof b, "%.0f°", g >= 359.5 ? 0 : g);
+        letra(cr, b, w->allocation.width, w->allocation.height, 1, 1);
     }
-    for (int paso = 0; paso < 3; paso++) for (int k = 0; k < E.r.n; k++) {
+    for (int paso = 0; paso < 3; paso++) for (k = 0; k < E.r.n; k++) {
         int que = k == E.cual ? 2 : k == sobre ? 1 : 0;                                   /* las resaltadas, encima */
         if (que != paso || !en_el_mapa(k) || !donde(&E.r.v[k], &la, &lo)) continue;
-        Punto p = que == 2 ? PUNTO_ELEGIDO : que == 1 ? PUNTO_SOBRE : PUNTO_COMUN;
-        mundo_punto(cr, MUNDO_X(m, lo), MUNDO_Y(m, la), p);
-        if (con) { mundo_acimutal_punto(cx, cy, ra, e->lat, e->lon, la, lo, &x, &y); mundo_punto(cr, x, y, p); }
+        mundo_acimutal_punto(cx, cy, ra, e->lat, e->lon, la, lo, &x, &y);
+        mundo_punto(cr, x, y, que == 2 ? PUNTO_ELEGIDO : que == 1 ? PUNTO_SOBRE : PUNTO_COMUN);
     }
-    if (con) { mundo_punto(cr, MUNDO_X(m, e->lon), MUNDO_Y(m, e->lat), PUNTO_PROPIO); mundo_punto(cr, cx, cy, PUNTO_PROPIO); }
+    mundo_punto(cr, cx, cy, PUNTO_PROPIO);
     cairo_destroy(cr);
     return TRUE;
 }
@@ -247,6 +240,9 @@ static void mostrar(void)
 {
     gtk_widget_queue_draw(E.mapas);
     const Contacto *c = este();
+    ondacorta_otras_de(c);
+    gtk_widget_set_sensitive(E.web, c != NULL);
+    gtk_widget_set_sensitive(E.fuente, c != NULL);
     if (*E.dia) {
         char *t = g_strdup_printf("<big><b>%.2s/%.2s/%.4s</b></big>%s%s", E.dia + 6, E.dia + 4, E.dia, en_curso() ? "  · " : "", en_curso() ? _("esta sesión") : "");
         gtk_label_set_markup(GTK_LABEL(E.titulo), t);
@@ -415,18 +411,17 @@ static gboolean al_pasar(GtkWidget *w, GdkEventMotion *ev, gpointer nada)
 }
 static gboolean al_salir(GtkWidget *w, GdkEventCrossing *ev, gpointer nada) { poner_sobre(-1); return FALSE; }
 
-/* Un clic en cualquiera de los dos mapas elige la más cercana. */
+/* Un clic en el mapa elige la más cercana. */
 static gboolean al_clic(GtkWidget *w, GdkEventButton *ev, gpointer nada)
 {
     const Estacion *e = ajustes_estacion(&E.a->aj);
-    double cx, cy, ra, la, lo, x, y, mejor = 144;
-    Marco m = planisferio(&cx, &cy, &ra);
+    double cx, cy, ra = centro(&cx, &cy), la, lo, x, y, mejor = 144;
     int cerca = -1;
-    if (ev->button != 1 || ev->type != GDK_BUTTON_PRESS) return FALSE;
+    if (ev->button != 1 || ev->type != GDK_BUTTON_PRESS || !e || !isfinite(e->lat) || !isfinite(e->lon)) return FALSE;
     for (int k = 0; k < E.r.n; k++) {
         if (!en_el_mapa(k) || !donde(&E.r.v[k], &la, &lo)) continue;
-        double d = pow(MUNDO_X(m, lo) - ev->x, 2) + pow(MUNDO_Y(m, la) - ev->y, 2);
-        if (e && isfinite(e->lat) && isfinite(e->lon)) { mundo_acimutal_punto(cx, cy, ra, e->lat, e->lon, la, lo, &x, &y); d = MIN(d, pow(x - ev->x, 2) + pow(y - ev->y, 2)); }
+        mundo_acimutal_punto(cx, cy, ra, e->lat, e->lon, la, lo, &x, &y);
+        double d = pow(x - ev->x, 2) + pow(y - ev->y, 2);
         if (d < mejor) { mejor = d; cerca = k; }
     }
     if (cerca < 0) return TRUE;
@@ -566,6 +561,9 @@ static void sacar(int k)
     registro_quitar(&E.r, k);
 }
 
+static void al_web(GtkButton *b, gpointer nada) { if (este()) ondacorta_abrir_web(contacto_dar(este(), "CALL")); }
+static void al_fuente(GtkButton *b, gpointer nada) { if (este()) ondacorta_abrir_fuente(ondacorta_buscar(este())); }
+
 static void al_quitar(GtkButton *b, gpointer nada)
 {
     if (!este()) return;
@@ -688,9 +686,9 @@ GtkWidget *escuchas_pagina(void)
 
     GtkWidget *hm = gtk_hbox_new(FALSE, 10);
     E.mapas = gtk_drawing_area_new();
-    gtk_widget_set_size_request(E.mapas, 528, 176);
+    gtk_widget_set_size_request(E.mapas, 216, 206);
     gtk_widget_add_events(E.mapas, GDK_BUTTON_PRESS_MASK);
-    gtk_widget_set_tooltip_text(E.mapas, _("Las de esta tarjeta. A la derecha, el mundo desde tu estación: la línea muestra hacia dónde apuntar. Un clic elige"));
+    gtk_widget_set_tooltip_text(E.mapas, _("Las de esta tarjeta, y el mundo desde tu estación: la línea muestra hacia dónde apuntar. Un clic elige"));
     g_signal_connect(E.mapas, "expose-event", G_CALLBACK(al_dibujar), NULL);
     g_signal_connect(E.mapas, "button-press-event", G_CALLBACK(al_clic), NULL);
     gtk_box_pack_start(GTK_BOX(hm), E.mapas, FALSE, FALSE, 0);
@@ -707,8 +705,20 @@ GtkWidget *escuchas_pagina(void)
     gtk_label_set_line_wrap(GTK_LABEL(E.datos), TRUE);
     gtk_label_set_selectable(GTK_LABEL(E.datos), TRUE);
     gtk_widget_set_can_focus(E.datos, FALSE);
-    gtk_widget_set_size_request(E.datos, 250, 176);
-    gtk_box_pack_start(GTK_BOX(hm), E.datos, TRUE, TRUE, 0);
+    gtk_widget_set_size_request(E.datos, 260, -1);
+    GtkWidget *vd = gtk_vbox_new(FALSE, 4), *hw = gtk_hbox_new(FALSE, 6);
+    E.web = gtk_button_new_with_label(_("Buscar su web"));
+    gtk_widget_set_tooltip_text(E.web, _("Busca la emisora por su nombre en DuckDuckGo, en el navegador: los horarios no traen su dirección"));
+    g_signal_connect(E.web, "clicked", G_CALLBACK(al_web), NULL);
+    E.fuente = gtk_button_new_with_label(_("El horario"));
+    gtk_widget_set_tooltip_text(E.fuente, _("Abre en el navegador la página de donde sale este horario: EiBi o el HFCC"));
+    g_signal_connect(E.fuente, "clicked", G_CALLBACK(al_fuente), NULL);
+    gtk_box_pack_start(GTK_BOX(hw), E.web, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(hw), E.fuente, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(vd), E.datos, TRUE, TRUE, 0);
+    gtk_box_pack_start(GTK_BOX(vd), hw, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(hm), vd, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(hm), ondacorta_otras(), TRUE, TRUE, 0);
     gtk_box_pack_start(GTK_BOX(v), f, TRUE, TRUE, 0);
 
     static const char *const ESTADO[3] = { N_("Sin anotar"), N_("La oí"), N_("No se oyó") };

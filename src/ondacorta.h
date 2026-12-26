@@ -15,4 +15,9 @@ double ondacorta_senal(const Contacto *c, double t);    /* estimada para ese mom
 int  ondacorta_grado(double sr);                        /* 0 a 3 */
 GdkPixbuf *ondacorta_barras(int grado, int elegida);    /* no se libera */
 void ondacorta_marcas_cambio(void);
+/* Para «Mis estaciones»: la lista de las otras emisiones de una emisora, y sus páginas. */
+GtkWidget *ondacorta_otras(void);
+void ondacorta_otras_de(const Contacto *c);             /* NULL: ninguna */
+void ondacorta_abrir_web(const char *emisora);
+void ondacorta_abrir_fuente(const Emisora *m);          /* NULL: EiBi */
 #endif
