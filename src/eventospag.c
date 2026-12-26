@@ -169,7 +169,7 @@ static void al_activar(GtkTreeView *v, GtkTreePath *p, GtkTreeViewColumn *c, gpo
 
 GtkWidget *eventos_pagina(App *a)
 {
-    static const struct { const char *t; int ancho; } COL[] = { { N_("Cuándo (hora de esta PC)"), 240 }, { N_("Evento"), 220 }, { N_("Organiza"), 100 }, { N_("Modos"), 64 }, { N_("Faltan"), 90 } };
+    static const struct { const char *t; int ancho; } COL[] = { { N_("Cuándo (hora de esta PC)"), 240 }, { N_("Evento"), 220 }, { N_("Organiza"), 104 }, { N_("Modos"), 64 }, { N_("Faltan"), 108 } };
     static const char *const TIPO[] = { N_("Todos"), N_("Concursos"), N_("Actividades y fechas") };
     GtkWidget *v = gtk_vbox_new(FALSE, 6), *h = gtk_hbox_new(FALSE, 8), *l = gtk_label_new_with_mnemonic(_("_Mostrar:")), *s = gtk_scrolled_window_new(NULL, NULL);
     V.a = a;
