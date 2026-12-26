@@ -155,9 +155,9 @@ Un lector de feeds RSS y Atom: título, fuente, fecha y el resumen que manda cad
 
 Los concursos, el JOTA, el fin de semana de los faros y otras fechas de los próximos doce meses, en la hora de tu PC y en UTC.
 
-- Se ven en una lista o en un **tablero**, con una columna por mes.
+- Se ven en una lista o en un **tablero**, con una columna por mes. Un clic muestra los detalles.
 - La fecha se calcula con la regla de cada organizador, como «último fin de semana completo de octubre». No se conecta.
-- «Ver las reglas» abre la página del organizador. Conviene mirarla antes de participar, por si cambió.
+- Los botones «Ver las reglas», en los concursos, y «Visitar la web», en lo demás, abren la página del organizador. Conviene mirarla antes de participar, por si cambió.
 - Con un «?» van las que el organizador no define del todo.
 - Están los que publican su regla y se pudo leer en su página. No están los que fijan la fecha año a año.
 
@@ -170,6 +170,8 @@ se oye, porque está bajo tu horizonte, cada meteoro lo deja oír: así se cuent
 
 - **45 lluvias** del calendario 2027 de la IMO, con las diurnas, que solo se siguen por radio. Dice cuáles están activas, cuándo
   es el máximo y hasta qué altura llega el radiante desde tu lugar.
+- Un **tablero** con los próximos doce meses: cada lluvia es una barra del primer al último día de actividad que da la IMO, con un
+  triángulo en el máximo. En violeta, las nocturnas; en ocre, las de día. Cuando una termina, otra usa su renglón.
 - Para un transmisor, muestra **a qué horas conviene escuchar y hacia dónde apuntar la antena**, que casi nunca es derecho al
   transmisor. Trae uno, el radar de meteoros de Santa Maria (Brasil), sin comprobar que se oiga; los demás se agregan a mano.
 - **Contador:** la barra espaciadora anota un eco corto y la L uno largo. Cada día, en UTC, es una tarjeta en la barra izquierda, y

@@ -95,6 +95,55 @@ void lluvia_radiante(const Lluvia *l, double t, double *ar, double *dec)
     *dec = fmax(-90, fmin(90, l->dec + l->d_dec * d));
 }
 
+static double las_cero(int anio, int mesdia)
+{
+    struct tm m;
+    memset(&m, 0, sizeof m);
+    m.tm_year = anio - 1900;
+    m.tm_mon = mesdia / 100 - 1;
+    m.tm_mday = mesdia % 100;
+    return (double)timegm(&m);
+}
+
+static int por_comienzo(const void *a, const void *b)
+{
+    const Periodo *p = a, *q = b;
+    return p->desde < q->desde ? -1 : p->desde > q->desde ? 1 : p->hasta > q->hasta ? -1 : p->hasta < q->hasta ? 1 : p->cual - q->cual;
+}
+
+int lluvias_periodos(double t0, double t1, Periodo *v, int max)
+{
+    time_t a = (time_t)t0, b = (time_t)t1;
+    struct tm m0, m1;
+    int n = 0;
+    gmtime_r(&a, &m0);
+    gmtime_r(&b, &m1);
+    for (int y = m0.tm_year + 1899; y <= m1.tm_year + 1900; y++) for (int k = 0; k < N_LLUVIAS && n < max; k++) {
+        const Lluvia *l = &LLUVIAS[k];
+        double d = las_cero(y, l->desde), h = las_cero(y + (l->desde > l->hasta), l->hasta) + 86400;        /* algunas pasan de un año al otro */
+        if (h <= t0 || d >= t1) continue;
+        v[n++] = (Periodo){ k, d, h, lluvia_maximo(l, (d + h) / 2), h, 0 };
+    }
+    if (n) qsort(v, (size_t)n, sizeof *v, por_comienzo);
+    return n;
+}
+
+int periodos_acomodar(Periodo *v, int n)
+{
+    int filas = 0;
+    for (int k = 0; k < n; k++) {
+        int f = 0;
+        for (; f < filas; f++) {
+            int libre = 1;
+            for (int j = 0; j < k && libre; j++) if (v[j].renglon == f && v[j].ocupa > v[k].desde) libre = 0;
+            if (libre) break;
+        }
+        v[k].renglon = f;
+        if (f == filas) filas++;
+    }
+    return filas;
+}
+
 /* Hacia el punto del cielo, en un sistema fijo a la Tierra: x al meridiano de Greenwich, z al polo. */
 static void al_cielo(double ar, double dec, double t, double v[3])
 {
