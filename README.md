@@ -143,6 +143,17 @@ Un lector de feeds RSS y Atom: título, fuente, fecha y el resumen que manda cad
 - Se marcan las que interesan, y se agrega cualquier otra con su dirección.
 - Cada computadora las baja directo de cada sitio, solo al apretar «Actualizar». No baja fotos ni audio.
 
+### Eventos
+
+![Los próximos concursos y fechas de la radio](docs/eventos.png)
+
+Los concursos, el JOTA, el fin de semana de los faros y otras fechas de los próximos doce meses, en la hora de tu PC y en UTC.
+
+- La fecha se calcula con la regla de cada organizador, como «último fin de semana completo de octubre». No se conecta.
+- «Ver las reglas» abre la página del organizador. Conviene mirarla antes de participar, por si cambió.
+- Con un «?» van las que el organizador no define del todo.
+- Están los que publican su regla y se pudo leer en su página. No están los que fijan la fecha año a año.
+
 ## Instalar
 
 | Sistema | Cómo |
@@ -269,7 +280,7 @@ tus archivos y `--keep-data` los conserva; `--dry-run` muestra lo que borraría.
 
 1. La primera vez pregunta por **tu estación**: el lugar, el país y si sos radioescucha o radioaficionado. Con eso elige
    los planes de banda y centra el Mapa DX. Se cambia con **Estación → Editar mi estación…**
-2. Cada tema es una pestaña. Se pasa de una a otra con las teclas 1 a 9 y 0 o desde el menú **Ver**.
+2. Cada tema es una pestaña. Se pasa de una a otra con las teclas 1 a 9, 0 y V, o desde el menú **Ver**.
 3. Para el clima espacial y las noticias hay que apretar **Actualizar**.
 4. Un contacto o una escucha se anota con **C**, desde cualquier pestaña, y se guarda con Enter o Ctrl+S.
 
@@ -289,7 +300,7 @@ Sin instalar, hay que decirle dónde están los datos: `IONO_DATOS=data ./ionosp
 | Tecla | Qué hace |
 |---|---|
 | G | ir a una frecuencia: `7150`, `14.2 MHz`, `10.1 GHz` |
-| 1 a 9, 0 | las pestañas |
+| 1 a 9, 0, V | las pestañas; V es Eventos |
 | Espacio | marcar la emisora elegida, en «Onda corta» |
 | C | anotar un contacto o una escucha |
 | Ctrl+S | guardar la ficha |

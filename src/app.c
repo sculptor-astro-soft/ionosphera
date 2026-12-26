@@ -6,6 +6,7 @@
 #include "climapag.h"
 #include "contactos.h"
 #include "escuchaspag.h"
+#include "eventospag.h"
 #include "i18n.h"
 #include "mapadx.h"
 #include "noticiaspag.h"
@@ -192,6 +193,7 @@ static void al_pasar(GtkNotebook *n, gpointer hoja, guint k, App *a)
     if (k == PAG_NOTICIAS) gtk_widget_show(a->fuentes); else gtk_widget_hide(a->fuentes);
     if (k == PAG_EMISORAS) { gtk_widget_show(a->buscador); ondacorta_al_ver(); } else gtk_widget_hide(a->buscador);
     if (k == PAG_ESCUCHAS) { gtk_widget_show(a->tarjetas); escuchas_al_ver(); } else gtk_widget_hide(a->tarjetas);
+    if (k == PAG_EVENTOS) eventos_al_ver();
     app_estado(a, " ");                          /* lo de la pestaña anterior ya no va */
 }
 
@@ -209,6 +211,7 @@ static void ac_p_geo(GtkAction *x, App *a) { ir_a(a, PAG_GEO); }
 static void ac_p_iono(GtkAction *x, App *a) { ir_a(a, PAG_IONO); }
 static void ac_p_emisoras(GtkAction *x, App *a) { ir_a(a, PAG_EMISORAS); }
 static void ac_p_escuchas(GtkAction *x, App *a) { ir_a(a, PAG_ESCUCHAS); }
+static void ac_p_eventos(GtkAction *x, App *a) { ir_a(a, PAG_EVENTOS); }
 static void ac_p_noticias(GtkAction *x, App *a) { ir_a(a, PAG_NOTICIAS); }
 /* Lo de la pestaña que se está viendo. */
 static void ac_actualizar(GtkAction *x, App *a)
@@ -309,7 +312,7 @@ static gboolean al_teclear(GtkWidget *w, GdkEventKey *e, App *a)
         if (e->keyval == GDK_Escape) { gtk_window_set_focus(GTK_WINDOW(w), NULL); return TRUE; }
         return FALSE;
     }
-    static const struct { guint k; const char *ac; } K[] = { { '1', "PBandas" }, { '2', "PContactos" }, { '3', "PDx" }, { '4', "PEmisoras" }, { '5', "PEscuchas" }, { '6', "PSolar" }, { '7', "PGeo" }, { '8', "PIono" }, { '9', "PAntenas" }, { '0', "PNoticias" }, { 'c', "Contacto" }, { 'r', "Actualizar" }, { 'g', "Ir" }, { 'e', "Editar" }, { 'n', "Nueva" }, { 't', "Todo" },
+    static const struct { guint k; const char *ac; } K[] = { { '1', "PBandas" }, { '2', "PContactos" }, { '3', "PDx" }, { '4', "PEmisoras" }, { '5', "PEscuchas" }, { '6', "PSolar" }, { '7', "PGeo" }, { '8', "PIono" }, { '9', "PAntenas" }, { '0', "PNoticias" }, { 'v', "PEventos" }, { 'c', "Contacto" }, { 'r', "Actualizar" }, { 'g', "Ir" }, { 'e', "Editar" }, { 'n', "Nueva" }, { 't', "Todo" },
         { '+', "Mas" }, { '=', "Mas" }, { GDK_KP_Add, "Mas" }, { '-', "Menos" }, { GDK_KP_Subtract, "Menos" } };
     guint k = gdk_keyval_to_lower(e->keyval);
     for (guint i = 0; i < G_N_ELEMENTS(K); i++)
@@ -323,7 +326,7 @@ static const char UI[] =
     "<ui><menubar name='M'>"
     "<menu action='MArchivo'><menuitem action='Cargar'/><menuitem action='Copiar'/><menuitem action='QuitarPlan'/><separator/><menuitem action='Contacto'/><menuitem action='GuardarFicha'/><menuitem action='Importar'/><menuitem action='Exportar'/><separator/><menuitem action='Salir'/></menu>"
     "<menu action='MEstacion'><menuitem action='Nueva'/><menuitem action='Editar'/></menu>"
-    "<menu action='MVer'><menuitem action='PBandas'/><menuitem action='PContactos'/><menuitem action='PDx'/><menuitem action='PEmisoras'/><menuitem action='PEscuchas'/><menuitem action='PSolar'/><menuitem action='PGeo'/><menuitem action='PIono'/><menuitem action='PAntenas'/><menuitem action='PNoticias'/><separator/><menuitem action='Actualizar'/><separator/><menuitem action='Ir'/><separator/><menuitem action='Mas'/><menuitem action='Menos'/><menuitem action='Todo'/><menuitem action='Espectro'/>"
+    "<menu action='MVer'><menuitem action='PBandas'/><menuitem action='PContactos'/><menuitem action='PDx'/><menuitem action='PEmisoras'/><menuitem action='PEscuchas'/><menuitem action='PSolar'/><menuitem action='PGeo'/><menuitem action='PIono'/><menuitem action='PAntenas'/><menuitem action='PNoticias'/><menuitem action='PEventos'/><separator/><menuitem action='Actualizar'/><separator/><menuitem action='Ir'/><separator/><menuitem action='Mas'/><menuitem action='Menos'/><menuitem action='Todo'/><menuitem action='Espectro'/>"
     "<separator/><menuitem action='Completa'/></menu>"
     "<menu action='MPref'><menuitem action='Pref'/></menu>"
     "<menu action='MAyuda'><menuitem action='Teclas'/><menuitem action='Acerca'/></menu></menubar>"
@@ -466,6 +469,7 @@ static void armar(App *a)
         { "PIono", NULL, N_("_Ionosfera"), NULL, N_("La ionosfera (8)"), G_CALLBACK(ac_p_iono) },
         { "PAntenas", NULL, N_("A_ntenas"), NULL, N_("Medidas de antenas (9)"), G_CALLBACK(ac_p_antenas) },
         { "PNoticias", NULL, N_("N_oticias"), NULL, N_("Noticias de radio (0)"), G_CALLBACK(ac_p_noticias) },
+        { "PEventos", NULL, N_("E_ventos"), NULL, N_("Concursos, el JOTA y otras fechas (V)"), G_CALLBACK(ac_p_eventos) },
         { "Actualizar", GTK_STOCK_REFRESH, N_("Act_ualizar"), NULL, N_("Bajar ahora lo de la pestaña: los horarios, las noticias o el clima espacial (R)"), G_CALLBACK(ac_actualizar) },
         { "Ir", GTK_STOCK_JUMP_TO, N_("_Ir a una frecuencia"), NULL, N_("Ir a una frecuencia (G)"), G_CALLBACK(ac_ir) },
         { "Mas", GTK_STOCK_ZOOM_IN, N_("_Acercar"), NULL, N_("Acercar (+)"), G_CALLBACK(ac_mas) },
@@ -510,11 +514,13 @@ static void armar(App *a)
     gtk_notebook_append_page(GTK_NOTEBOOK(nb), ondacorta_pagina(), gtk_label_new(_("Onda corta")));
     gtk_notebook_append_page(GTK_NOTEBOOK(nb), escuchas_pagina(), gtk_label_new(_("Mis estaciones")));
     clima_empezar(a);
-    gtk_notebook_append_page(GTK_NOTEBOOK(nb), clima_crear(CLIMA_SOLAR), gtk_label_new(_("Actividad solar")));
+    gtk_notebook_append_page(GTK_NOTEBOOK(nb), clima_crear(CLIMA_SOLAR), gtk_label_new(_("Solar")));
     gtk_notebook_append_page(GTK_NOTEBOOK(nb), clima_crear(CLIMA_GEO), gtk_label_new(_("Geomagnética")));
     gtk_notebook_append_page(GTK_NOTEBOOK(nb), clima_crear(CLIMA_IONO), gtk_label_new(_("Ionosfera")));
     gtk_notebook_append_page(GTK_NOTEBOOK(nb), antenas_crear(a), gtk_label_new(_("Antenas")));
     gtk_notebook_append_page(GTK_NOTEBOOK(nb), noticias_pagina(), gtk_label_new(_("Noticias")));
+    gtk_notebook_append_page(GTK_NOTEBOOK(nb), eventos_pagina(a), gtk_label_new(_("Eventos")));
+    gtk_notebook_set_scrollable(GTK_NOTEBOOK(nb), TRUE);      /* con letra grande u otro idioma pueden no entrar */
     gtk_notebook_set_scrollable(GTK_NOTEBOOK(nb), TRUE);
     g_signal_connect(nb, "switch-page", G_CALLBACK(al_pasar), a);
     gtk_action_set_sensitive(gtk_action_group_get_action(a->acciones, "GuardarFicha"), FALSE);
