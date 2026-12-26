@@ -10,6 +10,7 @@
 #include "../core/emisoras.h"
 #include "../core/escuchas.h"
 #include "../core/eventos.h"
+#include "../core/meteoros.h"
 #include <time.h>
 #include "../core/sas_compat.h"
 #include "../core/propagacion.h"
@@ -708,6 +709,102 @@ static void eventos(void)
     VER(eventos_proximos(t, 366, v, 3) == 3);
 }
 
+static const Lluvia *lluvia(const char *c)
+{
+    for (int k = 0; k < N_LLUVIAS; k++) if (!strcmp(LLUVIAS[k].codigo, c)) return &LLUVIAS[k];
+    return NULL;
+}
+
+static void meteoros(void)
+{
+    /* Las fechas de los máximos que da el calendario 2027 de la IMO, para su segunda mitad y la primera. */
+    static const struct { const char *c; int f; } F[] = { { "QUA", 104 }, { "GUM", 118 }, { "ACE", 208 }, { "LYR", 423 }, { "PPU", 424 }, { "ETA", 506 }, { "ELY", 511 }, { "ARI", 608 }, { "JBO", 622 }, { "JPE", 710 }, { "GDR", 728 }, { "CAP", 731 }, { "SDA", 731 }, { "ERI", 808 }, { "PER", 813 }, { "KCG", 817 }, { "AUR", 901 }, { "SPE", 910 }, { "SLY", 913 }, { "DSX", 1001 }, { "OCT", 1006 }, { "DRA", 1009 }, { "EGE", 1019 }, { "ORI", 1022 }, { "LMI", 1025 }, { "STA", 1106 }, { "NTA", 1113 }, { "LEO", 1118 }, { "AMO", 1122 }, { "NOO", 1128 }, { "PHO", 1202 }, { "AND", 1206 }, { "PUP", 1207 }, { "MON", 1209 }, { "HYD", 1209 }, { "GEM", 1214 }, { "URS", 1223 }, { "COM", 1223 }, { "APS", 423 }, { "NOC", 506 }, { "OCE", 506 }, { "SMA", 508 }, { "ZPE", 610 }, { "BTA", 626 }, { "KLE", 926 } };
+    for (int k = 0; k < N_LLUVIAS; k++) {
+        const Lluvia *l = &LLUVIAS[k];
+        double t = lluvia_maximo(l, utc(2027, 7, 1, 0, 0));
+        VER(l->sol >= 0 && l->sol < 360 && l->ar >= 0 && l->ar < 360 && fabs(l->dec) <= 90 && lluvia_activa(l, t) && fabs(sol_longitud(t) - l->sol) < 1e-4);
+        for (int j = 0; j < k; j++) VER(strcmp(l->codigo, LLUVIAS[j].codigo) && l->numero != LLUVIAS[j].numero);
+    }
+    for (size_t j = 0; j < sizeof F / sizeof *F; j++) {
+        const Lluvia *l = lluvia(F[j].c);
+        VER(l != NULL);
+        if (!l) continue;
+        time_t x = (time_t)lluvia_maximo(l, utc(2027, 7, 1, 0, 0));
+        struct tm m;
+        gmtime_r(&x, &m);
+        VER((m.tm_mon + 1) * 100 + m.tm_mday == F[j].f);
+    }
+    /* el equinoccio de marzo de 2000, el 20 a las 7:35 UTC; y el Sol da la vuelta en el año */
+    double s = sol_longitud(utc(2000, 3, 20, 7, 35));
+    VER(fmin(s, 360 - s) < 0.02);
+    VER(lluvia_activa(lluvia("QUA"), utc(2026, 12, 30, 0, 0)) && lluvia_activa(lluvia("QUA"), utc(2027, 1, 5, 0, 0)) && !lluvia_activa(lluvia("QUA"), utc(2027, 3, 1, 0, 0)));
+
+    /* el Sol, como punto del cielo, tiene que dar lo mismo que geo.c */
+    double t = utc(2026, 12, 21, 20, 50), al, az, la, lo;
+    geo_subsolar(t, &la, &lo);
+    for (int h = 0; h < 24; h += 5) {
+        double y = utc(2026, 12, 21, h, 0);
+        cielo_altura(270, -23.44, y, -34.9, -56.2, &al, &az);
+        VER(fabs(al - geo_altura_sol(y, -34.9, -56.2)) < 1);
+        geo_subsolar(y, &la, &lo);
+        VER(fabs(remainder(az - geo_rumbo(-34.9, -56.2, la, lo), 360)) < 3);
+    }
+
+    /* la geometría: con el radiante en el cenit los rastros son verticales, y no hay a los costados quien refleje hacia el otro */
+    Transmisor x = { 0, 9, 50, 1 };
+    double gmst0 = 280.46061837 + 360.98564736629 * (utc(2026, 1, 1, 0, 0) / 86400 + 2440587.5 - 2451545.0), t0 = utc(2026, 1, 1, 0, 0);
+    double ar = fmod(gmst0 + 4.5, 360);                                       /* pasa por el meridiano del punto medio */
+    Reflejo cenit = meteoros_reflejo(&x, 0, 0, ar, 0, 40, t0), n = meteoros_reflejo(&x, 0, 0, ar, 45, 40, t0), su = meteoros_reflejo(&x, 0, 0, ar, -45, 40, t0);
+    VER(n.indice > 3 * cenit.indice && fabs(n.indice / su.indice - 1) < 0.01);
+    /* el transmisor al este y el radiante al norte: se refleja del lado contrario al radiante */
+    VER(n.az > 90 && n.az < 180 && su.az < 90 && n.alt > 0);
+    /* cambiar el transmisor por el receptor no cambia la cuenta */
+    Transmisor y = { 0, 0, 50, 1 };
+    VER(fabs(meteoros_reflejo(&y, 0, 9, ar, 45, 40, t0).indice / n.indice - 1) < 0.02);
+    /* nada si el radiante está del otro lado de la Tierra, o si el transmisor está demasiado lejos */
+    VER(meteoros_reflejo(&x, 0, 0, fmod(ar + 180, 360), 0, 40, t0).indice == 0);
+    Transmisor lejos = { 0, 25, 50, 1 };
+    VER(meteoros_reflejo(&lejos, 0, 0, ar, 45, 40, t0).indice == 0 && isnan(meteoros_reflejo(&lejos, 0, 0, ar, 45, 40, t0).az));
+    /* más frecuencia, menos reflejos */
+    Transmisor fm = { 0, 9, 100, 1 };
+    VER(meteoros_reflejo(&fm, 0, 0, ar, 45, 40, t0).indice < n.indice / 2);
+    VER(fabs(meteoros_altura(50) - 95.1) < 0.1);
+    /* con radiantes repartidos por el cielo, lo más frecuente es que el reflejo salga a unos 100 km del camino (P.843-1) */
+    double barra[12] = { 0 };
+    for (int i = 0; i < 800; i++) {
+        double d = asin(2 * fmod(i * 0.5698402910, 1) - 1) / M_PI * 180, h = meteoros_altura(50);
+        Reflejo r = meteoros_reflejo(&x, 0, 0, 360 * fmod(i * 0.7548776662, 1), d, 40, t0);
+        if (!(r.indice > 0)) continue;
+        double a = r.alt * M_PI / 180, q = sqrt(pow(RADIO_TIERRA * sin(a), 2) + h * h + 2 * RADIO_TIERRA * h) - RADIO_TIERRA * sin(a);
+        int k = (int)(fabs(atan2(q * cos(a), RADIO_TIERRA + q * sin(a)) * RADIO_TIERRA * cos(r.az * M_PI / 180)) / 50);
+        if (k < 12) barra[k] += r.indice;
+    }
+    int pico = 0;
+    for (int k = 1; k < 12; k++) if (barra[k] > barra[pico]) pico = k;
+    VER(pico >= 1 && pico <= 2);
+
+    /* el conteo */
+    char b[200], texto[2000] = "";
+    static const struct { int h, m; const char *q; } C[] = { { 23, 50, "inicio" }, { 23, 55, "corto" }, { 23, 56, "largo" }, { 23, 59, "fin" }, { 0, 0, "inicio" }, { 0, 30, "corto" }, { 0, 31, "corto" }, { 0, 32, "borrar" }, { 0, 33, "borrar" }, { 1, 15, "corto" }, { 1, 20, "fin" }, { 1, 25, "corto" }, { 3, 0, "inicio" }, { 3, 10, "largo" } };
+    for (size_t k = 0; k < sizeof C / sizeof *C; k++) {
+        meteoros_renglon(utc(2026, 12, C[k].h == 23 ? 26 : 27, C[k].h, C[k].m), C[k].q, "Una; FM", 98.7, b, sizeof b);
+        strcat(texto, b);
+    }
+    VER(!strncmp(texto, "2026-12-26T23:50:00Z;inicio;Una FM;98.7\n", 40));
+    strcat(texto, "basura\n2026-12-27T03:20:00Z;cor");                      /* el último renglón, cortado */
+    DiaMeteoros *d;
+    int nd = meteoros_dias(texto, utc(2026, 12, 27, 9, 0), 0, &d);
+    VER(nd == 2 && !strcmp(d[0].dia, "20261227") && !strcmp(d[1].dia, "20261226") && !strcmp(d[0].transmisor, "Una FM"));
+    VER(d[1].cortos[23] == 1 && d[1].largos[23] == 1 && d[1].segundos[23] == 540);
+    VER(d[0].cortos[0] == 1 && d[0].cortos[1] == 1 && d[0].largos[3] == 1 && d[0].segundos[0] == 3600 && d[0].segundos[1] == 1200 && d[0].segundos[3] == 600);
+    free(d);
+    nd = meteoros_dias(texto, utc(2026, 12, 27, 4, 30), 1, &d);                 /* sigue abierto */
+    VER(nd == 2 && d[0].segundos[3] == 3600 && d[0].segundos[4] == 1800);
+    free(d);
+    VER(meteoros_dias("", 0, 0, &d) == 0);
+    free(d);
+}
+
 int main(void)
 {
     /* Con coma decimal en el sistema, si está, tiene que dar lo mismo. */
@@ -730,6 +827,7 @@ int main(void)
     propagacion();
     escuchas();
     eventos();
+    meteoros();
     printf("%d comprobaciones, %d mal\n", hechas, malas);
     return malas != 0;
 }

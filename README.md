@@ -160,6 +160,24 @@ Los concursos, el JOTA, el fin de semana de los faros y otras fechas de los pró
 - Con un «?» van las que el organizador no define del todo.
 - Están los que publican su regla y se pudo leer en su página. No están los que fijan la fecha año a año.
 
+### Meteoros
+
+![Las α-Centáuridas, el día de su máximo](docs/meteoros.png)
+
+Un meteoro deja un rastro ionizado que refleja por un instante una señal de VHF. Si sintonizás un transmisor que normalmente no
+se oye, porque está bajo tu horizonte, cada meteoro lo deja oír: así se cuentan también de día y con nubes.
+
+- **45 lluvias** del calendario 2027 de la IMO, con las diurnas, que solo se siguen por radio. Dice cuáles están activas, cuándo
+  es el máximo y hasta qué altura llega el radiante desde tu lugar.
+- Para un transmisor, muestra **a qué horas conviene escuchar y hacia dónde apuntar la antena**, que casi nunca es derecho al
+  transmisor. Trae uno, el radar de meteoros de Santa Maria (Brasil), sin comprobar que se oiga; los demás se agregan a mano.
+- **Contador:** la barra espaciadora anota un eco corto y la L uno largo. Cada día, en UTC, es una tarjeta en la barra izquierda, y
+  lo contado por hora aparece sobre los reflejos esperados.
+
+Los reflejos esperados son un cálculo de geometría y potencia, con la Recomendación
+[UIT-R P.843-1](https://www.itu.int/rec/R-REC-P.843/en) para rastros subdensos. **Sirven para comparar horas** de una misma
+lluvia: no dicen cuántos se van a oír, no cuentan los meteoros esporádicos ni la antena, y todavía no se compararon con un conteo.
+
 ## Instalar
 
 | Sistema | Cómo |
@@ -286,7 +304,7 @@ tus archivos y `--keep-data` los conserva; `--dry-run` muestra lo que borraría.
 
 1. La primera vez pregunta por **tu estación**: el lugar, el país y si sos radioescucha o radioaficionado. Con eso elige
    los planes de banda y centra el Mapa DX. Se cambia con **Estación → Editar mi estación…**
-2. Cada tema es una pestaña. Se pasa de una a otra con las teclas 1 a 9, 0 y V, o desde el menú **Ver**.
+2. Cada tema es una pestaña. Se pasa de una a otra con las teclas 1 a 9, 0, V y M, o desde el menú **Ver**.
 3. Para el clima espacial y las noticias hay que apretar **Actualizar**.
 4. Un contacto o una escucha se anota con **C**, desde cualquier pestaña, y se guarda con Enter o Ctrl+S.
 
@@ -306,8 +324,9 @@ Sin instalar, hay que decirle dónde están los datos: `IONO_DATOS=data ./ionosp
 | Tecla | Qué hace |
 |---|---|
 | G | ir a una frecuencia: `7150`, `14.2 MHz`, `10.1 GHz` |
-| 1 a 9, 0, V | las pestañas; V es Eventos |
+| 1 a 9, 0, V, M | las pestañas; V es Eventos y M, Meteoros |
 | Espacio | marcar la emisora elegida, en «Onda corta» |
+| Espacio, L, Retroceso | mientras se cuentan meteoros: uno corto, uno largo, deshacer |
 | C | anotar un contacto o una escucha |
 | Ctrl+S | guardar la ficha |
 | R | actualizar el clima espacial, o las noticias en su pestaña |
@@ -324,6 +343,8 @@ Sin instalar, hay que decirle dónde están los datos: `IONO_DATOS=data ./ionosp
 |---|---|
 | Contactos y escuchas (ADIF) | `~/.local/share/ionosphera/contactos.adi`. Conviene incluirlo en tus respaldos |
 | Mis estaciones (ADIF) | `~/.local/share/ionosphera/escuchas.adi`. También para los respaldos |
+| Meteoros contados (CSV) | `~/.local/share/ionosphera/meteoros.csv`, un renglón por eco. También para los respaldos |
+| Transmisores que agregaste | `~/.local/share/ionosphera/transmisores.csv` |
 | La copia anterior de cada registro | con el mismo nombre y `.anterior`: como estaba antes de los cambios de la última sesión |
 | Estaciones y preferencias | `~/.config/ionosphera/desktop.ini` |
 | Planes de banda que cargaste | `~/.config/ionosphera/bandas/` |
@@ -363,6 +384,10 @@ impiden usarlo.
   [Grupo de Estudio 3 de la UIT](https://github.com/ITU-R-Study-Group-3/ITU-R-HF), en `terceros/p533`. Se puede usar para
   implementar la Recomendación «free from any copyright assertions»; no tiene garantía. Los cambios están en
   `tools/p533/traer.py`.
+- **Lluvias de meteoros:** [2027 Meteor Shower Calendar](https://www.imo.net/files/data/calendar/cal2027.pdf), de la
+  International Meteor Organization, editado por Jürgen Rendtel. La deriva de los radiantes, de Ephemerides, donde la tiene.
+- **Reflejos en meteoros:** Recomendación UIT-R P.843-1; la ionización según la altura del radiante, Ceplecha y otros (1998),
+  *Space Science Reviews* 84, 327. Radar de Santa Maria: [Earth, Planets and Space 72 (2020)](https://doi.org/10.1186/s40623-020-01149-7).
 - **Costas y fronteras:** Natural Earth (dominio público).
 - **Países:** nombres de Unicode CLDR (© Unicode, Inc., Unicode License). La región de cada uno sale de las líneas del
   Reglamento de Radiocomunicaciones.
