@@ -8,6 +8,7 @@
 #include "../core/geo.h"
 #include "../core/noticias.h"
 #include "../core/emisoras.h"
+#include "../core/escuchas.h"
 #include "../core/propagacion.h"
 
 #include <locale.h>
@@ -587,6 +588,68 @@ static void propagacion(void)
     VER(clima_manchas(j, 2026, 12) == 2.5 && isnan(clima_manchas(j, 2027, 1)) && isnan(clima_manchas("<html>", 2026, 12)));
 }
 
+static void escuchas(void)
+{
+    /* Todo inventado. */
+    Emisora m = { .khz = 9999.5, .desde = 120, .hasta = 180, .dias = 127, .nota = "", .emisora = "Radio Inventada", .idioma = "S", .idioma_nombre = "Español", .destino = "Allá", .sitio = "Uno",
+                  .tx_nombre = "Inventolandia", .lat = -10.5, .lon = 20.25, .kw = 100, .acimut = -1 }, o = m;
+    Contacto c = escucha_de(&m, "20261226");
+    VER(escucha_es(&c, &m) && contacto_es_escucha(&c) && !strcmp(contacto_dar(&c, "MODE"), "AM") && escucha_estado(&c) == ESC_SIN_ANOTAR && escucha_vacia(&c));
+    VER(escucha_numero(&c, ESC_LAT) == -10.5 && escucha_numero(&c, ESC_KW) == 100 && isnan(escucha_numero(&c, ESC_ACIMUT)) && isnan(escucha_numero(&c, ESC_SENAL)));
+    o.khz = 9999;           VER(!escucha_es(&c, &o)); o = m;
+    o.desde = 60;           VER(!escucha_es(&c, &o)); o = m;
+    o.sitio = "Dos";        VER(!escucha_es(&c, &o)); o = m;
+    o.kw = 0; o.lat = NAN;  VER(escucha_es(&c, &o)); o = m;           /* corregir la potencia no la hace otra */
+    o.idioma = "-HF";       { Contacto x = escucha_de(&o, "20261226"); VER(!*contacto_dar(&x, "MODE")); contacto_liberar(&x); } o = m;
+    strcpy(o.nota, "USB");  { Contacto x = escucha_de(&o, "20261226"); VER(!strcmp(contacto_dar(&x, "MODE"), "SSB") && !strcmp(contacto_dar(&x, "SUBMODE"), "USB")); contacto_liberar(&x); }
+    /* el reporte */
+    VER(sinpo_vale("45X33") && !sinpo_vale("4533") && !sinpo_vale("453333") && !sinpo_vale("60000") && !sinpo_vale("") && !sinpo_vale("x5555"));
+    escucha_poner_estado(&c, ESC_OIDA);
+    escucha_poner_sinpo(&c, 0, 4);
+    escucha_poner_sinpo(&c, 4, 3);
+    VER(!strcmp(contacto_dar(&c, "RST_SENT"), "4XXX3") && escucha_sinpo(&c, 0) == 4 && escucha_sinpo(&c, 1) == 0 && escucha_sinpo(&c, 4) == 3 && escucha_sinpo(&c, 5) == 0);
+    escucha_poner_sinpo(&c, 0, 0);
+    escucha_poner_sinpo(&c, 4, 0);
+    VER(!*contacto_dar(&c, "RST_SENT"));
+    /* la hora: ahora son las 01:30 UTC del 27 (1798335000) */
+    VER(escucha_poner_hora(&c, "01:30", 1798335000) && contacto_hora(&c) == 1798335000);
+    VER(escucha_poner_hora(&c, "23:50", 1798335000) && contacto_hora(&c) == 1798335000 - 6000 && !strcmp(contacto_dar(&c, "QSO_DATE"), "20261226"));
+    VER(escucha_poner_hora(&c, "0010", 0) && !strcmp(contacto_dar(&c, "QSO_DATE"), "20261227"));                 /* ya tenía una: la más cercana */
+    VER(!escucha_poner_hora(&c, "25:00", 0) && !strcmp(contacto_dar(&c, "TIME_ON"), "0010"));
+    escucha_poner_numero(&c, ESC_SENAL, 27.25);
+    escucha_poner_sinpo(&c, 0, 5);
+    escucha_poner_estado(&c, ESC_NO_OIDA);
+    VER(!*contacto_dar(&c, "RST_SENT") && *contacto_dar(&c, "TIME_ON") && escucha_numero(&c, ESC_SENAL) == 27.25 && !escucha_vacia(&c));
+    escucha_poner_estado(&c, ESC_SIN_ANOTAR);
+    VER(!*contacto_dar(&c, "TIME_ON") && isnan(escucha_numero(&c, ESC_SENAL)) && escucha_vacia(&c));
+    VER(escucha_poner_hora(&c, "01:45", 1798335000) && contacto_hora(&c) == 1798335000 + 900 - 86400);            /* las 01:45 de hoy no llegaron */
+    escucha_poner_estado(&c, ESC_SIN_ANOTAR);
+    VER(escucha_poner_hora(&c, "01:40", 1798335000) && contacto_hora(&c) == 1798335000 + 600);
+    escucha_poner_estado(&c, ESC_SIN_ANOTAR);
+    contacto_poner(&c, "NOTES", "con ñ");
+    VER(!escucha_vacia(&c));
+    /* los días, y que el archivo guarde todo */
+    Registro r = { NULL, 0 }, q = { NULL, 0 };
+    DiaEscucha *d;
+    registro_agregar(&r, contacto_copiar(&c));
+    registro_agregar(&r, escucha_de(&m, "20261228"));
+    escucha_poner_estado(&c, ESC_OIDA);
+    registro_agregar(&r, contacto_copiar(&c));
+    escucha_poner_estado(&c, ESC_NO_OIDA);
+    registro_agregar(&r, c);
+    VER(escuchas_dias(&r, &d) == 2 && !strcmp(d[0].dia, "20261228") && d[0].todas == 1 && d[1].todas == 3 && d[1].oidas == 1 && d[1].no_oidas == 1);
+    free(d);
+    int mal = 0;
+    const char *ruta = "tests/escuchas.tmp.adi";
+    VER(registro_guardar(&r, ruta, "0", 0) && registro_leer(&q, ruta, &mal) == 1 && !mal && q.n == r.n);
+    for (int k = 0; k < q.n && k < r.n; k++) VER(contacto_igual(&q.v[k], &r.v[k]) && escucha_es(&q.v[k], &m));
+    remove(ruta);
+    registro_liberar(&q);
+    VER(escuchas_dias(&q, &d) == 0);
+    free(d);
+    registro_liberar(&r);
+}
+
 int main(void)
 {
     /* Con coma decimal en el sistema, si está, tiene que dar lo mismo. */
@@ -607,6 +670,7 @@ int main(void)
     noticias();
     emisoras();
     propagacion();
+    escuchas();
     printf("%d comprobaciones, %d mal\n", hechas, malas);
     return malas != 0;
 }

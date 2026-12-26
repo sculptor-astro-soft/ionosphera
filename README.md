@@ -62,7 +62,7 @@ El mundo en proyección acimutal, con tu estación en el centro: el ángulo es e
 
 ### Onda corta
 
-![Qué hay en la banda de 31 metros](docs/onda-corta.png)
+![Qué hay en onda corta, por señal estimada](docs/onda-corta.png)
 
 Qué emisoras están al aire ahora, a otra hora o en todo el día, según los horarios de la temporada.
 
@@ -71,7 +71,8 @@ Qué emisoras están al aire ahora, a otra hora o en todo el día, según los ho
   publica, también la potencia y el acimut de la antena.
 - El mapa muestra los transmisores de la lista: un clic elige el más cercano. Al recorrer la lista con las flechas o pasar el
   puntero por encima, el transmisor se resalta.
-- «Anotar la escucha» abre una ficha en Contactos con los datos ya puestos.
+- Las que marcás con el tilde, o con la barra espaciadora, van a «Mis estaciones». «Anotar la escucha» marca la elegida y la
+  abre ahí.
 
 **La señal estimada** dice cuántos dB tendría sobre el ruido en tu lugar, y sirve para ordenar la lista por lo que
 probablemente se oiga. Se calcula en tu computadora con la Recomendación UIT-R P.533 y el ruido de la P.372:
@@ -92,6 +93,21 @@ Los nombres de idiomas y países están en inglés, como los escribe EiBi.
 Cada computadora baja los horarios directo de EiBi y del HFCC, y el pronóstico de manchas solares de NOAA, solo al apretar
 «Actualizar». Quedan guardados y sirven sin
 conexión.
+
+### Mis estaciones
+
+![Tres emisoras marcadas, de bandas distintas](docs/mis-estaciones.png)
+
+Las emisoras que marcaste en «Onda corta», juntas aunque sean de bandas distintas, para seguirlas y anotar cómo se oyeron.
+
+- Dice cuáles están al aire ahora, con su transmisor, distancia, rumbo y señal estimada.
+- Se anota si la oíste o no, la hora, el reporte SINPO y una nota. La hora se pone sola, y se puede corregir. Se guarda solo.
+- El SINPO sigue la escala de la Recomendación [UIT-R SM.1135](https://www.itu.int/rec/R-REC-SM.1135/en). Lo que no se evalúa
+  queda con una X.
+- Con cada anotación queda la señal que se estimaba para esa hora. **Anotar también las que no se oyeron** sirve para saber si
+  la estimación acierta.
+- **Cada día es una tarjeta** en la barra izquierda, con lo marcado y lo anotado. Si la noche pasa de las 12, sigue en la misma.
+- Las marcas duran mientras el programa está abierto: al abrirlo de nuevo empezás de cero, y la tarjeta queda.
 
 ### Clima espacial
 
@@ -253,7 +269,7 @@ tus archivos y `--keep-data` los conserva; `--dry-run` muestra lo que borraría.
 
 1. La primera vez pregunta por **tu estación**: el lugar, el país y si sos radioescucha o radioaficionado. Con eso elige
    los planes de banda y centra el Mapa DX. Se cambia con **Estación → Editar mi estación…**
-2. Cada tema es una pestaña. Se pasa de una a otra con las teclas 1 a 8 o desde el menú **Ver**.
+2. Cada tema es una pestaña. Se pasa de una a otra con las teclas 1 a 9 y 0 o desde el menú **Ver**.
 3. Para el clima espacial y las noticias hay que apretar **Actualizar**.
 4. Un contacto o una escucha se anota con **C**, desde cualquier pestaña, y se guarda con Enter o Ctrl+S.
 
@@ -273,7 +289,8 @@ Sin instalar, hay que decirle dónde están los datos: `IONO_DATOS=data ./ionosp
 | Tecla | Qué hace |
 |---|---|
 | G | ir a una frecuencia: `7150`, `14.2 MHz`, `10.1 GHz` |
-| 1 a 8 | las pestañas |
+| 1 a 9, 0 | las pestañas |
+| Espacio | marcar la emisora elegida, en «Onda corta» |
 | C | anotar un contacto o una escucha |
 | Ctrl+S | guardar la ficha |
 | R | actualizar el clima espacial, o las noticias en su pestaña |
@@ -289,7 +306,8 @@ Sin instalar, hay que decirle dónde están los datos: `IONO_DATOS=data ./ionosp
 | Qué | Dónde |
 |---|---|
 | Contactos y escuchas (ADIF) | `~/.local/share/ionosphera/contactos.adi`. Conviene incluirlo en tus respaldos |
-| La copia anterior del registro | `~/.local/share/ionosphera/contactos.adi.anterior`: como estaba antes de los cambios de la última sesión |
+| Mis estaciones (ADIF) | `~/.local/share/ionosphera/escuchas.adi`. También para los respaldos |
+| La copia anterior de cada registro | con el mismo nombre y `.anterior`: como estaba antes de los cambios de la última sesión |
 | Estaciones y preferencias | `~/.config/ionosphera/desktop.ini` |
 | Planes de banda que cargaste | `~/.config/ionosphera/bandas/` |
 | Fuentes de noticias | `~/.config/ionosphera/noticias.ini` |

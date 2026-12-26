@@ -3,6 +3,7 @@
  * El registro es un archivo ADIF, ~/.local/share/ionosphera/contactos.adi. No se manda a ningún lado.
  * Copyright (C) 2026 Santiago Roland, Sculptor Astro Soft. GPL v3 o posterior. */
 #include "contactos.h"
+#include "archivo.h"
 #include "i18n.h"
 #include "version.h"
 #include "../core/geo.h"
@@ -29,11 +30,7 @@ enum { L_TEXTO, L_INDICE, L_COLUMNAS };
 static struct {
     App      *a;
     Registro  r;
-    char     *ruta;
-    int       roto;                    /* el archivo no se pudo leer: no se escribe encima */
-    int       respaldado;
-    time_t    fecha;                   /* del archivo, cuando se leyó o escribió por última vez */
-    gint64    largo;
+    Archivo   archivo;
     Contacto  c;                       /* el que está en la ficha, como estaba al abrirla */
     int       cual;                    /* su índice; -1: uno nuevo; -2: ninguno */
     int       llenando;
@@ -54,55 +51,18 @@ static void avisar(GtkMessageType tipo, const char *t, const char *detalle)
 
 /* ---- el archivo ---- */
 
-static void mirar_archivo(void)
-{
-    struct stat st;
-    int hay = stat(C.ruta, &st) == 0;
-    C.fecha = hay ? st.st_mtime : 0;
-    C.largo = hay ? (gint64)st.st_size : -1;
-}
-
-static void copiar_archivo(const char *final)
-{
-    char *t = NULL, *d = g_strconcat(C.ruta, final, NULL);
-    gsize n;
-    if (g_file_get_contents(C.ruta, &t, &n, NULL)) g_file_set_contents(d, t, (gssize)n, NULL);
-    g_free(t);
-    g_free(d);
-}
-
 static void leer_registro(void)
 {
-    char base[700];
-    int mal = 0;
-    C.ruta = g_build_filename(sas_user_data_dir(base, sizeof base), "ionosphera", "contactos.adi", NULL);
-    C.roto = registro_leer(&C.r, C.ruta, &mal) < 0;
-    if (mal) { copiar_archivo(".incompleto"); C.roto = 0; app_estado(C.a, _("Había %d contactos cortados en el registro. Quedó una copia en contactos.adi.incompleto"), mal); }
-    mirar_archivo();
+    int mal = archivo_leer(&C.archivo, &C.r, "contactos.adi");
+    if (mal) app_estado(C.a, _("Había %d contactos cortados en el registro. Quedó una copia en contactos.adi.incompleto"), mal);
 }
 
 /* 1 si quedó en el disco. */
 static int escribir(void)
 {
-    struct stat st;
-    int hay = stat(C.ruta, &st) == 0;
-    if (C.roto) {
-        avisar(GTK_MESSAGE_ERROR, _("El registro no se pudo leer, y no se escribe encima."), C.ruta);
-        return 0;
-    }
-    if ((hay ? (gint64)st.st_size : -1) != C.largo || (hay ? st.st_mtime : 0) != C.fecha) {
-        avisar(GTK_MESSAGE_ERROR, _("Otro programa cambió el registro mientras estaba abierto."), _("No se guardó, para no perder esos cambios. Copiá lo que escribiste, cerrá Ionosphera y volvé a abrirlo."));
-        return 0;
-    }
-    char *dir = g_path_get_dirname(C.ruta);
-    g_mkdir_with_parents(dir, 0755);
-    g_free(dir);
-    if (hay && !C.respaldado) copiar_archivo(".anterior");
-    C.respaldado = 1;
-    int ok = registro_guardar(&C.r, C.ruta, IONO_VERSION, 0);
-    if (!ok) avisar(GTK_MESSAGE_ERROR, _("No se pudo guardar el registro en el disco."), C.ruta);
-    mirar_archivo();
-    return ok;
+    const char *detalle, *error = archivo_escribir(&C.archivo, &C.r, &detalle);
+    if (error) avisar(GTK_MESSAGE_ERROR, error, detalle);
+    return !error;
 }
 
 /* ---- la lista ---- */
@@ -444,19 +404,6 @@ int contactos_nuevo(App *a)
     C.llenando = 0;
     gtk_widget_grab_focus(C.e[E_CALL]);
     return 1;
-}
-
-void contactos_escucha(App *a, const char *emisora, Hz f, const char *lugar, const char *pais)
-{
-    char b[40];
-    if (!contactos_nuevo(a)) return;
-    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(C.escucha), TRUE);
-    poner(C.e[E_CALL], emisora);
-    poner(C.e[E_LUGAR], lugar);
-    poner(C.e[E_PAIS], pais);
-    poner(C.frec, texto_frecuencia(f, b, sizeof b));
-    poner(entrada_modo(), "AM");
-    gtk_widget_grab_focus(C.e[E_RST_ENV]);
 }
 
 void contactos_estacion_cambio(void) { if (C.lista) poner_dato(); }

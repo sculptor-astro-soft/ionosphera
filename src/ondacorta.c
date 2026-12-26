@@ -4,7 +4,7 @@
  * redistribuir: lo suyo no sale de acá. La distancia, el rumbo y la señal estimada se calculan acá y no se mandan a ningún lado.
  * Copyright (C) 2026 Santiago Roland, Sculptor Astro Soft. GPL v3 o posterior. */
 #include "ondacorta.h"
-#include "contactos.h"
+#include "escuchaspag.h"
 #include "i18n.h"
 #include "mundo.h"
 #include "red.h"
@@ -13,6 +13,7 @@
 #include "../core/geo.h"
 #include "../core/propagacion.h"
 
+#include <gdk/gdkkeysyms.h>
 #include <glib/gstdio.h>
 #include <math.h>
 #include <stdlib.h>
@@ -151,6 +152,17 @@ static void mostrar_ficha(void);
 static int momento(double *t);
 static void filtrar(int forzar);
 
+/* Los mapas de ese mes, de 1 a 12. */
+static int abrir_mes(int mes)
+{
+    if (O.prop && prop_mes(O.prop) == mes) return 1;
+    char *r = g_build_filename(dir_datos(), "propagacion", "coef.bin", NULL);
+    prop_cerrar(O.prop);
+    O.prop = prop_abrir(r, mes);
+    g_free(r);
+    return O.prop != NULL;
+}
+
 /* Prepara todo para la hora que se mira. Si cambió algo, lo calculado antes ya no vale. 0 si no se puede calcular. */
 static int preparar(void)
 {
@@ -160,15 +172,8 @@ static int preparar(void)
     if (!e || !O.e.n || !O.ciclo || !momento(&t) || gtk_combo_box_get_active(GTK_COMBO_BOX(O.cuando)) == CUANDO_HOY) return 0;
     time_t x = (time_t)(t + 1800);                       /* P.533 va de hora en hora: la más cercana */
     gmtime_r(&x, &m);
-    if (!O.prop || prop_mes(O.prop) != m.tm_mon + 1) {
-        char *r = g_build_filename(dir_datos(), "propagacion", "coef.bin", NULL);
-        prop_cerrar(O.prop);
-        O.prop = prop_abrir(r, m.tm_mon + 1);
-        g_free(r);
-        O.hora_utc = -1;
-    }
     double manchas = clima_manchas(O.ciclo, m.tm_year + 1900, m.tm_mon + 1);
-    if (!O.prop || !isfinite(manchas)) return 0;
+    if (!abrir_mes(m.tm_mon + 1) || !isfinite(manchas)) return 0;
     if (!O.senal || O.hora_utc != m.tm_hour || O.mes != m.tm_mon || O.manchas != manchas || O.lat != e->lat || O.lon != e->lon || O.ruido_usado != O.a->aj.ruido) {
         O.senal = g_renew(float, O.senal, O.e.n);
         for (int k = 0; k < O.e.n; k++) O.senal[k] = SIN_CALCULAR;
@@ -186,7 +191,7 @@ static int preparar(void)
 static int una_senal(const Emisora *m, PropSalida *s)
 {
     PropPedido q = { m->lat, m->lon, O.lat, O.lon, m->khz, m->kw > 0 ? m->kw : 1, O.hora_utc, O.manchas, ANCHO, (Ruido)O.a->aj.ruido };
-    return isfinite(m->lat) && prop_calcular(O.prop, &q, s);
+    return isfinite(m->lat) && abrir_mes(O.mes + 1) && prop_calcular(O.prop, &q, s);
 }
 
 /* Pone en la lista lo calculado, sin que se mueva mientras tanto. */
@@ -717,12 +722,22 @@ static void al_elegir(GtkTreeSelection *s, gpointer nada)
     mostrar_ficha();
 }
 
-static void al_anotar(GtkButton *b, gpointer nada)
+static void al_anotar(GtkButton *b, gpointer nada) { if (O.cual >= 0) escuchas_anotar(&O.e.v[O.cual]); }
+
+static void cambiar_marca(int k) { escuchas_marcar(&O.e.v[k], !escuchas_marcada(&O.e.v[k])); }
+static void al_marcar(GtkCellRendererToggle *r, char *camino, gpointer nada)
 {
-    if (O.cual < 0) return;
-    const Emisora *m = &O.e.v[O.cual];
-    gtk_notebook_set_current_page(GTK_NOTEBOOK(O.a->paginas), PAG_CONTACTOS);
-    contactos_escucha(O.a, m->emisora, (Hz)llround(m->khz * 1000), m->sitio, m->tx_nombre);
+    GtkTreeIter it;
+    int k;
+    if (!gtk_tree_model_get_iter_from_string(GTK_TREE_MODEL(O.m), &it, camino)) return;
+    gtk_tree_model_get(GTK_TREE_MODEL(O.m), &it, S_CUAL, &k, -1);
+    cambiar_marca(k);
+}
+static gboolean al_teclear(GtkWidget *w, GdkEventKey *ev, gpointer nada)
+{
+    if (ev->keyval != GDK_space || O.cual < 0) return FALSE;
+    cambiar_marca(O.cual);
+    return TRUE;
 }
 static void al_activar(GtkTreeView *v, GtkTreePath *p, GtkTreeViewColumn *c, gpointer nada) { al_anotar(NULL, NULL); }
 
@@ -880,8 +895,15 @@ static void escribir(GtkTreeViewColumn *c, GtkCellRenderer *r, GtkTreeModel *m, 
     g_object_set(r, "text", b, NULL);
 }
 
+static void dibujar_marca(GtkTreeViewColumn *c, GtkCellRenderer *r, GtkTreeModel *m, GtkTreeIter *it, gpointer nada)
+{
+    int k;
+    gtk_tree_model_get(m, it, S_CUAL, &k, -1);
+    g_object_set(r, "active", k < O.e.n && escuchas_marcada(&O.e.v[k]), NULL);
+}
+
 /* Las barras: tantas llenas como el grado. En la fila elegida van en blanco, que si no se pierden. */
-static GdkPixbuf *barras(int grado, int elegida)
+GdkPixbuf *ondacorta_barras(int grado, int elegida)
 {
     static GdkPixbuf *hechas[4][2];
     GdkPixbuf **b = &hechas[grado][elegida];
@@ -902,7 +924,7 @@ static void dibujar_barras(GtkTreeViewColumn *c, GtkCellRenderer *r, GtkTreeMode
     double v;
     gtk_tree_model_get(m, it, S_SENAL, &v, -1);
     int elegida = gtk_tree_selection_iter_is_selected(gtk_tree_view_get_selection(GTK_TREE_VIEW(O.lista)), it);
-    g_object_set(r, "pixbuf", v > SIN_SENAL ? barras(prop_grado(v, ANCHO), elegida) : NULL, NULL);
+    g_object_set(r, "pixbuf", v > SIN_SENAL ? ondacorta_barras(prop_grado(v, ANCHO), elegida) : NULL, NULL);
 }
 
 static GtkWidget *con_barras(GtkWidget *w)
@@ -917,8 +939,8 @@ static GtkWidget *con_barras(GtkWidget *w)
 GtkWidget *ondacorta_pagina(void)
 {
     static const struct { const char *t; int col, ancho, numero; } COL[] = {
-        { "kHz", S_KHZ, 62, 1 }, { N_("Emisora"), S_EMISORA, 116, 0 }, { N_("Idioma"), S_IDIOMA, 94, 0 }, { N_("Horas UTC"), S_DESDE, 110, 2 }, { N_("Días"), S_DIAS, 58, 0 },
-        { N_("Transmisor"), S_SITIO, 96, 0 }, { "kW", S_KW, 48, 1 }, { "km", S_KM, 58, 1 }, { N_("Rumbo"), S_RUMBO, 76, 1 },
+        { "kHz", S_KHZ, 58, 1 }, { N_("Emisora"), S_EMISORA, 108, 0 }, { N_("Idioma"), S_IDIOMA, 90, 0 }, { N_("Horas UTC"), S_DESDE, 110, 2 }, { N_("Días"), S_DIAS, 58, 0 },
+        { N_("Transmisor"), S_SITIO, 90, 0 }, { "kW", S_KW, 48, 1 }, { "km", S_KM, 54, 1 }, { N_("Rumbo"), S_RUMBO, 74, 1 },
         { N_("Señal"), S_SENAL, 76, 1 } };
     GtkWidget *v = gtk_vbox_new(FALSE, 0), *h = gtk_hbox_new(FALSE, 8), *p = gtk_vpaned_new(), *ab = gtk_hbox_new(FALSE, 6), *vf = gtk_vbox_new(FALSE, 6), *hb = gtk_hbox_new(FALSE, 0);
     gtk_container_set_border_width(GTK_CONTAINER(h), 6);
@@ -936,6 +958,15 @@ GtkWidget *ondacorta_pagina(void)
     O.lista = gtk_tree_view_new_with_model(GTK_TREE_MODEL(O.m));
     gtk_tree_view_set_rules_hint(GTK_TREE_VIEW(O.lista), TRUE);
     gtk_tree_view_set_enable_search(GTK_TREE_VIEW(O.lista), FALSE);
+    GtkCellRenderer *tilde = gtk_cell_renderer_toggle_new();
+    GtkTreeViewColumn *cm = gtk_tree_view_column_new_with_attributes("", tilde, NULL);
+    gtk_tree_view_column_set_cell_data_func(cm, tilde, dibujar_marca, NULL, NULL);
+    gtk_tree_view_column_set_sizing(cm, GTK_TREE_VIEW_COLUMN_FIXED);
+    gtk_tree_view_column_set_fixed_width(cm, 26);
+    gtk_tree_view_append_column(GTK_TREE_VIEW(O.lista), cm);
+    if (cm->button) gtk_widget_set_tooltip_text(cm->button, _("Las marcadas van a «Mis estaciones» (la barra espaciadora marca la elegida)"));
+    g_signal_connect(tilde, "toggled", G_CALLBACK(al_marcar), NULL);
+    g_signal_connect(O.lista, "key-press-event", G_CALLBACK(al_teclear), NULL);
     for (guint k = 0; k < G_N_ELEMENTS(COL); k++) {
         GtkCellRenderer *r = gtk_cell_renderer_text_new();
         GtkTreeViewColumn *c = gtk_tree_view_column_new_with_attributes(k == 0 || !strcmp(COL[k].t, "kW") || !strcmp(COL[k].t, "km") ? COL[k].t : _(COL[k].t), r, NULL);
@@ -971,7 +1002,7 @@ GtkWidget *ondacorta_pagina(void)
     gtk_widget_set_can_focus(O.ficha, FALSE);
     gtk_widget_set_size_request(O.ficha, 285, -1);
     O.anotar = gtk_button_new_with_mnemonic(_("An_otar la escucha…"));
-    gtk_widget_set_tooltip_text(O.anotar, _("Una ficha nueva en Contactos, con estos datos (Enter o doble clic en la lista)"));
+    gtk_widget_set_tooltip_text(O.anotar, _("La marca y la abre en «Mis estaciones» (Enter o doble clic en la lista)"));
     g_signal_connect(O.anotar, "clicked", G_CALLBACK(al_anotar), NULL);
     gtk_box_pack_start(GTK_BOX(hb), O.anotar, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(vf), O.ficha, TRUE, TRUE, 0);
@@ -999,3 +1030,30 @@ GtkWidget *ondacorta_pagina(void)
     g_timeout_add_seconds(60, cada_minuto, NULL);
     return v;
 }
+
+/* ---- para «Mis estaciones» ---- */
+
+const Emisora *ondacorta_buscar(const Contacto *c)
+{
+    if (!O.intentado) ondacorta_al_ver();
+    for (int k = 0; k < O.e.n; k++) if (escucha_es(c, &O.e.v[k])) return &O.e.v[k];
+    return NULL;
+}
+
+double ondacorta_senal(const Contacto *c, double t)
+{
+    const Estacion *e = mia();
+    time_t x = (time_t)(t + 1800);
+    struct tm m;
+    PropSalida s;
+    if (!O.intentado) ondacorta_al_ver();
+    if (!e || !O.ciclo) return NAN;
+    gmtime_r(&x, &m);
+    PropPedido q = { escucha_numero(c, ESC_LAT), escucha_numero(c, ESC_LON), e->lat, e->lon, (double)contacto_frecuencia(c) / 1000, escucha_numero(c, ESC_KW), m.tm_hour,
+                     clima_manchas(O.ciclo, m.tm_year + 1900, m.tm_mon + 1), ANCHO, (Ruido)O.a->aj.ruido };
+    if (!isfinite(q.manchas) || !abrir_mes(m.tm_mon + 1)) return NAN;
+    return prop_calcular(O.prop, &q, &s) ? s.sr : NAN;
+}
+
+int ondacorta_grado(double sr) { return prop_grado(sr, ANCHO); }
+void ondacorta_marcas_cambio(void) { if (O.lista) gtk_widget_queue_draw(O.lista); }
