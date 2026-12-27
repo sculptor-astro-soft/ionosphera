@@ -50,6 +50,9 @@ int  eibi_codigos_vale(const char *readme, size_t n);
  * No lee fmorg.txt, que trae contactos de personas. */
 int  emisoras_sumar_hfcc(Emisoras *e, const void *zip, size_t n);
 void emisoras_liberar(Emisoras *e);
+/* Un archivo de adentro de un zip, descomprimido y con un 0 al final; hasta 8 MB. `sirve` recibe el nombre en minúsculas y dice si
+ * es el que se busca; en `cual`, si no es NULL, queda ese nombre (64 letras). NULL si no está. Se libera con free. */
+char *zip_sacar(const unsigned char *z, size_t n, int (*sirve)(const char *nombre), char *cual, size_t *largo);
 
 /* 1: sí, según el horario; 0: no; −1: puede ser (irregular, a prueba). Si el horario cruza la medianoche, vale el día en que
  * empieza: el README de EiBi no lo aclara. */

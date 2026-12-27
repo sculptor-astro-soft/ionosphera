@@ -173,7 +173,13 @@ se oye, porque está bajo tu horizonte, cada meteoro lo deja oír: así se cuent
 - Un **tablero** con los próximos doce meses: cada lluvia es una barra del primer al último día de actividad que da la IMO, con un
   triángulo en el máximo. En violeta, las nocturnas; en ocre, las de día. Cuando una termina, otra usa su renglón.
 - Para un transmisor, muestra **a qué horas conviene escuchar y hacia dónde apuntar la antena**, que casi nunca es derecho al
-  transmisor. Trae uno, el radar de meteoros de Santa Maria (Brasil), sin comprobar que se oiga; los demás se agregan a mano.
+  transmisor. Trae tres: el radar de meteoros de Santa Maria (Brasil), sin comprobar que se oiga, y dos que usan los
+  observadores de Europa, GRAVES (Francia) y BRAMS (Bélgica). También se agregan a mano.
+- **«Buscar FM…»** propone emisoras de FM entre 500 y 1800 km, en frecuencias que ninguna conocida ocupa cerca, y las ordena por los
+  reflejos esperados de la lluvia elegida. Por ahora hay listas de **Brasil y Uruguay**; se irán sumando otros países.
+
+  ![Buscar emisoras de FM](docs/buscar-fm.png)
+
 - **Contador:** la barra espaciadora anota un eco corto y la L uno largo. Cada día, en UTC, es una tarjeta en la barra izquierda, y
   lo contado por hora aparece sobre los reflejos esperados.
 
@@ -393,6 +399,15 @@ impiden usarlo.
   crédito. Son cálculos nuestros, no de la IMO: la deriva de los radiantes, sacada de su tabla 6, los reflejos y la altura.
 - **Reflejos en meteoros:** Recomendación UIT-R P.843-1; la ionización según la altura del radiante, Ceplecha y otros (1998),
   *Space Science Reviews* 84, 327. Radar de Santa Maria: [Earth, Planets and Space 72 (2020)](https://doi.org/10.1186/s40623-020-01149-7).
+- **Emisoras de FM de Brasil:** [Plano Básico de Radiodifusão](https://informacoes.anatel.gov.br/paineis/radiodifusao), de Anatel. No
+  encontramos su licencia: por eso no se redistribuye, y cada PC lo baja de su sitio cuando el usuario lo pide. El archivo visto en
+  diciembre de 2026 es de noviembre de 2024. La potencia se limita a la máxima de cada clase
+  ([Ato 8104/2022](https://informacoes.anatel.gov.br/legislacao/atos-de-requisitos-tecnicos-de-gestao-do-espectro/2022/1687-ato-8104)).
+- **Emisoras de FM de Uruguay:** URSEC, conjunto «Titularidad de servicios de difusión de contenido audiovisual», del
+  [Catálogo de Datos Abiertos](https://catalogodatos.gub.uy), con la Licencia de Datos Abiertos – Uruguay. Lo baja cada PC; el
+  programa le agrega la posición aproximada de cada localidad, de [GeoNames](https://www.geonames.org) (CC BY 4.0).
+- **GRAVES y BRAMS:** [Wikipedia](https://en.wikipedia.org/wiki/Graves_(system)) y
+  [BRAMS](https://brams.aeronomie.be/brams-network/dourbes-beacon).
 - **Costas y fronteras:** Natural Earth (dominio público).
 - **Países:** nombres de Unicode CLDR (© Unicode, Inc., Unicode License). La región de cada uno sale de las líneas del
   Reglamento de Radiocomunicaciones.
