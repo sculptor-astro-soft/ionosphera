@@ -8,4 +8,5 @@ void clima_empezar(App *a);            /* una vez, antes de crear las pestañas 
 GtkWidget *clima_crear(int cual);
 void clima_actualizar(void);
 void clima_redibujar(void);
+char *clima_hace(double t);            /* «hace 5 min»; g_free */
 #endif

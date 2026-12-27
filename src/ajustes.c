@@ -66,6 +66,7 @@ void ajustes_leer(Ajustes *a)
         a->clasico = entero(k, "app", "tema", 0);
         a->ruido = CLAMP(entero(k, "app", "ruido", 1), 0, 3);
         a->clima_solo = entero(k, "app", "clima_solo", 0) != 0;
+        texto(k, "app", "servicio", a->servicio, sizeof a->servicio);
         char g[32];
         for (int i = 1; g_snprintf(g, sizeof g, "estacion %d", i), g_key_file_has_group(k, g); i++) {
             Estacion e;
@@ -98,6 +99,7 @@ int ajustes_guardar(const Ajustes *a)
     g_key_file_remove_key(k, "app", "nocturna", NULL);
     g_key_file_set_integer(k, "app", "ruido", a->ruido);
     g_key_file_set_integer(k, "app", "clima_solo", a->clima_solo);
+    g_key_file_set_string(k, "app", "servicio", a->servicio);
     g_key_file_set_integer(k, "app", "estacion", a->actual + 1);
     for (guint i = 0; i < a->estaciones->len; i++) {
         const Estacion *e = &g_array_index(a->estaciones, Estacion, i);
