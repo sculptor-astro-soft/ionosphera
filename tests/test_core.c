@@ -739,6 +739,15 @@ static void meteoros(void)
     VER(fmin(s, 360 - s) < 0.02);
     VER(lluvia_activa(lluvia("QUA"), utc(2026, 12, 30, 0, 0)) && lluvia_activa(lluvia("QUA"), utc(2027, 1, 5, 0, 0)) && !lluvia_activa(lluvia("QUA"), utc(2027, 3, 1, 0, 0)));
 
+    /* la deriva: posiciones de la tabla 6 del calendario, a las 0 UTC y lejos del máximo */
+    static const struct { const char *c; int m, d; double ar, dec; } T6[] = { { "QUA", 1, 10, 234, 48 }, { "COM", 1, 30, 198, 16 }, { "ACE", 2, 20, 224, -62 }, { "ETA", 5, 25, 353, 7 },
+        { "SDA", 8, 20, 356, -11 }, { "PER", 7, 15, 6, 50 }, { "STA", 9, 20, 18, 5 }, { "NTA", 11, 30, 74, 24 }, { "ORI", 10, 5, 85, 14 }, { "LEO", 11, 30, 159, 19 }, { "GEM", 12, 5, 103, 33 } };
+    for (size_t j = 0; j < sizeof T6 / sizeof *T6; j++) {
+        double ar, dec;
+        lluvia_radiante(lluvia(T6[j].c), utc(2027, T6[j].m, T6[j].d, 0, 0), &ar, &dec);
+        VER(fabs(remainder(ar - T6[j].ar, 360)) * cos(dec * M_PI / 180) < 4 && fabs(dec - T6[j].dec) < 3);
+    }
+
     /* el tablero: cada lluvia una vez por año, con el máximo adentro, y sin que dos se pisen en un renglón */
     Periodo p[200];
     double d0 = utc(2026, 12, 1, 0, 0), d1 = utc(2027, 12, 1, 0, 0);

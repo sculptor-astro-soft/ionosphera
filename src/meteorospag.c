@@ -6,6 +6,7 @@
  * Copyright (C) 2026 Santiago Roland, Sculptor Astro Soft. GPL v3 o posterior. */
 #include "meteorospag.h"
 #include "i18n.h"
+#include "noticiaspag.h"
 #include "../core/geo.h"
 #include "../core/meteoros.h"
 
@@ -1031,6 +1032,8 @@ GtkWidget *meteoros_tarjetas(App *a)
     return v;
 }
 
+static gboolean al_enlace(GtkLabel *l, const char *u, gpointer nada) { abrir_enlace(u); return TRUE; }
+
 GtkWidget *meteoros_pagina(void)
 {
     static const struct { const char *t; int ancho, derecha; } COL[] = { { N_("Lluvia"), 170, 0 }, { N_("Máximo"), 62, 1 }, { N_("THZ"), 62, 1 }, { "km/s", 44, 1 }, { N_("Más alta"), 66, 1 } };
@@ -1131,6 +1134,12 @@ GtkWidget *meteoros_pagina(void)
     l = gtk_label_new(_("Los reflejos esperados son por geometría, para comparar horas: no dicen cuántos se van a oír, ni cuentan los esporádicos."));
     gtk_misc_set_alignment(GTK_MISC(l), 0, 0.5);
     gtk_label_set_ellipsize(GTK_LABEL(l), PANGO_ELLIPSIZE_END);
+    gtk_box_pack_start(GTK_BOX(v), l, FALSE, FALSE, 0);
+
+    l = gtk_label_new(NULL);                            /* el crédito, con el texto que pide la IMO: no se traduce */
+    gtk_label_set_markup(GTK_LABEL(l), "<small><a href=\"https://www.imo.net\">Source: International Meteor Organization (IMO) – www.imo.net</a>, Meteor Shower Calendar 2027</small>");
+    gtk_misc_set_alignment(GTK_MISC(l), 0, 0.5);
+    g_signal_connect(l, "activate-link", G_CALLBACK(al_enlace), NULL);
     gtk_box_pack_start(GTK_BOX(v), l, FALSE, FALSE, 0);
 
     llenar_transmisores();
