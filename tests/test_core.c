@@ -4,6 +4,7 @@
 #include "../core/bandas.h"
 #include "../core/clima.h"
 #include "../core/solar.h"
+#include "../core/malla.h"
 #include "../core/estacion.h"
 #include "../core/contacto.h"
 #include "../core/geo.h"
@@ -283,6 +284,35 @@ static int json_solar(Solar *s, int (*leer)(Solar *, const JVal *), const char *
     int r = j && leer(s, j);
     if (j) json_free(j);
     return r;
+}
+
+static int leer_malla(Malla *m, const char *t, const char *campo)
+{
+    JVal *j = json_parse(t);
+    int r = j ? malla_leer(m, j, campo) : 0;
+    if (j) json_free(j);
+    return r;
+}
+
+static void malla(void)
+{
+    Malla m;
+    memset(&m, 0, sizeof m);
+    VER(isnan(malla_valor(&m, 0, 0)));
+    VER(leer_malla(&m, "{\"estado\":\"ok\",\"dato_utc\":\"2026-01-01T06:00:00Z\",\"lats\":[-45,0,45],\"lons\":[-180,-90,0,90],\"corrida\":\"20260101T00Z\",\"plazo_h\":6,\"experimental\":true,\"fuente\":\"X\","
+                       "\"muf3000\":[[1,2,3,4],[10,20,30,40],[5,null,7,8]]}", "muf3000") == 1);
+    VER(m.nlat == 3 && m.nlon == 4 && m.plazo == 6 && m.experimental && !strcmp(m.corrida, "20260101T00Z") && m.dato == leer_hora("2026-01-01T06:00:00Z"));
+    VER(malla_valor(&m, 0, 0) == 30 && fabs(malla_valor(&m, 0, 45) - 35) < 1e-6 && fabs(malla_valor(&m, -22.5, 0) - 16.5) < 1e-6);
+    VER(fabs(malla_valor(&m, 0, 135) - 25) < 1e-6 && malla_valor(&m, 0, 180) == 10 && malla_valor(&m, 0, -180) == 10);           /* da la vuelta */
+    VER(malla_valor(&m, 90, 0) == 7 && malla_valor(&m, -90, 0) == 3);
+    VER(isnan(malla_valor(&m, 40, -80)) && isfinite(malla_valor(&m, 0, -80)) && malla_valor(&m, 45, 0) == 7);                       /* solo si el que falta pesa */
+    VER(!leer_malla(&m, "{\"a\":1}", "muf3000") && !leer_malla(&m, "[]", "muf3000") && m.nlat == 3);
+    VER(!leer_malla(&m, "{\"estado\":\"ok\",\"dato_utc\":\"2026-01-01T06:00:00Z\",\"lats\":[0,1],\"lons\":[0,1],\"x\":[[1,2],[3]]}", "x") && m.nlat == 3);
+    VER(!leer_malla(&m, "{\"estado\":\"ok\",\"dato_utc\":\"2026-01-01T06:00:00Z\",\"lats\":[0,1,5],\"lons\":[0,1],\"x\":[[1,2],[3,4],[5,6]]}", "x"));
+    VER(!leer_malla(&m, "{\"estado\":\"ok\",\"dato_utc\":\"2026-01-01T06:00:00Z\",\"lats\":[1,0],\"lons\":[0,1],\"x\":[[1,2],[3,4]]}", "x") && m.nlat == 3);
+    VER(leer_malla(&m, "{\"estado\":\"sin_dato\"}", "muf3000") == -1 && m.nlat == 0 && !m.v);
+    VER(!strcmp(MALLA_BANDA[malla_banda(28, 1)].nombre, "10 m") && !strcmp(MALLA_BANDA[malla_banda(20, 0.85)].nombre, "20 m") && malla_banda(1, 1) == -1 && malla_banda(NAN, 1) == -1);
+    malla_liberar(&m);
 }
 
 static void solar(void)
@@ -921,6 +951,7 @@ int main(void)
     geometria();
     clima();
     solar();
+    malla();
     salidas();
     antenas();
     registro();

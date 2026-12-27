@@ -131,6 +131,12 @@ Tres pestañas, con los datos del Space Weather Prediction Center de NOAA y las 
   tormenta de los tres días que siguen.
 - **Ionosfera:** un mapa de la absorción que causan los rayos X en la capa D, calculada acá con la fórmula de D-RAP, y lo
   que pierde cada banda en tu estación. No incluye la absorción normal del día ni la de las tormentas de radiación.
+- **Mapas de MUF, aurora y absorción con los protones**, en la misma pestaña: la MUF de ahora y la pronosticada a 48 horas, de
+  a 3 horas, con el valor sobre tu estación y el de cualquier punto al pasar el mouse. El pronóstico es experimental: todavía
+  se está midiendo cuánto acierta. Los calcula [propagation-model](https://github.com/sculptor-astro-soft/propagation-model),
+  que **todavía no está publicado**: por ahora sirven para quien lo corre en su PC, con el botón «Servicio…».
+
+![La MUF pronosticada para el 27 de diciembre de 2026 a las 18 UTC](docs/muf.png)
 
 **El programa no se conecta por su cuenta:** baja los datos cuando apretás «Actualizar», o cada 10 minutos si lo marcás.
 No manda tu ubicación ni tu indicativo; NOAA y la NASA ven tu dirección IP, como cualquier página. Los

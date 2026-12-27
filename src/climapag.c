@@ -8,6 +8,7 @@
 #include "climapag.h"
 #include "dibujo.h"
 #include "i18n.h"
+#include "mapaspag.h"
 #include "mundo.h"
 #include "red.h"
 #include "solargraf.h"
@@ -122,7 +123,7 @@ static void leer_guardado(void)
 
 /* ---- tiempos ---- */
 
-static char *hace(double t)
+char *clima_hace(double t)
 {
     double s = (double)time(NULL) - t;
     if (!isfinite(t)) return g_strdup("");
@@ -172,14 +173,14 @@ static void tarjeta_escala(D *d, double x, double y, double w, double h, char le
     char v[8];
     int v_ = viejo(t, 3 * 3600);
     if (n < 0) strcpy(v, "—"); else if (!n) g_snprintf(v, sizeof v, "%c0", letra); else g_snprintf(v, sizeof v, "%c%d", letra, n);
-    char *ha = hace(t);
+    char *ha = clima_hace(t);
     tarjeta(d, x, y, w, h, n, titulo, v, ha, v_);
     g_free(ha);
 }
 
 static void tarjeta_medida(D *d, double x, double y, double w, double h, const char *titulo, const char *forma, const Medida *m, int nivel, double limite)
 {
-    char *v = isfinite(m->v) ? g_strdup_printf(forma, m->v) : g_strdup("—"), *ha = hace(m->t);
+    char *v = isfinite(m->v) ? g_strdup_printf(forma, m->v) : g_strdup("—"), *ha = clima_hace(m->t);
     tarjeta(d, x, y, w, h, nivel, titulo, v, *ha ? ha : _("sin dato"), viejo(m->t, limite));
     g_free(v);
     g_free(ha);
@@ -327,6 +328,7 @@ static void mapa_absorcion(D *d, double x, double y, double w, double h, double 
 
 static void pagina_ionosfera(D *d, double an, double al)
 {
+    if (mapas_dibujar(d, an, al)) return;
     static const double BANDA[] = { 1.85, 3.6, 7.1, 10.12, 14.1, 21.1, 28.3 };
     const Estacion *e = ajustes_estacion(&P.a->aj);
     double t, f = flujo_ahora(&t), m = 14;
@@ -422,7 +424,7 @@ static void pronostico(D *d, double x, double y, double w, int que)
 static void el_sol(D *d, double x, double y, double lado)
 {
     GdkPixbuf *p = P.sol[P.corona];
-    char *ha = hace(guardado(F_SOL + P.corona)), *t;
+    char *ha = clima_hace(guardado(F_SOL + P.corona)), *t;
     P.disco = (GdkRectangle){ (int)x, (int)y, (int)lado, (int)lado };
     cairo_rectangle(d->cr, x, y, lado, lado);
     cairo_set_source_rgb(d->cr, 0.05, 0.05, 0.06);
@@ -451,7 +453,7 @@ static void el_sol(D *d, double x, double y, double lado)
 static void pagina_solar(D *d, double an, double al)
 {
     double t, f = flujo_ahora(&t), m = 14, g = 10, tw = (an - 2 * m - 4 * g) / 5;
-    char cl[16], *ha = hace(t);
+    char cl[16], *ha = clima_hace(t);
     const Escalas *e = &P.c.ahora;
     const DiaSolar *ayer = P.s.n_dia ? &P.s.dia[P.s.n_dia - 1] : NULL;
     tarjeta(d, m, 10, tw, 66, isfinite(f) ? nivel_r(f) : -1, _("Rayos X, ahora"), clase_rayos(f, cl, sizeof cl), *ha ? ha : _("sin dato"), viejo(t, 1800));
@@ -531,7 +533,7 @@ void clima_redibujar(void) { for (int k = 0; k < N_CLIMA; k++) if (P.area[k]) gt
 
 static void poner_estado(const char *extra)
 {
-    char *ha = hace(P.bajado), *t = P.bajado > 0 ? g_strdup_printf(_("Datos de NOAA SWPC, bajados %s."), ha)
+    char *ha = clima_hace(P.bajado), *t = P.bajado > 0 ? g_strdup_printf(_("Datos de NOAA SWPC, bajados %s."), ha)
              : g_strdup(_("Los datos son de NOAA, y la foto del Sol, de la NASA. Se baja solo lo que ves acá: tu ubicación y tu indicativo no se mandan."));
     char *m = extra ? g_strdup_printf("%s %s", extra, t) : g_strdup(t);
     for (int k = 0; k < N_CLIMA; k++) if (P.estado[k]) gtk_label_set_text(GTK_LABEL(P.estado[k]), m);
@@ -612,7 +614,7 @@ static gboolean al_mover(GtkWidget *w, GdkEventMotion *e, gpointer nada)
     return FALSE;
 }
 
-static void al_boton(GtkButton *b, gpointer nada) { clima_actualizar(); }
+static void al_boton(GtkButton *b, gpointer iono) { clima_actualizar(); if (iono) mapas_actualizar(); }
 
 static void al_solo(GtkToggleButton *b, gpointer nada)
 {
@@ -630,6 +632,7 @@ static gboolean cada_minuto(gpointer nada)
 {
     if (P.a->aj.clima_solo && !P.pendientes && (double)time(NULL) - P.bajado >= CADA) clima_actualizar();
     else if (!P.pendientes) poner_estado(NULL);
+    mapas_minuto(P.a->aj.clima_solo);
     clima_redibujar();
     return TRUE;
 }
@@ -654,7 +657,7 @@ GtkWidget *clima_crear(int cual)
     gtk_container_set_border_width(GTK_CONTAINER(h), 6);
     GtkWidget *b = P.boton[cual] = gtk_button_new_with_mnemonic(_("_Actualizar")), *t = P.solo[cual] = gtk_check_button_new_with_mnemonic(_("_Solo, cada 10 minutos"));
     gtk_widget_set_tooltip_text(b, _("Bajar los datos de NOAA ahora (R)"));
-    g_signal_connect(b, "clicked", G_CALLBACK(al_boton), NULL);
+    g_signal_connect(b, "clicked", G_CALLBACK(al_boton), GINT_TO_POINTER(cual == CLIMA_IONO));
     gtk_widget_set_tooltip_text(t, _("Mientras el programa esté abierto"));
     gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(t), P.a->aj.clima_solo);
     g_signal_connect(t, "toggled", G_CALLBACK(al_solo), NULL);
@@ -671,9 +674,10 @@ GtkWidget *clima_crear(int cual)
         g_signal_connect(c, "changed", G_CALLBACK(al_grafico), NULL);
         gtk_box_pack_start(GTK_BOX(h), c, FALSE, FALSE, 0);
     }
+    GtkWidget *w = P.area[cual] = gtk_drawing_area_new();
+    if (cual == CLIMA_IONO) mapas_poner(P.a, h, w);
     gtk_box_pack_start(GTK_BOX(h), l, TRUE, TRUE, 0);
     gtk_box_pack_start(GTK_BOX(v), h, FALSE, FALSE, 0);
-    GtkWidget *w = P.area[cual] = gtk_drawing_area_new();
     gtk_widget_set_size_request(w, cual == CLIMA_SOLAR ? 800 : 640, 490);
     g_signal_connect(w, "expose-event", G_CALLBACK(al_dibujar), GINT_TO_POINTER(cual));
     if (cual == CLIMA_SOLAR) {
