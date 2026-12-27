@@ -117,6 +117,8 @@ Las emisoras que marcaste en «Onda corta», juntas aunque sean de bandas distin
 
 ### Clima espacial
 
+![El Sol y sus rayos X, el 27 de diciembre de 2026](docs/solar.png)
+
 Tres pestañas, con los datos del Space Weather Prediction Center de NOAA y las fotos de la sonda SDO, de la NASA:
 
 - **Solar:** rayos X, apagones de radio (R), tormentas de radiación (S), número de manchas, flujo de 10,7 cm, las regiones
