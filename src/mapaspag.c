@@ -27,7 +27,8 @@ enum { ABSORCION, MUF, MUF_PRON, AURORA, DRAP, N_MAPAS };
 typedef struct { double v; unsigned char c[3]; } Color;
 /* Un solo recorrido de oscuro a claro: se entiende también en gris y no depende de distinguir el rojo del verde. */
 static const Color C_MUF[] = { { 4, { 32, 18, 58 } }, { 8, { 62, 32, 112 } }, { 12, { 58, 72, 150 } }, { 16, { 40, 116, 152 } }, { 21, { 42, 154, 134 } }, { 28, { 128, 190, 88 } }, { 36, { 246, 226, 80 } } },
-    C_AURORA[] = { { 0, { 12, 16, 28 } }, { 5, { 14, 44, 46 } }, { 20, { 20, 110, 70 } }, { 50, { 90, 200, 90 } }, { 75, { 225, 230, 100 } }, { 100, { 250, 250, 220 } } },
+    /* Hasta 2 % va el color del fondo: OVATION trae 1 % suelto sobre el ecuador, donde no hay aurora. */
+    C_AURORA[] = { { 0, { 12, 16, 28 } }, { 2, { 12, 16, 28 } }, { 5, { 14, 44, 46 } }, { 20, { 20, 110, 70 } }, { 50, { 90, 200, 90 } }, { 75, { 225, 230, 100 } }, { 100, { 250, 250, 220 } } },
     C_ABS[] = { { 0, { 18, 24, 38 } }, { 5, { 70, 28, 60 } }, { 10, { 140, 42, 60 } }, { 15, { 205, 84, 42 } }, { 25, { 245, 160, 50 } }, { 35, { 255, 240, 170 } } };
 static const double N_MUF[] = { 7, 10, 14, 18, 21, 25, 28 }, N_AURORA[] = { 10, 30, 50, 70, 90 }, N_ABS[] = { 3, 7, 10, 14, 21, 28 };
 
@@ -35,7 +36,7 @@ static const struct { const char *campo, *archivo, *guardado, *unidad; const Col
     { NULL, NULL, NULL, NULL, NULL, 0, NULL, 0 },
     { "muf3000", "ahora/f2.json", "muf.json", "MHz", C_MUF, 7, N_MUF, 7 },
     { "muf3000", "pronostico/f2.json", "muf-pronostico.json", "MHz", C_MUF, 7, N_MUF, 7 },
-    { "aurora", "ahora/aurora.json", "aurora.json", "%", C_AURORA, 6, N_AURORA, 5 },
+    { "aurora", "ahora/aurora.json", "aurora.json", "%", C_AURORA, 7, N_AURORA, 5 },
     { "haf", "ahora/absorcion.json", "absorcion.json", "MHz", C_ABS, 6, N_ABS, 6 } };
 
 static struct {
@@ -268,8 +269,8 @@ static void pintar(int w, int h)
     g_free(v);
 }
 
-/* Los números de las líneas, sobre tres meridianos y donde no se pisen. */
-static void numeros(D *d, Marco m)
+/* Los números de las líneas, sobre cuatro meridianos, donde no se pisen ni tapen a la estación (ex, ey; NAN si no hay). */
+static void numeros(D *d, Marco m, double ex, double ey)
 {
     static const double EN[] = { 0.12, 0.38, 0.62, 0.88 };
     for (int q = 0; q < 4; q++) {
@@ -281,6 +282,7 @@ static void numeros(D *d, Marco m)
                 if (!isfinite(v) || !isfinite(antes) || (v >= n) == (antes >= n) || y - puesto < 24) continue;
                 char b[16];
                 double x = MUNDO_X(m, lon);
+                if (fabs(y - ey) < 15 && fabs(x - ex) < 90) continue;
                 g_snprintf(b, sizeof b, "%.0f", n);
                 cairo_rectangle(d->cr, x - 10, y - 7, 20, 14);
                 cairo_set_source_rgba(d->cr, 0.05, 0.05, 0.10, 0.65);
@@ -389,7 +391,7 @@ int mapas_dibujar(D *d, double an, double al)
     strftime(b, sizeof b, "%d/%m %H:%M UTC", &q);
     int pron = P.cual == MUF_PRON, vieja = !pron && (double)time(NULL) - P.m.dato > VENCE;
     double dentro = (P.m.dato - (double)time(NULL)) / 3600;
-    char *s = vieja ? g_strdup_printf(_("%s, %s: ya no vale para ahora"), b, ha) : !pron ? g_strdup(b)
+    char *s = vieja ? g_strdup_printf(_("%s, %s: ya no vale para ahora"), b, ha) : !pron && dentro > 0.03 ? g_strdup_printf(_("%s, dentro de %.0f min"), b, dentro * 60) : !pron ? g_strdup_printf("%s, %s", b, ha)
               : dentro > 0.5 ? g_strdup_printf(_("%s, dentro de %.0f h"), b, dentro) : dentro < -0.5 ? g_strdup_printf(_("%s, ya pasó"), b) : g_strdup_printf(_("%s, ahora"), b);
     if (vieja) color(d, 0.75, 0.15, 0.10); else tinta(d, 0.7);
     texto(d, s, x1, 16, 11, 0, vieja);
@@ -407,9 +409,9 @@ int mapas_dibujar(D *d, double an, double al)
     cairo_set_source_rgba(d->cr, 0.88, 0.90, 0.94, 0.8);
     mundo_costa(d->cr, m.x, m.y, m.w, m.h);
     borde_noche(d->cr, m, P.m.dato);
-    numeros(d, m);
     const Estacion *e = ajustes_estacion(&P.a->aj);
     int hay = e && isfinite(e->lat) && isfinite(e->lon);
+    numeros(d, m, hay ? MUNDO_X(m, e->lon) : NAN, hay ? MUNDO_Y(m, e->lat) : NAN);
     if (hay) {
         double ex = MUNDO_X(m, e->lon), ey = MUNDO_Y(m, e->lat);
         int izq = ex > m.x + m.w - 90;

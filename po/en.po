@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Ionosphera\n"
 "Report-Msgid-Bugs-To: https://github.com/sculptor-astro-soft/ionosphera/issues\n"
-"POT-Creation-Date: 2026-12-27 13:52-0300\n"
+"POT-Creation-Date: 2026-12-27 16:49-0300\n"
 "PO-Revision-Date: 2026-12-25\n"
 "Last-Translator: Sculptor Astro Soft\n"
 "Language-Team: English\n"
@@ -833,7 +833,7 @@ msgid "hace %d días"
 msgstr "%d days ago"
 
 #: src/climapag.c:184 src/climapag.c:202 src/climapag.c:459 src/climapag.c:469
-#: src/mapaspag.c:488 src/solargraf.c:343
+#: src/mapaspag.c:490 src/solargraf.c:343
 msgid "sin dato"
 msgstr "no data"
 
@@ -936,11 +936,11 @@ msgstr ""
 "At your station, with the Sun at %.0f°: %.1f MHz. What each band loses "
 "there:"
 
-#: src/climapag.c:369 src/mapaspag.c:429
+#: src/climapag.c:369 src/mapaspag.c:431
 msgid "Poné las coordenadas de tu estación para verla ahí."
 msgstr "Enter your station's coordinates to see it there."
 
-#: src/climapag.c:373 src/mapaspag.c:356
+#: src/climapag.c:373 src/mapaspag.c:358
 msgid "Es para un viaje vertical de ida y vuelta: en un salto oblicuo es más."
 msgstr "This is for a vertical round trip: an oblique hop loses more."
 
@@ -1816,22 +1816,22 @@ msgstr "not heard:"
 msgid "Falta el lugar de tu estación."
 msgstr "Your station has no location yet."
 
-#: src/escuchaspag.c:165 src/mapadx.c:315 src/mapaspag.c:489
+#: src/escuchaspag.c:165 src/mapadx.c:315 src/mapaspag.c:491
 #: src/meteorospag.c:458
 msgid "N"
 msgstr "N"
 
-#: src/escuchaspag.c:166 src/mapadx.c:315 src/mapaspag.c:489
+#: src/escuchaspag.c:166 src/mapadx.c:315 src/mapaspag.c:491
 #: src/meteorospag.c:459
 msgid "S"
 msgstr "S"
 
-#: src/escuchaspag.c:167 src/mapadx.c:315 src/mapaspag.c:489
+#: src/escuchaspag.c:167 src/mapadx.c:315 src/mapaspag.c:491
 #: src/meteorospag.c:460
 msgid "E"
 msgstr "E"
 
-#: src/escuchaspag.c:168 src/mapadx.c:315 src/mapaspag.c:489
+#: src/escuchaspag.c:168 src/mapadx.c:315 src/mapaspag.c:491
 #: src/meteorospag.c:461
 msgid "O"
 msgstr "W"
@@ -2531,31 +2531,31 @@ msgstr "Those with a locator. Blue: contacts; green: heard"
 msgid "_Guardar el mapa…"
 msgstr "_Save the map…"
 
-#: src/mapaspag.c:190
+#: src/mapaspag.c:191
 msgid "No se pudo bajar el mapa: ¿hay conexión con el servicio?"
 msgstr "The map could not be downloaded: is the service reachable?"
 
-#: src/mapaspag.c:190
+#: src/mapaspag.c:191
 msgid "Faltaron algunas horas del pronóstico."
 msgstr "Some hours of the forecast are missing."
 
-#: src/mapaspag.c:223
+#: src/mapaspag.c:224
 msgid "Bajando el mapa…"
 msgstr "Downloading the map…"
 
-#: src/mapaspag.c:345
+#: src/mapaspag.c:347
 msgid "MUF para un salto de 3000 km, ahora"
 msgstr "MUF for a 3000 km hop, now"
 
-#: src/mapaspag.c:345
+#: src/mapaspag.c:347
 msgid "MUF para un salto de 3000 km, pronóstico"
 msgstr "MUF for a 3000 km hop, forecast"
 
-#: src/mapaspag.c:345
+#: src/mapaspag.c:347
 msgid "Probabilidad de aurora"
 msgstr "Probability of aurora"
 
-#: src/mapaspag.c:346
+#: src/mapaspag.c:348
 msgid ""
 "Absorción en la capa D: hasta qué frecuencia se pierde 1 dB o más, con rayos"
 " X y protones"
@@ -2563,7 +2563,7 @@ msgstr ""
 "D-layer absorption: up to which frequency 1 dB or more is lost, with X-rays "
 "and protons"
 
-#: src/mapaspag.c:353 src/mapaspag.c:354
+#: src/mapaspag.c:355 src/mapaspag.c:356
 msgid ""
 "El valor de cada punto vale para un salto que tenga ahí la mitad del camino."
 " En la práctica se usa algo menos, hasta un 85 %."
@@ -2571,7 +2571,7 @@ msgstr ""
 "The value at each point is for a hop with its midpoint there. In practice "
 "somewhat less is used, up to 85 %."
 
-#: src/mapaspag.c:355
+#: src/mapaspag.c:357
 msgid ""
 "Es la probabilidad de que haya aurora justo encima. Se puede ver más lejos, "
 "baja sobre el horizonte. En VHF, las señales rebotan en ella."
@@ -2579,7 +2579,7 @@ msgstr ""
 "It is the probability of aurora directly overhead. It can be seen from "
 "farther away, low on the horizon. On VHF, signals bounce off it."
 
-#: src/mapaspag.c:373
+#: src/mapaspag.c:375
 msgid ""
 "Este mapa lo calcula el servicio propagation-model, que todavía no está "
 "publicado. Si lo corrés en esta PC, apretá «Servicio…» y elegí su carpeta "
@@ -2589,92 +2589,97 @@ msgstr ""
 "yet. If you run it on this PC, press “Service…” and choose its “publico” "
 "folder."
 
-#: src/mapaspag.c:377
+#: src/mapaspag.c:379
 msgid "El servicio avisa que no hay dato: la fuente está cortada."
 msgstr "The service reports no data: the source is down."
 
-#: src/mapaspag.c:378
+#: src/mapaspag.c:380
 msgid "Todavía no hay un mapa guardado. Apretá «Actualizar»."
 msgstr "No saved map yet. Press “Update”."
 
-#: src/mapaspag.c:378
+#: src/mapaspag.c:380
 msgid ""
 "No encuentro ese mapa en la carpeta del servicio. Fijate en «Servicio…»."
 msgstr "That map is not in the service folder. Check “Service…”."
 
-#: src/mapaspag.c:392
+#: src/mapaspag.c:394
 #, c-format
 msgid "%s, %s: ya no vale para ahora"
 msgstr "%s, %s: no longer valid for now"
 
-#: src/mapaspag.c:393
+#: src/mapaspag.c:394
+#, c-format
+msgid "%s, dentro de %.0f min"
+msgstr "%s, in %.0f min"
+
+#: src/mapaspag.c:395
 #, c-format
 msgid "%s, dentro de %.0f h"
 msgstr "%s, in %.0f h"
 
-#: src/mapaspag.c:393
+#: src/mapaspag.c:395
 #, c-format
 msgid "%s, ya pasó"
 msgstr "%s, already past"
 
-#: src/mapaspag.c:393
+#: src/mapaspag.c:395
 #, c-format
 msgid "%s, ahora"
 msgstr "%s, now"
 
-#: src/mapaspag.c:430
+#: src/mapaspag.c:432
 msgid "Sobre tu estación no hay dato."
 msgstr "There is no data over your station."
 
-#: src/mapaspag.c:434
+#: src/mapaspag.c:436
 #, c-format
 msgid "Sobre tu estación: MUF %.1f MHz, foF2 %.1f MHz."
 msgstr "Over your station: MUF %.1f MHz, foF2 %.1f MHz."
 
-#: src/mapaspag.c:434
+#: src/mapaspag.c:436
 #, c-format
 msgid "Sobre tu estación: MUF %.1f MHz."
 msgstr "Over your station: MUF %.1f MHz."
 
-#: src/mapaspag.c:435
+#: src/mapaspag.c:437
 #, c-format
 msgid "Con un margen del 15 %%, la banda más alta es la de %s."
 msgstr "With a 15 %% margin, the highest band is %s."
 
-#: src/mapaspag.c:436
+#: src/mapaspag.c:438
 #, c-format
 msgid "Sobre tu estación: %.0f %%."
 msgstr "Over your station: %.0f %%."
 
-#: src/mapaspag.c:437
+#: src/mapaspag.c:439
 #, c-format
 msgid "Sobre tu estación: %.1f MHz."
 msgstr "Over your station: %.1f MHz."
 
-#: src/mapaspag.c:445
+#: src/mapaspag.c:447
 msgid ""
 "Experimental: todavía se está midiendo si acierta más que lo típico del mes."
 msgstr ""
 "Experimental: still being tested against the typical values for the month."
 
-#: src/mapaspag.c:448
+#: src/mapaspag.c:450
 #, c-format
 msgid "Datos: %s."
 msgstr "Data: %s."
 
-#: src/mapaspag.c:497
+#: src/mapaspag.c:499
 msgid "La carpeta «publico» del servicio"
 msgstr "The service’s “publico” folder"
 
-#: src/mapaspag.c:509
+#: src/mapaspag.c:511
 msgid "El servicio de los mapas"
 msgstr "The map service"
 
-#: src/mapaspag.c:510
+#: src/mapaspag.c:512
 msgid "_Carpeta…"
 msgstr "_Folder…"
 
-#: src/mapaspag.c:511
+#: src/mapaspag.c:513
 msgid ""
 "La dirección de propagation-model, o la carpeta «publico» que genera en esta"
 " PC. Se piden solo los mapas del mundo: ni tu ubicación ni tu indicativo."
@@ -2683,45 +2688,45 @@ msgstr ""
 " PC. Only the world maps are requested: neither your location nor your "
 "callsign is sent."
 
-#: src/mapaspag.c:530
+#: src/mapaspag.c:532
 msgid ""
 "Tiene que ser una dirección que empiece con https://, o una carpeta que "
 "exista."
 msgstr "It must be an address starting with https://, or an existing folder."
 
-#: src/mapaspag.c:548
+#: src/mapaspag.c:550
 msgid "Absorción por los rayos X, ahora"
 msgstr "X-ray absorption, now"
 
-#: src/mapaspag.c:548
+#: src/mapaspag.c:550
 msgid "MUF, ahora"
 msgstr "MUF, now"
 
-#: src/mapaspag.c:548
+#: src/mapaspag.c:550
 msgid "MUF, pronóstico a 48 h"
 msgstr "MUF, 48 h forecast"
 
-#: src/mapaspag.c:548
+#: src/mapaspag.c:550
 msgid "Aurora, ahora"
 msgstr "Aurora, now"
 
-#: src/mapaspag.c:548
+#: src/mapaspag.c:550
 msgid "Absorción con los protones, ahora"
 msgstr "Absorption with protons, now"
 
-#: src/mapaspag.c:556
+#: src/mapaspag.c:558
 msgid "Qué muestra el mapa"
 msgstr "What the map shows"
 
-#: src/mapaspag.c:560
+#: src/mapaspag.c:562
 msgid "La hora del pronóstico, de a 3 horas"
 msgstr "The forecast hour, in 3-hour steps"
 
-#: src/mapaspag.c:561
+#: src/mapaspag.c:563
 msgid "Servicio…"
 msgstr "Service…"
 
-#: src/mapaspag.c:562
+#: src/mapaspag.c:564
 msgid "De dónde salen los mapas"
 msgstr "Where the maps come from"
 
