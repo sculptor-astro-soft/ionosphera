@@ -2,8 +2,9 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Ionosphera\n"
-"Report-Msgid-Bugs-To: https://github.com/sculptor-astro-soft/ionosphera/issues\n"
-"POT-Creation-Date: 2026-12-27 00:13-0300\n"
+"Report-Msgid-Bugs-To: https://github.com/sculptor-astro-soft/ionosphera/"
+"issues\n"
+"POT-Creation-Date: 2026-12-27 01:17-0300\n"
 "PO-Revision-Date: 2026-12-25\n"
 "Last-Translator: Sculptor Astro Soft\n"
 "Language-Team: English\n"
@@ -211,8 +212,8 @@ msgstr "Short_ening:"
 
 #: src/antenas.c:277
 msgid ""
-"1 si el alambre está desnudo. La aislación acorta la antena; cuánto, depende"
-" del forro: se sabe midiendo la primera"
+"1 si el alambre está desnudo. La aislación acorta la antena; cuánto, depende "
+"del forro: se sabe midiendo la primera"
 msgstr ""
 "1 if the wire is bare. Insulation shortens the antenna; how much depends on "
 "the jacket: you find out by measuring the first one"
@@ -536,8 +537,8 @@ msgstr "_Update"
 
 #: src/app.c:487
 msgid ""
-"Bajar ahora lo de la pestaña: los horarios, las noticias o el clima espacial"
-" (R)"
+"Bajar ahora lo de la pestaña: los horarios, las noticias o el clima espacial "
+"(R)"
 msgstr "Download this tab’s data now: schedules, news or space weather (R)"
 
 #: src/app.c:488
@@ -731,7 +732,7 @@ msgid ""
 msgstr ""
 "There are no lists for your region yet. You can add a transmitter by hand."
 
-#: src/buscarfm.c:170 src/climapag.c:526 src/noticiaspag.c:249
+#: src/buscarfm.c:170 src/climapag.c:561 src/noticiaspag.c:249
 #: src/ondacorta.c:667
 msgid "Hace falta curl o wget."
 msgstr "curl or wget is needed."
@@ -767,8 +768,8 @@ msgstr "_Use this one"
 #: src/buscarfm.c:227
 #, c-format
 msgid ""
-"Una emisora lejana en una frecuencia que donde estás queda vacía se oye solo"
-" cuando un meteoro la refleja. Los reflejos son para %s."
+"Una emisora lejana en una frecuencia que donde estás queda vacía se oye solo "
+"cuando un meteoro la refleja. Los reflejos son para %s."
 msgstr ""
 "A distant station on a frequency that is empty where you are is heard only "
 "when a meteor reflects it. Reflections are for the %s."
@@ -809,46 +810,43 @@ msgstr ""
 "Listen first to check that the frequency is empty. Only the stations in "
 "these lists are known: there may be another from a missing country."
 
-#: src/climapag.c:62
+#: src/climapag.c:129
 msgid "(la hora de la PC está atrasada)"
 msgstr "(this computer's clock is slow)"
 
-#: src/climapag.c:63
+#: src/climapag.c:130
 msgid "recién"
 msgstr "just now"
 
-#: src/climapag.c:64
+#: src/climapag.c:131
 #, c-format
 msgid "hace %d min"
 msgstr "%d min ago"
 
-#: src/climapag.c:65
+#: src/climapag.c:132
 #, c-format
 msgid "hace %d h"
 msgstr "%d h ago"
 
-#: src/climapag.c:66
+#: src/climapag.c:133
 #, c-format
 msgid "hace %d días"
 msgstr "%d days ago"
 
-#: src/climapag.c:162 src/climapag.c:219 src/climapag.c:235 src/climapag.c:449
+#: src/climapag.c:183 src/climapag.c:201 src/climapag.c:457 src/climapag.c:467
+#: src/solargraf.c:343
 msgid "sin dato"
 msgstr "no data"
 
-#: src/climapag.c:181
-msgid "Rayos X del Sol, 24 horas (UTC)"
-msgstr "Solar X-rays, 24 hours (UTC)"
-
-#: src/climapag.c:225
+#: src/climapag.c:191
 msgid "Índice Kp: lo medido, y lo que pronostica NOAA (rayado)"
 msgstr "Kp index: measured, and forecast by NOAA (hatched)"
 
-#: src/climapag.c:270
+#: src/climapag.c:236
 msgid "Sin apagones de radio."
 msgstr "No radio blackouts."
 
-#: src/climapag.c:271
+#: src/climapag.c:237
 msgid ""
 "R1: la onda corta se debilita un poco en el lado de día, con cortes "
 "ocasionales."
@@ -856,98 +854,95 @@ msgstr ""
 "R1: shortwave is slightly weaker on the daylit side, with occasional "
 "dropouts."
 
-#: src/climapag.c:272
+#: src/climapag.c:238
 msgid ""
 "R2: apagón limitado de onda corta en el lado de día, por decenas de minutos."
 msgstr ""
 "R2: limited shortwave blackout on the daylit side, for tens of minutes."
 
-#: src/climapag.c:273
+#: src/climapag.c:239
 msgid ""
 "R3: apagón amplio de onda corta en el lado de día, por cerca de una hora."
 msgstr "R3: wide shortwave blackout on the daylit side, for about an hour."
 
-#: src/climapag.c:274
+#: src/climapag.c:240
 msgid ""
 "R4: apagón de onda corta en casi todo el lado de día, por una o dos horas."
 msgstr ""
 "R4: shortwave blackout on most of the daylit side, for one or two hours."
 
-#: src/climapag.c:275
+#: src/climapag.c:241
 msgid "R5: apagón total de onda corta en el lado de día, por varias horas."
-msgstr ""
-"R5: complete shortwave blackout on the daylit side, for several hours."
+msgstr "R5: complete shortwave blackout on the daylit side, for several hours."
 
-#: src/climapag.c:291
+#: src/climapag.c:257
 msgid "Sin tormenta: el campo magnético está tranquilo o apenas movido."
 msgstr "No storm: the magnetic field is quiet or slightly unsettled."
 
-#: src/climapag.c:292
-msgid ""
-"G1, tormenta menor: la onda corta puede debilitarse en latitudes altas."
+#: src/climapag.c:258
+msgid "G1, tormenta menor: la onda corta puede debilitarse en latitudes altas."
 msgstr "G1, minor storm: shortwave may fade at high latitudes."
 
-#: src/climapag.c:293
+#: src/climapag.c:259
 msgid "G2, moderada: la onda corta se debilita en latitudes altas."
 msgstr "G2, moderate: shortwave fades at high latitudes."
 
-#: src/climapag.c:294
+#: src/climapag.c:260
 msgid "G3, fuerte: la onda corta puede cortarse por ratos."
 msgstr "G3, strong: shortwave may drop out at times."
 
-#: src/climapag.c:295
+#: src/climapag.c:261
 msgid "G4, severa: la propagación en onda corta es esporádica."
 msgstr "G4, severe: shortwave propagation is sporadic."
 
-#: src/climapag.c:296
+#: src/climapag.c:262
 msgid ""
 "G5, extrema: la onda corta puede ser imposible en muchas zonas, por uno o "
 "dos días."
 msgstr ""
 "G5, extreme: shortwave may be impossible in many areas, for one or two days."
 
-#: src/climapag.c:369
+#: src/climapag.c:335
 msgid ""
-"Absorción por los rayos X, en la capa D: hasta qué frecuencia se pierde 1 dB"
-" o más"
+"Absorción por los rayos X, en la capa D: hasta qué frecuencia se pierde 1 dB "
+"o más"
 msgstr ""
 "X-ray absorption in the D layer: up to what frequency 1 dB or more is lost"
 
-#: src/climapag.c:372
+#: src/climapag.c:338
 msgid ""
 "Hace falta un dato de rayos X de la última media hora. Apretá «Actualizar»."
 msgstr "An X-ray reading from the last half hour is needed. Press “Update”."
 
-#: src/climapag.c:380
+#: src/climapag.c:346
 #, c-format
 msgid "Con el Sol en lo más alto: %.1f MHz."
 msgstr "With the Sun overhead: %.1f MHz."
 
-#: src/climapag.c:381
+#: src/climapag.c:347
 msgid "Los rayos X están tan bajos que no agregan absorción."
 msgstr "X-rays are so low that they add no absorption."
 
-#: src/climapag.c:385
+#: src/climapag.c:351
 msgid "En tu estación es de noche: los rayos X no llegan."
 msgstr "It is night at your station: X-rays do not reach it."
 
-#: src/climapag.c:387
+#: src/climapag.c:353
 #, c-format
 msgid ""
 "En tu estación, con el Sol a %.0f°: %.1f MHz. Lo que pierde cada banda ahí:"
 msgstr ""
-"At your station, with the Sun at %.0f°: %.1f MHz. What each band loses "
-"there:"
+"At your station, with the Sun at %.0f°: %.1f MHz. What each band loses there:"
 
-#: src/climapag.c:401
+#: src/climapag.c:367
 msgid "Poné las coordenadas de tu estación para verla ahí."
 msgstr "Enter your station's coordinates to see it there."
 
-#: src/climapag.c:405
+#: src/climapag.c:371
 msgid "Es para un viaje vertical de ida y vuelta: en un salto oblicuo es más."
 msgstr "This is for a vertical round trip: an oblique hop loses more."
 
-#: src/climapag.c:406
+#: src/climapag.c:372
 msgid ""
 "Solo cuenta los rayos X; la absorción normal del día y la de las tormentas "
 "de radiación van aparte. Cálculo: fórmula de D-RAP, de NOAA."
@@ -955,35 +950,46 @@ msgstr ""
 "It counts X-rays only; normal daytime absorption and that of radiation "
 "storms are not included. Calculation: NOAA's D-RAP formula."
 
-#: src/climapag.c:415
+#: src/climapag.c:387
 msgid "R1–R2"
 msgstr "R1–R2"
 
-#: src/climapag.c:415
+#: src/climapag.c:387
 msgid "R3 o más"
 msgstr "R3 or more"
 
-#: src/climapag.c:415
+#: src/climapag.c:387
 msgid "S1 o más"
 msgstr "S1 or more"
 
-#: src/climapag.c:417
+#: src/climapag.c:387
+msgid "Lo más alto"
+msgstr "Highest"
+
+#: src/climapag.c:387
+msgid "Activo"
+msgstr "Active"
+
+#: src/climapag.c:387
+msgid "G3 o más"
+msgstr "G3 or more"
+
+#: src/climapag.c:392
 msgid "Pronóstico de NOAA, tres días"
 msgstr "NOAA forecast, three days"
 
-#: src/climapag.c:419
-msgid "Lo más alto del día"
-msgstr "Highest of the day"
-
-#: src/climapag.c:430
+#: src/climapag.c:407
 msgid "sin tormenta"
 msgstr "no storm"
 
-#: src/climapag.c:441
-msgid "Fechas en UTC."
-msgstr "Dates in UTC."
+#: src/climapag.c:417
+msgid ""
+"Fechas en UTC. Las probabilidades salen una vez por día, para los tres días "
+"que siguen."
+msgstr ""
+"Dates in UTC. The probabilities come out once a day, for the next three days."
 
-#: src/climapag.c:441
+#: src/climapag.c:418
 msgid ""
 "Probabilidad de cada día, en UTC. R: apagones de radio. S: tormenta de "
 "radiación, que corta la onda corta en los polos."
@@ -991,63 +997,106 @@ msgstr ""
 "Probability for each day, in UTC. R: radio blackouts. S: radiation storm, "
 "which cuts shortwave over the poles."
 
-#: src/climapag.c:449
+#: src/climapag.c:437
+#, c-format
+msgid "La corona, en 193 Å. Bajada %s."
+msgstr "The corona, at 193 Å. Downloaded %s."
+
+#: src/climapag.c:437
+#, c-format
+msgid "Las manchas, en luz visible. Bajada %s."
+msgstr "The sunspots, in visible light. Downloaded %s."
+
+#: src/climapag.c:440
+msgid "sin imagen"
+msgstr "no image"
+
+#: src/climapag.c:441
+msgid "La corona, en 193 Å."
+msgstr "The corona, at 193 Å."
+
+#: src/climapag.c:441
+msgid "Las manchas, en luz visible."
+msgstr "The sunspots, in visible light."
+
+#: src/climapag.c:446
+msgid "Cortesía de NASA/SDO y los equipos de AIA, EVE y HMI."
+msgstr "Courtesy of NASA/SDO and the AIA, EVE, and HMI science teams."
+
+#: src/climapag.c:457
 msgid "Rayos X, ahora"
 msgstr "X-rays, now"
 
-#: src/climapag.c:450
+#: src/climapag.c:458
 msgid "Apagón de radio"
 msgstr "Radio blackout"
 
-#: src/climapag.c:451
+#: src/climapag.c:459
 msgid "Tormenta de radiación"
 msgstr "Radiation storm"
 
-#: src/climapag.c:452
+#: src/climapag.c:464
+#, c-format
+msgid "el %s"
+msgstr "on %s"
+
+#: src/climapag.c:465 src/climapag.c:467 src/solargraf.c:312
+msgid "Número de manchas"
+msgstr "Sunspot number"
+
+#: src/climapag.c:468
 msgid "Flujo solar, 10,7 cm"
 msgstr "Solar flux, 10.7 cm"
 
-#: src/climapag.c:457 src/climapag.c:478
-msgid "Qué quiere decir"
-msgstr "What it means"
-
-#: src/climapag.c:459
+#: src/climapag.c:472
 msgid "No hay un dato reciente de rayos X."
 msgstr "There is no recent X-ray reading."
 
-#: src/climapag.c:460
+#: src/climapag.c:473
 msgid ""
-"Una fulguración llega a la Tierra en 8 minutos y afecta solo al lado de día."
-" Cuanto más alto el flujo de 10,7 cm, mejor suelen andar las bandas altas."
+"Una fulguración llega a la Tierra en 8 minutos y afecta solo al lado de día. "
+"Cuanto más alto el flujo de 10,7 cm, mejor suelen andar las bandas altas."
 msgstr ""
-"A flare reaches the Earth in 8 minutes and affects only the daylit side. The"
-" higher the 10.7 cm flux, the better the high bands usually work."
+"A flare reaches the Earth in 8 minutes and affects only the daylit side. The "
+"higher the 10.7 cm flux, the better the high bands usually work."
 
-#: src/climapag.c:470
+#: src/climapag.c:474
+msgid ""
+"Manchas de cada mes: WDC-SILSO, Observatorio Real de Bélgica, Bruselas (CC "
+"BY-NC 4.0), del archivo que publica NOAA."
+msgstr ""
+"Monthly sunspots: WDC-SILSO, Royal Observatory of Belgium, Brussels (CC BY-"
+"NC 4.0), from the file published by NOAA."
+
+#: src/climapag.c:489 src/climapag.c:508
+msgid "Qué quiere decir"
+msgstr "What it means"
+
+#: src/climapag.c:500
 msgid "Tormenta, ahora"
 msgstr "Storm, now"
 
-#: src/climapag.c:471
+#: src/climapag.c:501
 msgid "Kp, último tramo"
 msgstr "Kp, last period"
 
-#: src/climapag.c:472
+#: src/climapag.c:502
 msgid "Viento solar, km/s"
 msgstr "Solar wind, km/s"
 
-#: src/climapag.c:473
+#: src/climapag.c:503
 msgid "Bz, nT"
 msgstr "Bz, nT"
 
-#: src/climapag.c:474
+#: src/climapag.c:504
 msgid "Bt, nT"
 msgstr "Bt, nT"
 
-#: src/climapag.c:480
+#: src/climapag.c:510
 msgid "No hay un dato reciente."
 msgstr "There is no recent reading."
 
-#: src/climapag.c:481
+#: src/climapag.c:511
 msgid ""
 "El viento y el campo se miden a un millón y medio de kilómetros, hacia el "
 "Sol: avisan con menos de una hora. Con Bz negativo por un rato largo, la "
@@ -1057,55 +1106,63 @@ msgstr ""
 "the Sun: they give less than an hour's warning. When Bz stays negative for "
 "long, the storm grows."
 
-#: src/climapag.c:504
+#: src/climapag.c:534
 #, c-format
 msgid "Datos de NOAA SWPC, bajados %s."
 msgstr "NOAA SWPC data, downloaded %s."
 
-#: src/climapag.c:505
+#: src/climapag.c:535
 msgid ""
-"Los datos son de NOAA. Se baja solo lo que ves acá: tu ubicación y tu "
-"indicativo no se mandan."
+"Los datos son de NOAA, y la foto del Sol, de la NASA. Se baja solo lo que "
+"ves acá: tu ubicación y tu indicativo no se mandan."
 msgstr ""
-"The data are from NOAA. Only what you see here is downloaded: your location "
-"and callsign are not sent."
+"The data are from NOAA, and the picture of the Sun from NASA. Only what you "
+"see here is downloaded: your location and callsign are not sent."
 
-#: src/climapag.c:520
+#: src/climapag.c:553
 msgid "No se pudo bajar nada: ¿hay conexión?"
 msgstr "Nothing could be downloaded: are you online?"
 
-#: src/climapag.c:520
+#: src/climapag.c:553
 msgid "Faltó una parte."
 msgstr "Part of it is missing."
 
-#: src/climapag.c:531
+#: src/climapag.c:571
 msgid "Bajando los datos de NOAA…"
 msgstr "Downloading the NOAA data…"
 
-#: src/climapag.c:586 src/noticiaspag.c:415 src/ondacorta.c:1047
+#: src/climapag.c:611
+msgid "Clic: las manchas o la corona"
+msgstr "Click: sunspots or corona"
+
+#: src/climapag.c:655 src/noticiaspag.c:415 src/ondacorta.c:1047
 msgid "_Actualizar"
 msgstr "_Update"
 
-#: src/climapag.c:586
+#: src/climapag.c:655
 msgid "_Solo, cada 10 minutos"
 msgstr "_Automatically, every 10 minutes"
 
-#: src/climapag.c:587
+#: src/climapag.c:656
 msgid "Bajar los datos de NOAA ahora (R)"
 msgstr "Download the NOAA data now (R)"
 
-#: src/climapag.c:589
+#: src/climapag.c:658
 msgid "Mientras el programa esté abierto"
 msgstr "While the program is open"
+
+#: src/climapag.c:670
+msgid "Qué muestra el gráfico"
+msgstr "What the chart shows"
 
 #: src/contactos.c:57
 #, c-format
 msgid ""
-"Había %d contactos cortados en el registro. Quedó una copia en "
-"contactos.adi.incompleto"
+"Había %d contactos cortados en el registro. Quedó una copia en contactos.adi."
+"incompleto"
 msgstr ""
-"The log had %d truncated contacts. A copy was kept in "
-"contactos.adi.incompleto"
+"The log had %d truncated contacts. A copy was kept in contactos.adi."
+"incompleto"
 
 #: src/contactos.c:132
 msgid "escucha"
@@ -1228,8 +1285,7 @@ msgstr "Import contacts"
 
 #: src/contactos.c:439
 msgid ""
-"No encontré contactos en ese archivo. Tiene que ser ADIF, con extensión "
-".adi."
+"No encontré contactos en ese archivo. Tiene que ser ADIF, con extensión .adi."
 msgstr ""
 "No contacts were found in that file. It must be ADIF, with the .adi "
 "extension."
@@ -1423,8 +1479,7 @@ msgstr "Give it a name: Home, Cabin…"
 
 #: src/dialogos.c:173
 msgid "Falta el país, o no lo reconozco: de ahí salen los planes de banda."
-msgstr ""
-"The country is missing or not recognized: the band plans depend on it."
+msgstr "The country is missing or not recognized: the band plans depend on it."
 
 #: src/dialogos.c:177
 msgid "No entiendo la latitud. Por ejemplo: -34.9 o 34°54' S"
@@ -1467,11 +1522,10 @@ msgid "En grados, o con minutos y segundos: -34.9, 34°54' S, 34 54 12 S"
 msgstr "In degrees, or with minutes and seconds: -34.9, 34°54' S, 34 54 12 S"
 
 #: src/dialogos.c:245
-msgid ""
-"Maidenhead, 4 o 6 caracteres. Se calcula de las coordenadas, o al revés"
+msgid "Maidenhead, 4 o 6 caracteres. Se calcula de las coordenadas, o al revés"
 msgstr ""
-"Maidenhead, 4 or 6 characters. Worked out from the coordinates, or the other"
-" way round"
+"Maidenhead, 4 or 6 characters. Worked out from the coordinates, or the other "
+"way round"
 
 #: src/dialogos.c:246
 msgid "_Latitud:"
@@ -1530,8 +1584,8 @@ msgstr "That file cannot be used as a band plan."
 msgid ""
 "El código «%s» no es de un país (dos letras, como UY), ni IARU-R1 o UIT-R1."
 msgstr ""
-"The code “%s” is not a country's (two letters, like UY), nor IARU-R1 or "
-"UIT-R1."
+"The code “%s” is not a country's (two letters, like UY), nor IARU-R1 or UIT-"
+"R1."
 
 #: src/dialogos.c:342
 #, c-format
@@ -1724,9 +1778,9 @@ msgid ""
 "Es software libre (GPL v3 o posterior): gratis, y lo seguirá siendo. Si te "
 "resulta útil, podés apoyar su desarrollo con una contribución voluntaria."
 msgstr ""
-"It is free software (GPL v3 or later): free of charge, and it will stay that"
-" way. If you find it useful, you can support its development with a "
-"voluntary contribution."
+"It is free software (GPL v3 or later): free of charge, and it will stay that "
+"way. If you find it useful, you can support its development with a voluntary "
+"contribution."
 
 #: src/dialogos.c:496
 msgid "Contribuir con PayPal"
@@ -1812,7 +1866,8 @@ msgstr "Choose one from the list to note how you heard it."
 
 #: src/escuchaspag.c:252
 msgid ""
-"Marcá emisoras en «Onda corta»: aparecen acá, aunque sean de bandas distintas.\n"
+"Marcá emisoras en «Onda corta»: aparecen acá, aunque sean de bandas "
+"distintas.\n"
 "Las de otros días están en las tarjetas de la izquierda."
 msgstr ""
 "Mark stations in “Shortwave”: they appear here, even from different bands.\n"
@@ -2009,8 +2064,8 @@ msgid ""
 "Las de esta tarjeta, y el mundo desde tu estación: la línea muestra hacia "
 "dónde apuntar. Un clic elige"
 msgstr ""
-"The ones on this card, and the world from your station: the line shows where"
-" to point. A click selects"
+"The ones on this card, and the world from your station: the line shows where "
+"to point. A click selects"
 
 #: src/escuchaspag.c:710 src/ondacorta.c:1108
 msgid "Buscar su web"
@@ -2067,11 +2122,11 @@ msgstr "Take this station off the card"
 #: src/escuchaspag.c:778
 #, c-format
 msgid ""
-"Había %d escuchas cortadas en el registro. Quedó una copia en "
-"escuchas.adi.incompleto"
+"Había %d escuchas cortadas en el registro. Quedó una copia en escuchas.adi."
+"incompleto"
 msgstr ""
-"There were %d truncated entries in the log. A copy was kept in "
-"escuchas.adi.incompleto"
+"There were %d truncated entries in the log. A copy was kept in escuchas.adi."
+"incompleto"
 
 #: src/eventospag.c:31
 msgid "Día Mundial de la Radio"
@@ -2342,8 +2397,8 @@ msgstr ""
 
 #: src/i18n.c:111
 msgid ""
-"El idioma nuevo se verá al volver a abrir las aplicaciones de Sculptor Astro"
-" Soft."
+"El idioma nuevo se verá al volver a abrir las aplicaciones de Sculptor Astro "
+"Soft."
 msgstr ""
 "The new language will show when the Sculptor Astro Soft applications are "
 "opened again."
@@ -2902,8 +2957,8 @@ msgstr "Remove the chosen transmitter from the list"
 
 #: src/meteorospag.c:1112
 msgid ""
-"Tasa horaria cenital: cuántos vería una persona en una hora, con el radiante"
-" en el cenit y un cielo muy oscuro"
+"Tasa horaria cenital: cuántos vería una persona en una hora, con el radiante "
+"en el cenit y un cielo muy oscuro"
 msgstr ""
 "Zenithal hourly rate: how many one person would see in an hour, with the "
 "radiant at the zenith and a very dark sky"
@@ -3363,8 +3418,8 @@ msgstr "The electrical noise where you listen, to estimate the signal"
 
 #: src/ondacorta.c:1029
 msgid ""
-"En negrita, las que están al aire. El tilde la suma a esta lista; doble clic"
-" la abre en «Onda corta». Horas en UTC"
+"En negrita, las que están al aire. El tilde la suma a esta lista; doble clic "
+"la abre en «Onda corta». Horas en UTC"
 msgstr ""
 "In bold, those on air. The tick adds it to this list; a double click opens "
 "it in “Shortwave”. Times in UTC"
@@ -3380,26 +3435,30 @@ msgstr "Download the EiBi and HFCC schedules (R)"
 #: src/ondacorta.c:1067
 msgid ""
 "Las marcadas van a «Mis estaciones» (la barra espaciadora marca la elegida)"
-msgstr ""
-"Marked ones go to “My stations” (the space bar marks the selected one)"
+msgstr "Marked ones go to “My stations” (the space bar marks the selected one)"
 
 #: src/ondacorta.c:1089
 msgid ""
-"dB sobre el ruido, estimados con la Recomendación UIT-R P.533: la mitad de los días del mes es mejor y la mitad, peor. No cuenta lo que gana la antena de la emisora.\n"
+"dB sobre el ruido, estimados con la Recomendación UIT-R P.533: la mitad de "
+"los días del mes es mejor y la mitad, peor. No cuenta lo que gana la antena "
+"de la emisora.\n"
 "\n"
-"Las barras siguen la Recomendación UIT-R F.339, para voz en AM con desvanecimiento: una, apenas utilizable; dos, aceptable; tres, buena"
+"Las barras siguen la Recomendación UIT-R F.339, para voz en AM con "
+"desvanecimiento: una, apenas utilizable; dos, aceptable; tres, buena"
 msgstr ""
-"dB above the noise, estimated with Recommendation ITU-R P.533: half the days of the month are better and half are worse. It does not count the gain of the station’s antenna.\n"
+"dB above the noise, estimated with Recommendation ITU-R P.533: half the days "
+"of the month are better and half are worse. It does not count the gain of "
+"the station’s antenna.\n"
 "\n"
-"The bars follow Recommendation ITU-R F.339, for AM voice with fading: one, just usable; two, fair; three, good"
+"The bars follow Recommendation ITU-R F.339, for AM voice with fading: one, "
+"just usable; two, fair; three, good"
 
 #: src/ondacorta.c:1104
 msgid "An_otar la escucha…"
 msgstr "L_og this station…"
 
 #: src/ondacorta.c:1105
-msgid ""
-"La marca y la abre en «Mis estaciones» (Enter o doble clic en la lista)"
+msgid "La marca y la abre en «Mis estaciones» (Enter o doble clic en la lista)"
 msgstr ""
 "Marks it and opens it in “My stations” (Enter or double click in the list)"
 
@@ -3414,6 +3473,137 @@ msgid ""
 msgstr ""
 "From the schedule. The signal is an estimate for the month, not today’s "
 "conditions, and ignores the station’s antenna gain."
+
+#: src/solargraf.c:17
+msgid "Rayos X, 24 horas"
+msgstr "X-rays, 24 hours"
+
+#: src/solargraf.c:17
+msgid "Rayos X y fulguraciones, 7 días"
+msgstr "X-rays and flares, 7 days"
+
+#: src/solargraf.c:17
+msgid "Protones, 7 días"
+msgstr "Protons, 7 days"
+
+#: src/solargraf.c:17
+msgid "Electrones, 7 días"
+msgstr "Electrons, 7 days"
+
+#: src/solargraf.c:18
+msgid "Manchas y flujo, el último mes"
+msgstr "Sunspots and flux, last month"
+
+#: src/solargraf.c:18
+msgid "Manchas, el ciclo actual"
+msgstr "Sunspots, the current cycle"
+
+#: src/solargraf.c:18
+msgid "Flujo de 10,7 cm, por mes"
+msgstr "10.7 cm flux, by month"
+
+#: src/solargraf.c:18
+msgid "Manchas, desde 1749"
+msgstr "Sunspots, since 1749"
+
+#: src/solargraf.c:173
+msgid "No hay datos guardados: apretá «Actualizar»."
+msgstr "No saved data: press “Update”."
+
+#: src/solargraf.c:245
+msgid "aviso de NOAA"
+msgstr "NOAA alert"
+
+#: src/solargraf.c:284
+msgid "flujo de 10,7 cm"
+msgstr "10.7 cm flux"
+
+#: src/solargraf.c:284
+msgid "número de manchas"
+msgstr "sunspot number"
+
+#: src/solargraf.c:303
+msgid "pronóstico de NOAA"
+msgstr "NOAA forecast"
+
+#: src/solargraf.c:305
+msgid "promedio de 13 meses"
+msgstr "13-month mean"
+
+#: src/solargraf.c:305
+msgid "cada mes"
+msgstr "each month"
+
+#: src/solargraf.c:311
+msgid "Rayos X del Sol (UTC)"
+msgstr "Solar X-rays (UTC)"
+
+#: src/solargraf.c:311
+msgid "Protones en la órbita de GOES, por cm² s sr"
+msgstr "Protons at GOES orbit, per cm² s sr"
+
+#: src/solargraf.c:311
+msgid "Electrones de más de 2 MeV, por cm² s sr"
+msgstr "Electrons above 2 MeV, per cm² s sr"
+
+#: src/solargraf.c:312
+msgid "Cada día"
+msgstr "Each day"
+
+#: src/solargraf.c:312
+msgid "Número de manchas, ciclo 25"
+msgstr "Sunspot number, cycle 25"
+
+#: src/solargraf.c:312
+msgid "Flujo de 10,7 cm"
+msgstr "10.7 cm flux"
+
+#: src/solargraf.c:336
+msgid "Región"
+msgstr "Region"
+
+#: src/solargraf.c:336
+msgid "Lugar"
+msgstr "Location"
+
+#: src/solargraf.c:336
+msgid "Área"
+msgstr "Area"
+
+#: src/solargraf.c:336
+msgid "Clase"
+msgstr "Class"
+
+#: src/solargraf.c:336
+msgid "Manchas"
+msgstr "Spots"
+
+#: src/solargraf.c:341
+msgid "Regiones activas"
+msgstr "Active regions"
+
+#: src/solargraf.c:350
+#, c-format
+msgid "Regiones activas, el %s"
+msgstr "Active regions, %s"
+
+#: src/solargraf.c:374
+#, c-format
+msgid "Otras: %d."
+msgstr "Others: %d."
+
+#: src/solargraf.c:374
+#, c-format
+msgid "Sin manchas: %d."
+msgstr "Without spots: %d."
+
+#: src/solargraf.c:375
+msgid ""
+"Área en millonésimas del hemisferio. C, M y X: probabilidad de una "
+"fulguración ese día."
+msgstr ""
+"Area in millionths of the hemisphere. C, M and X: probability of a flare "
+"that day."
 
 #: src/splash.c:179
 #, c-format
@@ -3690,8 +3880,8 @@ msgstr ""
 
 #: src/vista.c:346
 msgid ""
-"De 7200 a 7300 kHz, en las regiones 1 y 3 es de radiodifusión: se pueden oír"
-" emisoras de esos lugares."
+"De 7200 a 7300 kHz, en las regiones 1 y 3 es de radiodifusión: se pueden oír "
+"emisoras de esos lugares."
 msgstr ""
 "From 7200 to 7300 kHz, Regions 1 and 3 use it for broadcasting: stations "
 "from there may be heard."
