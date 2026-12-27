@@ -117,16 +117,22 @@ Las emisoras que marcaste en «Onda corta», juntas aunque sean de bandas distin
 
 ### Clima espacial
 
-Tres pestañas, con los datos del Space Weather Prediction Center de NOAA:
+Tres pestañas, con los datos del Space Weather Prediction Center de NOAA y las fotos de la sonda SDO, de la NASA:
 
-- **Actividad solar:** rayos X de las últimas 24 horas, apagones de radio (R), tormentas de radiación (S), flujo de
-  10,7 cm y el pronóstico de tres días.
-- **Geomagnética:** tormentas (G), índice Kp medido y pronosticado, viento solar y campo magnético (Bz, Bt).
+- **Solar:** rayos X, apagones de radio (R), tormentas de radiación (S), número de manchas, flujo de 10,7 cm, las regiones
+  activas con la probabilidad de fulguraciones de cada una, y el pronóstico de tres días. Con **una foto del Sol de hoy**: un
+  clic pasa de las manchas a la corona.
+- El gráfico de esa pestaña muestra, a elección: rayos X de 24 horas o de 7 días con sus fulguraciones, protones y electrones
+  de 7 días, las manchas y el flujo del último mes, el ciclo solar actual con lo que pronostica NOAA, el flujo mes a mes, y las
+  manchas desde 1749.
+- **Geomagnética:** tormentas (G), índice Kp medido y pronosticado, viento solar, campo magnético (Bz, Bt) y la probabilidad de
+  tormenta de los tres días que siguen.
 - **Ionosfera:** un mapa de la absorción que causan los rayos X en la capa D, calculada acá con la fórmula de D-RAP, y lo
   que pierde cada banda en tu estación. No incluye la absorción normal del día ni la de las tormentas de radiación.
 
 **El programa no se conecta por su cuenta:** baja los datos cuando apretás «Actualizar», o cada 10 minutos si lo marcás.
-No manda tu ubicación ni tu indicativo; NOAA ve tu dirección IP, como con cualquier página. Lo último que bajó queda
+No manda tu ubicación ni tu indicativo; NOAA y la NASA ven tu dirección IP, como cualquier página. Los
+gráficos largos se bajan solo si los elegís. Lo último que bajó queda
 guardado, y cada dato dice de cuándo es.
 
 ### Antenas
@@ -382,6 +388,11 @@ impiden usarlo.
 - **Uruguay:** URSEC, Reglamento del Servicio de Radioaficionados, anexo a la Resolución 322/022.
 - **Clima espacial:** NOAA Space Weather Prediction Center, [services.swpc.noaa.gov](https://services.swpc.noaa.gov/)
   (dominio público). Absorción: [documentación de D-RAP](https://www.spaceweather.gov/content/global-d-region-absorption-prediction-documentation).
+- **Fotos del Sol:** [SDO](https://sdo.gsfc.nasa.gov/data/rules.php), sin derechos reservados. «Courtesy of NASA/SDO and the AIA,
+  EVE, and HMI science teams».
+- **Número de manchas por mes, desde 1749:** WDC-SILSO, Observatorio Real de Bélgica, Bruselas
+  ([sidc.be/SILSO](https://www.sidc.be/SILSO/)), CC BY-NC 4.0: **solo uso no comercial**. Cada PC lo baja del archivo que publica NOAA;
+  el programa no lo trae.
 - **Noticias:** cada una es de su autor y de su sitio. Ionosphera muestra el resumen del feed y enlaza al original.
 - **Antenas:** calculadas con [nec2c](https://www.qsl.net/5b4az/), de Neoklis Kyriazis (dominio público), que es NEC-2 en C.
   El programa no lo incluye ni lo necesita.

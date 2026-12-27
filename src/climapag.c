@@ -6,9 +6,11 @@
  * Copyright (C) 2026 Santiago Roland, Sculptor Astro Soft. GPL v3 o posterior. */
 #include "app.h"
 #include "climapag.h"
+#include "dibujo.h"
 #include "i18n.h"
 #include "mundo.h"
 #include "red.h"
+#include "solargraf.h"
 #include "../core/clima.h"
 #include "../core/geo.h"
 
@@ -20,22 +22,44 @@
 #define SWPC "https://services.swpc.noaa.gov/"
 #define CADA 600                      /* s, entre actualizaciones automáticas */
 
-static const struct { const char *ruta, *archivo; int (*leer)(Clima *, const JVal *); } FUENTES[] = {
-    { "products/noaa-scales.json", "escalas.json", clima_leer_escalas },
-    { "json/goes/primary/xrays-1-day.json", "rayos.json", clima_leer_rayos },
-    { "products/noaa-planetary-k-index-forecast.json", "kp.json", clima_leer_kp },
-    { "products/summary/solar-wind-speed.json", "velocidad.json", clima_leer_velocidad },
-    { "products/summary/solar-wind-mag-field.json", "campo.json", clima_leer_campo },
-    { "products/summary/10cm-flux.json", "flujo.json", clima_leer_flujo },
+#define SDO  "https://sdo.gsfc.nasa.gov/assets/img/latest/"
+
+/* `grafico`: se baja solo si se está viendo ese (−1, siempre). `cada`: no se vuelve a pedir antes de esos segundos, porque la
+ * fuente no cambia más seguido o porque pesa. De los tres lectores, uno; ninguno, es una imagen del Sol. */
+static const struct { const char *ruta, *archivo; int grafico, cada; int (*clima)(Clima *, const JVal *); int (*solar)(Solar *, const JVal *); int (*texto)(Solar *, const char *); } FUENTES[] = {
+    { "products/noaa-scales.json", "escalas.json", -1, 0, .clima = clima_leer_escalas },
+    { "json/goes/primary/xrays-1-day.json", "rayos.json", -1, 0, .clima = clima_leer_rayos },
+    { "products/noaa-planetary-k-index-forecast.json", "kp.json", -1, 0, .clima = clima_leer_kp },
+    { "products/summary/solar-wind-speed.json", "velocidad.json", -1, 0, .clima = clima_leer_velocidad },
+    { "products/summary/solar-wind-mag-field.json", "campo.json", -1, 0, .clima = clima_leer_campo },
+    { "products/summary/10cm-flux.json", "flujo.json", -1, 0, .clima = clima_leer_flujo },
+    { "json/goes/primary/xray-flares-7-day.json", "fulguraciones.json", -1, 0, .solar = solar_leer_fulguraciones },
+    { "json/solar_regions.json", "regiones.json", -1, 3600, .solar = solar_leer_regiones },
+    { "text/daily-solar-indices.txt", "dias.txt", -1, 3600, .texto = solar_leer_dias },
+    { "text/3-day-geomag-forecast.txt", "geomagnetico.txt", -1, 3600, .texto = solar_leer_geo },
+    { "json/goes/primary/xrays-7-day.json", "rayos-7.json", SOL_RAYOS_7, 3600, .solar = solar_leer_rayos },
+    { "json/goes/primary/integral-protons-7-day.json", "protones.json", SOL_PROTONES, 1200, .solar = solar_leer_protones },
+    { "json/goes/primary/integral-electrons-7-day.json", "electrones.json", SOL_ELECTRONES, 1200, .solar = solar_leer_electrones },
+    { "json/solar-cycle/observed-solar-cycle-indices.json", "ciclo.json", SOL_CICLO, 86400, .solar = solar_leer_ciclo },
+    { "json/solar-cycle/predicted-solar-cycle.json", "ciclo-pronostico.json", SOL_CICLO, 86400, .solar = solar_leer_pronostico },
+    { SDO "latest_512_HMIIC.jpg", "sol-manchas.jpg", -1, 900, .texto = NULL },
+    { SDO "latest_512_0193.jpg", "sol-corona.jpg", -1, 900, .texto = NULL },
 };
 #define N_FUENTES ((int)G_N_ELEMENTS(FUENTES))
+#define F_SOL (N_FUENTES - 2)                                   /* la primera imagen */
+#define ES_IMAGEN(k) ((k) >= F_SOL)
 
 static struct {
     App       *a;
     Clima      c;
+    Solar      s;
+    GdkPixbuf *sol[2];
+    int        grafico, corona;       /* lo elegido en la pestaña del Sol */
+    GdkRectangle disco;               /* dónde quedó dibujado */
+    char       leido[32];             /* ya se buscó en lo guardado */
     GtkWidget *area[N_CLIMA], *estado[N_CLIMA], *boton[N_CLIMA], *solo[N_CLIMA];
     int        sinc;                  /* se está copiando la tilde de una pestaña a las otras */
-    int        pendientes, fallas;
+    int        pedidas, pendientes, fallas;
     double     bajado;                /* cuándo terminó la última bajada buena; 0 si nunca */
 } P;
 
@@ -47,10 +71,53 @@ static char *ruta(int k)
 
 static int leer(int k, const char *r)
 {
+    int ok = 0;
+    if (ES_IMAGEN(k)) {
+        GdkPixbuf *p = gdk_pixbuf_new_from_file(r, NULL);
+        if (!p) return 0;
+        if (P.sol[k - F_SOL]) g_object_unref(P.sol[k - F_SOL]);
+        P.sol[k - F_SOL] = p;
+        return 1;
+    }
+    if (FUENTES[k].texto) {
+        char *t = NULL;
+        ok = g_file_get_contents(r, &t, NULL, NULL) && FUENTES[k].texto(&P.s, t);
+        g_free(t);
+        return ok;
+    }
     JVal *j = json_load(r);
-    int ok = j && FUENTES[k].leer(&P.c, j);
+    if (j) ok = FUENTES[k].clima ? FUENTES[k].clima(&P.c, j) : FUENTES[k].solar(&P.s, j);
     if (j) json_free(j);
     return ok;
+}
+
+/* ¿Hace falta para lo que se está viendo? Los tres gráficos por mes salen de los mismos archivos. */
+static int se_usa(int k)
+{
+    int g = P.grafico >= SOL_CICLO ? SOL_CICLO : P.grafico;
+    if (ES_IMAGEN(k)) return k - F_SOL == P.corona;
+    return FUENTES[k].grafico < 0 || FUENTES[k].grafico == g;
+}
+
+static double guardado(int k)                                   /* de cuándo es el archivo; 0 si no está */
+{
+    char *r = ruta(k);
+    struct stat st;
+    double t = stat(r, &st) == 0 ? (double)st.st_mtime : 0;
+    g_free(r);
+    return t;
+}
+
+/* Lee lo guardado que haga falta y todavía no se haya leído. */
+static void leer_guardado(void)
+{
+    for (int k = 0; k < N_FUENTES; k++) {
+        if (P.leido[k] || !se_usa(k)) continue;
+        P.leido[k] = 1;
+        char *r = ruta(k);
+        if (leer(k, r) && !FUENTES[k].cada) P.bajado = MAX(P.bajado, guardado(k));
+        g_free(r);
+    }
 }
 
 /* ---- tiempos ---- */
@@ -76,53 +143,7 @@ static void fecha(double t, const char *forma, char *b, size_t n)
     strftime(b, n, forma, &m);
 }
 
-/* ---- dibujo ---- */
-
-typedef struct { cairo_t *cr; GtkWidget *w; } D;
-
-static void color(D *d, double r, double g, double b)
-{
-    cairo_set_source_rgb(d->cr, r, g, b);
-}
-
-/* 0 papel, 1 tinta. */
-static void tinta(D *d, double fuerza)
-{
-    cairo_set_source_rgb(d->cr, 1 - 0.92 * fuerza, 1 - 0.92 * fuerza, 1 - 0.88 * fuerza);
-}
-
-/* alin: 0 izquierda, 1 centro, 2 derecha. y es el medio. Devuelve el ancho. */
-static double texto(D *d, const char *t, double x, double y, int tam, int alin, gboolean negrita)
-{
-    PangoLayout *l = gtk_widget_create_pango_layout(d->w, t);
-    PangoFontDescription *f = pango_font_description_copy(pango_context_get_font_description(gtk_widget_get_pango_context(d->w)));
-    int w, h;
-    pango_font_description_set_absolute_size(f, tam * PANGO_SCALE);
-    if (negrita) pango_font_description_set_weight(f, PANGO_WEIGHT_BOLD);
-    pango_layout_set_font_description(l, f);
-    pango_layout_get_pixel_size(l, &w, &h);
-    cairo_move_to(d->cr, floor(alin == 1 ? x - w / 2.0 : alin == 2 ? x - w : x), floor(y - h / 2.0));
-    pango_cairo_show_layout(d->cr, l);
-    pango_font_description_free(f);
-    g_object_unref(l);
-    return w;
-}
-
-static double parrafo(D *d, const char *t, double x, double y, double ancho, int tam)
-{
-    PangoLayout *l = gtk_widget_create_pango_layout(d->w, t);
-    PangoFontDescription *f = pango_font_description_copy(pango_context_get_font_description(gtk_widget_get_pango_context(d->w)));
-    int w, h;
-    pango_font_description_set_absolute_size(f, tam * PANGO_SCALE);
-    pango_layout_set_font_description(l, f);
-    pango_layout_set_width(l, (int)(ancho * PANGO_SCALE));
-    pango_layout_get_pixel_size(l, &w, &h);
-    cairo_move_to(d->cr, x, y);
-    pango_cairo_show_layout(d->cr, l);
-    pango_font_description_free(f);
-    g_object_unref(l);
-    return h;
-}
+/* ---- las tarjetas ---- */
 
 /* De 0 (nada) a 5: el color acompaña al número, que siempre está escrito. */
 static void color_nivel(D *d, int n)
@@ -162,61 +183,6 @@ static void tarjeta_medida(D *d, double x, double y, double w, double h, const c
     tarjeta(d, x, y, w, h, nivel, titulo, v, *ha ? ha : _("sin dato"), viejo(m->t, limite));
     g_free(v);
     g_free(ha);
-}
-
-static void marco(D *d, double x, double y, double w, double h, const char *titulo)
-{
-    tinta(d, 0.95);
-    texto(d, titulo, x, y - 11, 12, 0, TRUE);
-    cairo_rectangle(d->cr, x + 0.5, y + 0.5, w, h);
-    tinta(d, 0.4);
-    cairo_set_line_width(d->cr, 1);
-    cairo_stroke(d->cr);
-}
-
-/* Los rayos X de las últimas 24 horas, con las clases de las fulguraciones. */
-static void grafico_rayos(D *d, double x, double y, double w, double h)
-{
-    static const char *CL[] = { "A", "B", "C", "M", "X" };
-    marco(d, x, y, w, h, _("Rayos X del Sol, 24 horas (UTC)"));
-    double t1 = (double)time(NULL), t0 = t1 - 86400;
-    if (P.c.n_rayos && viejo(P.c.rayos[P.c.n_rayos - 1].t, 7200)) { t1 = P.c.rayos[P.c.n_rayos - 1].t; t0 = t1 - 86400; }
-#define YR(v) (y + h - (log10(v) + 8) / 5.3 * h)
-    for (int k = 0; k < 5; k++) {
-        double yy = floor(YR(pow(10, k - 8))) + 0.5;
-        tinta(d, 0.18);
-        if (k) { cairo_move_to(d->cr, x, yy); cairo_line_to(d->cr, x + w, yy); cairo_stroke(d->cr); }
-        tinta(d, 0.7);
-        texto(d, CL[k], x - 10, k == 4 ? (yy + y) / 2 : YR(pow(10, k - 7.5)), 11, 1, FALSE);
-    }
-    for (double t = ceil(t0 / 21600) * 21600; t < t1; t += 21600) {
-        char b[16];
-        double xx = floor(x + (t - t0) / 86400 * w) + 0.5;
-        tinta(d, 0.18);
-        cairo_move_to(d->cr, xx, y); cairo_line_to(d->cr, xx, y + h); cairo_stroke(d->cr);
-        fecha(t, "%H:%M", b, sizeof b);
-        tinta(d, 0.7);
-        texto(d, b, CLAMP(xx, x + 14, x + w - 14), y + h + 9, 10, 1, FALSE);
-    }
-    cairo_save(d->cr);
-    cairo_rectangle(d->cr, x, y, w, h);
-    cairo_clip(d->cr);
-    int lapiz = 0;
-    double antes = 0;
-    for (int k = 0; k < P.c.n_rayos; k++) {
-        const Medida *m = &P.c.rayos[k];
-        if (!isfinite(m->v) || m->t < t0) { lapiz = 0; continue; }
-        double xx = x + (m->t - t0) / 86400 * w, yy = YR(m->v);
-        if (lapiz && m->t - antes < 900) cairo_line_to(d->cr, xx, yy); else cairo_move_to(d->cr, xx, yy);
-        lapiz = 1;
-        antes = m->t;
-    }
-    color(d, 0.80, 0.20, 0.10);
-    cairo_set_line_width(d->cr, 1.5);
-    cairo_set_line_join(d->cr, CAIRO_LINE_JOIN_ROUND);
-    cairo_stroke(d->cr);
-    cairo_restore(d->cr);
-    if (!P.c.n_rayos) { tinta(d, 0.5); texto(d, _("sin dato"), x + w / 2, y + h / 2, 12, 1, FALSE); }
 }
 
 /* Kp de los últimos días y lo que pronostica NOAA. */
@@ -409,15 +375,23 @@ static void pagina_ionosfera(D *d, double an, double al)
     g_free(q);
 }
 
+static const ProbGeo *prob_geo(double t)
+{
+    for (int k = 0; k < P.s.n_geo; k++) if (fabs(P.s.geo[k].t - t) < 3600) return &P.s.geo[k];
+    return NULL;
+}
+
 /* que: 0, radio y radiación; 1, geomagnético */
 static void pronostico(D *d, double x, double y, double w, int que)
 {
-    const char *cab[] = { _("R1–R2"), _("R3 o más"), _("S1 o más") };
+    const char *radio[] = { _("R1–R2"), _("R3 o más"), _("S1 o más") }, *geo[] = { _("Lo más alto"), _("Activo"), "G1", "G2", _("G3 o más") };
+    const char **cab = que ? geo : radio;
+    int n = que ? 5 : 3;
+    double paso = que ? MIN((w - 112) / 4, 90) : 82, x0 = x + 82;
     tinta(d, 0.95);
     texto(d, _("Pronóstico de NOAA, tres días"), x, y, 12, 0, TRUE);
     tinta(d, 0.6);
-    if (que) texto(d, _("Lo más alto del día"), x + 150, y + 21, 11, 1, FALSE);
-    else for (int k = 0; k < 3; k++) texto(d, cab[k], x + 110 + 95 * k, y + 21, 11, 1, FALSE);
+    for (int k = 0; k < n; k++) texto(d, cab[k], x0 + paso * k, y + 21, 11, 1, FALSE);
     for (int k = 0; k < 3; k++) {
         const Escalas *e = &P.c.dia[k];
         double yy = y + 41 + 20 * k;
@@ -426,39 +400,95 @@ static void pronostico(D *d, double x, double y, double w, int que)
         if (!e->hay) { texto(d, "—", x, yy, 12, 0, FALSE); continue; }
         fecha(e->t, "%d/%m", b, sizeof b);
         texto(d, b, x, yy, 12, 0, FALSE);
+        int v[5] = { e->p_r12, e->p_r3, e->p_s1, -1, -1 };
         if (que) {
+            double dia = floor(e->t / 86400) * 86400;
+            const ProbGeo *q = prob_geo(dia);
             if (e->g < 0) strcpy(b, "—"); else if (!e->g) g_strlcpy(b, _("sin tormenta"), sizeof b); else g_snprintf(b, sizeof b, "G%d", e->g);
-            texto(d, b, x + 150, yy, 12, 1, e->g > 0);
-            continue;
+            texto(d, b, x0, yy, 12, 1, e->g > 0);
+            v[1] = q ? q->activo : -1; v[2] = q ? q->g1 : -1; v[3] = q ? q->g2 : -1; v[4] = q ? q->g3 : -1;
         }
-        const int v[] = { e->p_r12, e->p_r3, e->p_s1 };
-        for (int j = 0; j < 3; j++) {
+        for (int j = que; j < n; j++) {
             if (v[j] < 0) strcpy(b, "—"); else g_snprintf(b, sizeof b, "%d %%", v[j]);
-            texto(d, b, x + 110 + 95 * j, yy, 12, 1, FALSE);
+            texto(d, b, x0 + paso * j, yy, 12, 1, v[j] >= 25);
         }
     }
     tinta(d, 0.6);
-    parrafo(d, que ? _("Fechas en UTC.") : _("Probabilidad de cada día, en UTC. R: apagones de radio. S: tormenta de radiación, que corta la onda corta en los polos."), x, y + 98, w, 11);
+    parrafo(d, que ? _("Fechas en UTC. Las probabilidades salen una vez por día, para los tres días que siguen.")
+                   : _("Probabilidad de cada día, en UTC. R: apagones de radio. S: tormenta de radiación, que corta la onda corta en los polos."), x, y + 98, w, 11);
+}
+
+/* La última foto del Sol, de SDO. Un clic pasa de las manchas a la corona. */
+static void el_sol(D *d, double x, double y, double lado)
+{
+    GdkPixbuf *p = P.sol[P.corona];
+    char *ha = hace(guardado(F_SOL + P.corona)), *t;
+    P.disco = (GdkRectangle){ (int)x, (int)y, (int)lado, (int)lado };
+    cairo_rectangle(d->cr, x, y, lado, lado);
+    cairo_set_source_rgb(d->cr, 0.05, 0.05, 0.06);
+    cairo_fill(d->cr);
+    if (p) {
+        cairo_save(d->cr);
+        cairo_translate(d->cr, x, y);
+        cairo_scale(d->cr, lado / gdk_pixbuf_get_width(p), lado / gdk_pixbuf_get_height(p));
+        gdk_cairo_set_source_pixbuf(d->cr, p, 0, 0);
+        cairo_paint(d->cr);
+        cairo_restore(d->cr);
+        t = g_strdup_printf(P.corona ? _("La corona, en 193 Å. Bajada %s.") : _("Las manchas, en luz visible. Bajada %s."), ha);
+    } else {
+        color(d, 0.75, 0.75, 0.75);
+        texto(d, _("sin imagen"), x + lado / 2, y + lado / 2, 12, 1, FALSE);
+        t = g_strdup(P.corona ? _("La corona, en 193 Å.") : _("Las manchas, en luz visible."));
+    }
+    tinta(d, 0.85);
+    double h = parrafo(d, t, x, y + lado + 3, lado, 11);
+    tinta(d, 0.6);
+    parrafo(d, _("Cortesía de NASA/SDO y los equipos de AIA, EVE y HMI."), x, y + lado + 4 + h, lado, 10);
+    g_free(t);
+    g_free(ha);
 }
 
 static void pagina_solar(D *d, double an, double al)
 {
-    double t, f = flujo_ahora(&t), m = 14, g = 10, tw = (an - 2 * m - 3 * g) / 4;
+    double t, f = flujo_ahora(&t), m = 14, g = 10, tw = (an - 2 * m - 4 * g) / 5;
     char cl[16], *ha = hace(t);
     const Escalas *e = &P.c.ahora;
+    const DiaSolar *ayer = P.s.n_dia ? &P.s.dia[P.s.n_dia - 1] : NULL;
     tarjeta(d, m, 10, tw, 66, isfinite(f) ? nivel_r(f) : -1, _("Rayos X, ahora"), clase_rayos(f, cl, sizeof cl), *ha ? ha : _("sin dato"), viejo(t, 1800));
     tarjeta_escala(d, m + (tw + g), 10, tw, 66, 'R', e->hay ? e->r : -1, e->hay ? e->t : NAN, _("Apagón de radio"));
     tarjeta_escala(d, m + 2 * (tw + g), 10, tw, 66, 'S', e->hay ? e->s : -1, e->hay ? e->t : NAN, _("Tormenta de radiación"));
-    tarjeta_medida(d, m + 3 * (tw + g), 10, tw, 66, _("Flujo solar, 10,7 cm"), "%.0f", &P.c.flujo, -1, 2 * 86400);
+    if (ayer && isfinite(ayer->manchas)) {
+        char v[16], b[32];
+        g_snprintf(v, sizeof v, "%.0f", ayer->manchas);
+        fecha(ayer->t, "%d/%m", b, sizeof b);
+        char *q = g_strdup_printf(_("el %s"), b);
+        tarjeta(d, m + 3 * (tw + g), 10, tw, 66, -1, _("Número de manchas"), v, q, 1);
+        g_free(q);
+    } else tarjeta(d, m + 3 * (tw + g), 10, tw, 66, -1, _("Número de manchas"), "—", _("sin dato"), 1);
+    tarjeta_medida(d, m + 4 * (tw + g), 10, tw, 66, _("Flujo solar, 10,7 cm"), "%.0f", &P.c.flujo, -1, 2 * 86400);
     g_free(ha);
-    double h = CLAMP(al - 300, 150, 360), y = 112 + h + 30;
-    grafico_rayos(d, m + 20, 112, an - 2 * m - 20, h);
-    tinta(d, 0.95);
-    texto(d, _("Qué quiere decir"), m, y + 12, 12, 0, TRUE);
+    int angosta = an < 1130;                    /* lo que quiere decir va en un renglón, sobre las tablas */
+    double h = CLAMP(al - (angosta ? 334 : 306), 150, 420), lado = MIN(h - 8, an / 3), y = 112 + h + 42;
+    const char *efecto = viejo(t, 1800) ? _("No hay un dato reciente de rayos X.") : efecto_r(nivel_r(f)),
+               *nota = _("Una fulguración llega a la Tierra en 8 minutos y afecta solo al lado de día. Cuanto más alto el flujo de 10,7 cm, mejor suelen andar las bandas altas.");
+    if (P.grafico == SOL_CICLO || P.grafico == SOL_HISTORIA) nota = _("Manchas de cada mes: WDC-SILSO, Observatorio Real de Bélgica, Bruselas (CC BY-NC 4.0), del archivo que publica NOAA.");
+    solar_grafico(d, P.grafico, m + 26, 112, an - 2 * m - 26 - lado - 18, h, &P.c, &P.s);
+    el_sol(d, an - m - lado, 90, lado);
     tinta(d, 0.85);
-    double w = an / 2 - m - 16, q = parrafo(d, viejo(t, 1800) ? _("No hay un dato reciente de rayos X.") : efecto_r(nivel_r(f)), m, y + 26, w, 12);
-    parrafo(d, _("Una fulguración llega a la Tierra en 8 minutos y afecta solo al lado de día. Cuanto más alto el flujo de 10,7 cm, mejor suelen andar las bandas altas."), m, y + 34 + q, w, 11);
-    pronostico(d, an / 2 + 6, y + 12, an / 2 - m - 6, 0);
+    if (angosta) {
+        char *q = g_strdup_printf("%s %s", efecto, nota);
+        y += parrafo(d, q, m, y - 13, an - 2 * m - lado - 18, 11) + 6;
+        g_free(q);
+        solar_regiones(d, m, y, al, &P.s);
+        pronostico(d, MAX(an - m - 330, m + 412), y, 330, 0);
+        return;
+    }
+    double w = an - 330 - 420 - 4 * m, q = parrafo(d, efecto, m, y + 14, w, 12);
+    parrafo(d, nota, m, y + 20 + q, w, 11);
+    tinta(d, 0.95);
+    texto(d, _("Qué quiere decir"), m, y, 12, 0, TRUE);
+    pronostico(d, 2 * m + w, y, 320, 0);
+    solar_regiones(d, an - m - 412, y, al, &P.s);
 }
 
 static void pagina_geo(D *d, double an, double al)
@@ -502,41 +532,84 @@ void clima_redibujar(void) { for (int k = 0; k < N_CLIMA; k++) if (P.area[k]) gt
 static void poner_estado(const char *extra)
 {
     char *ha = hace(P.bajado), *t = P.bajado > 0 ? g_strdup_printf(_("Datos de NOAA SWPC, bajados %s."), ha)
-             : g_strdup(_("Los datos son de NOAA. Se baja solo lo que ves acá: tu ubicación y tu indicativo no se mandan."));
+             : g_strdup(_("Los datos son de NOAA, y la foto del Sol, de la NASA. Se baja solo lo que ves acá: tu ubicación y tu indicativo no se mandan."));
     char *m = extra ? g_strdup_printf("%s %s", extra, t) : g_strdup(t);
     for (int k = 0; k < N_CLIMA; k++) if (P.estado[k]) gtk_label_set_text(GTK_LABEL(P.estado[k]), m);
     g_free(ha); g_free(t); g_free(m);
 }
+
+static int en_el_disco(double x, double y) { return x >= P.disco.x && x < P.disco.x + P.disco.width && y >= P.disco.y && y < P.disco.y + P.disco.height; }
 
 static int sirve(const char *r, gpointer k) { return leer(GPOINTER_TO_INT(k), r); }
 
 static void al_bajar(int ok, gpointer k)
 {
     if (!ok) P.fallas++;
+    P.leido[GPOINTER_TO_INT(k)] = 1;
     clima_redibujar();
     if (--P.pendientes > 0) return;
     for (int k_ = 0; k_ < N_CLIMA; k_++) gtk_widget_set_sensitive(P.boton[k_], TRUE);
-    if (P.fallas < N_FUENTES) P.bajado = (double)time(NULL);
-    poner_estado(P.fallas == N_FUENTES ? _("No se pudo bajar nada: ¿hay conexión?") : P.fallas ? _("Faltó una parte.") : NULL);
+    if (P.fallas < P.pedidas) P.bajado = (double)time(NULL);
+    poner_estado(P.fallas == P.pedidas ? _("No se pudo bajar nada: ¿hay conexión?") : P.fallas ? _("Faltó una parte.") : NULL);
 }
 
-void clima_actualizar(void)
+/* todo: 0, solo lo que le falte al gráfico y a la imagen elegidos. */
+static void bajar(int todo)
 {
+    int pedir[N_FUENTES];
     if (P.pendientes) return;
     if (!red_hay_programa()) { poner_estado(_("Hace falta curl o wget.")); return; }
-    P.pendientes = N_FUENTES;
-    P.fallas = 0;
+    P.pedidas = P.fallas = 0;
+    for (int k = 0; k < N_FUENTES; k++) {
+        double edad = (double)time(NULL) - guardado(k);
+        pedir[k] = se_usa(k) && (todo || FUENTES[k].cada) && !(edad >= 0 && edad < FUENTES[k].cada);
+        P.pedidas += pedir[k];
+    }
+    if (!(P.pendientes = P.pedidas)) return;
     for (int k = 0; k < N_CLIMA; k++) {
         gtk_widget_set_sensitive(P.boton[k], FALSE);
         gtk_label_set_text(GTK_LABEL(P.estado[k]), _("Bajando los datos de NOAA…"));
     }
     const char *base = g_getenv("IONO_SWPC");           /* para las pruebas: otro servidor */
     for (int k = 0; k < N_FUENTES; k++) {
-        char *u = g_strconcat(base && *base ? base : SWPC, FUENTES[k].ruta, NULL), *r = ruta(k);
+        if (!pedir[k]) continue;
+        char *u = ES_IMAGEN(k) ? g_strdup(FUENTES[k].ruta) : g_strconcat(base && *base ? base : SWPC, FUENTES[k].ruta, NULL), *r = ruta(k);
         red_bajar(u, r, sirve, al_bajar, GINT_TO_POINTER(k));
         g_free(u);
         g_free(r);
     }
+}
+
+void clima_actualizar(void) { bajar(1); }
+
+static void otra_vista(void)
+{
+    leer_guardado();
+    if (P.a->aj.clima_solo) bajar(0);
+    clima_redibujar();
+}
+
+static void al_grafico(GtkComboBox *c, gpointer nada) { P.grafico = MAX(gtk_combo_box_get_active(c), 0); otra_vista(); }
+
+static gboolean al_clic(GtkWidget *w, GdkEventButton *e, gpointer nada)
+{
+    if (e->type != GDK_BUTTON_PRESS || e->button != 1 || !en_el_disco(e->x, e->y)) return FALSE;
+    P.corona = !P.corona;
+    otra_vista();
+    return TRUE;
+}
+
+static gboolean al_mover(GtkWidget *w, GdkEventMotion *e, gpointer nada)
+{
+    static int antes = -1;
+    int ahora = en_el_disco(e->x, e->y);
+    if (ahora == antes) return FALSE;
+    antes = ahora;
+    GdkCursor *c = ahora ? gdk_cursor_new(GDK_HAND2) : NULL;
+    gdk_window_set_cursor(w->window, c);
+    if (c) gdk_cursor_unref(c);
+    gtk_widget_set_tooltip_text(w, ahora ? _("Clic: las manchas o la corona") : NULL);
+    return FALSE;
 }
 
 static void al_boton(GtkButton *b, gpointer nada) { clima_actualizar(); }
@@ -569,12 +642,8 @@ void clima_empezar(App *a)
 {
     P.a = a;
     clima_iniciar(&P.c);
-    for (int k = 0; k < N_FUENTES; k++) {
-        char *r = ruta(k);
-        struct stat st;
-        if (leer(k, r) && stat(r, &st) == 0 && (double)st.st_mtime > P.bajado) P.bajado = (double)st.st_mtime;
-        g_free(r);
-    }
+    solar_iniciar(&P.s);
+    leer_guardado();
     g_timeout_add_seconds(60, cada_minuto, NULL);
     g_idle_add(al_empezar, NULL);
 }
@@ -594,11 +663,24 @@ GtkWidget *clima_crear(int cual)
     gtk_label_set_ellipsize(GTK_LABEL(l), PANGO_ELLIPSIZE_END);
     gtk_box_pack_start(GTK_BOX(h), b, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(h), t, FALSE, FALSE, 0);
+    if (cual == CLIMA_SOLAR) {
+        GtkWidget *c = gtk_combo_box_new_text();
+        for (int k = 0; k < N_SOL; k++) gtk_combo_box_append_text(GTK_COMBO_BOX(c), solar_nombre(k));
+        gtk_combo_box_set_active(GTK_COMBO_BOX(c), P.grafico);
+        gtk_widget_set_tooltip_text(c, _("Qué muestra el gráfico"));
+        g_signal_connect(c, "changed", G_CALLBACK(al_grafico), NULL);
+        gtk_box_pack_start(GTK_BOX(h), c, FALSE, FALSE, 0);
+    }
     gtk_box_pack_start(GTK_BOX(h), l, TRUE, TRUE, 0);
     gtk_box_pack_start(GTK_BOX(v), h, FALSE, FALSE, 0);
     GtkWidget *w = P.area[cual] = gtk_drawing_area_new();
-    gtk_widget_set_size_request(w, 640, 470);
+    gtk_widget_set_size_request(w, cual == CLIMA_SOLAR ? 800 : 640, 490);
     g_signal_connect(w, "expose-event", G_CALLBACK(al_dibujar), GINT_TO_POINTER(cual));
+    if (cual == CLIMA_SOLAR) {
+        gtk_widget_add_events(w, GDK_BUTTON_PRESS_MASK | GDK_POINTER_MOTION_MASK);
+        g_signal_connect(w, "button-press-event", G_CALLBACK(al_clic), NULL);
+        g_signal_connect(w, "motion-notify-event", G_CALLBACK(al_mover), NULL);
+    }
     gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(s), GTK_POLICY_AUTOMATIC, GTK_POLICY_AUTOMATIC);
     gtk_scrolled_window_add_with_viewport(GTK_SCROLLED_WINDOW(s), w);
     gtk_viewport_set_shadow_type(GTK_VIEWPORT(gtk_bin_get_child(GTK_BIN(s))), GTK_SHADOW_NONE);

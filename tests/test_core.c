@@ -3,6 +3,7 @@
 #include "../core/antena.h"
 #include "../core/bandas.h"
 #include "../core/clima.h"
+#include "../core/solar.h"
 #include "../core/estacion.h"
 #include "../core/contacto.h"
 #include "../core/geo.h"
@@ -273,6 +274,45 @@ static int con_json(Clima *c, int (*f)(Clima *, const JVal *), const char *t)
     int r = j ? f(c, j) : 0;
     if (j) json_free(j);
     return r;
+}
+
+/* Los números de acá son inventados para la prueba; los nombres de los campos y la forma de los textos son los de NOAA. */
+static int json_solar(Solar *s, int (*leer)(Solar *, const JVal *), const char *t)
+{
+    JVal *j = json_parse(t);
+    int r = j && leer(s, j);
+    if (j) json_free(j);
+    return r;
+}
+
+static void solar(void)
+{
+    static const char GEO[] = ":Product: Geomagnetic Forecast\n:Issued: 2026 Dec 31 2205 UTC\n#\nNOAA Ap Index Forecast\nObserved Ap 30 Dec 004\nPredicted Ap 01 Jan-03 Jan 010-010-008\n\n"
+        "NOAA Geomagnetic Activity Probabilities 01 Jan-03 Jan\nActive                25/40/25\nMinor storm           05/15/05\nModerate storm        01/02/01\nStrong-Extreme storm  01/01/00\n";
+    static const char DIAS[] = ":Product: Daily Solar Data            DSD.txt\n:Issued: 1425 UT 25 Dec 2026\n#  Date     10.7cm Number  Hemis. Regions Field  Flux   C  M  X  S  1  2  3\n#-----\n"
+        "2026 12 22   87     15       40      0    -999      *   0  0  0  0  0  0  0\n2026 12 23   -1     25       40      1    -999   A9.1   3  2  1  1  0  0  0\n";
+    Solar s;
+    solar_iniciar(&s);
+    VER(json_solar(&s, solar_leer_protones, "[{\"time_tag\":\"2026-01-01T00:05:00Z\",\"flux\":12,\"energy\":\">=10 MeV\"},{\"time_tag\":\"2026-01-01T00:00:00Z\",\"flux\":0,\"energy\":\">=10 MeV\"},{\"time_tag\":\"2026-01-01T00:00:00Z\",\"flux\":3,\"energy\":\">=100 MeV\"},{\"time_tag\":\"2026-01-01T00:00:00Z\",\"flux\":99,\"energy\":\">=1 MeV\"}]"));
+    VER(s.protones[0].n == 2 && isnan(s.protones[0].v[0].v) && s.protones[0].v[1].v == 12 && s.protones[1].n == 0 && s.protones[2].n == 1);
+    VER(!json_solar(&s, solar_leer_protones, "[]") && !json_solar(&s, solar_leer_protones, "{\"a\":1}") && !json_solar(&s, solar_leer_electrones, "[{\"energy\":\"otra\"}]") && s.protones[0].n == 2);
+    VER(json_solar(&s, solar_leer_rayos, "[{\"time_tag\":\"2026-01-01T00:00:00Z\",\"flux\":2e-6,\"energy\":\"0.1-0.8nm\"},{\"time_tag\":\"2026-01-01T00:00:00Z\",\"flux\":9,\"energy\":\"0.05-0.4nm\"}]") && s.rayos.n == 1);
+    VER(json_solar(&s, solar_leer_fulguraciones, "[{\"max_time\":\"2026-01-02T00:00:00Z\",\"max_xrlong\":1.5e-5,\"max_class\":\"M1.5\"},{\"max_time\":\"2026-01-01T00:00:00Z\",\"max_xrlong\":2e-6},{\"max_time\":null,\"max_xrlong\":null}]") && s.n_ful == 2 && s.ful[1].flujo == 1.5e-5);
+    VER(!json_solar(&s, solar_leer_fulguraciones, "[{\"otra\":1}]") && s.n_ful == 2 && json_solar(&s, solar_leer_fulguraciones, "[]") && s.n_ful == 0);
+    VER(json_solar(&s, solar_leer_regiones, "[{\"observed_date\":\"2026-01-01\",\"region\":1000},{\"observed_date\":\"2026-01-02\",\"region\":1001,\"location\":\"N04W06\",\"area\":null,\"spot_class\":null,\"number_spots\":null,\"c_flare_probability\":1,\"m_flare_probability\":1,\"x_flare_probability\":1},"
+                                                "{\"observed_date\":\"2026-01-02\",\"region\":1002,\"location\":\"S09E52\",\"area\":60,\"spot_class\":\"Hax\",\"number_spots\":4,\"mag_class\":\"A\",\"c_flare_probability\":10,\"m_flare_probability\":1,\"x_flare_probability\":0}]"));
+    VER(s.n_reg == 2 && s.reg[0].numero == 1002 && s.reg[0].area == 60 && s.reg[0].pc == 10 && s.reg[0].px == 0 && !strcmp(s.reg[0].clase, "Hax") && s.reg[1].area == -1 && !*s.reg[1].clase);
+    VER(!json_solar(&s, solar_leer_regiones, "[{\"observed_date\":\"\"}]") && s.n_reg == 2);
+    VER(json_solar(&s, solar_leer_ciclo, "[{\"time-tag\":\"1749-01\",\"ssn\":96.7,\"smoothed_ssn\":-1.0,\"f10.7\":-1.0,\"smoothed_f10.7\":-1.0},{\"time-tag\":\"2026-01\",\"ssn\":0,\"smoothed_ssn\":80,\"f10.7\":120,\"smoothed_f10.7\":-1.0}]"));
+    VER(s.manchas.n == 2 && s.manchas.v[0].t < 0 && s.manchas.v[1].v == 0 && s.manchas_suaves.n == 1 && s.flujo.n == 1 && s.flujo_suave.n == 0);
+    VER(json_solar(&s, solar_leer_pronostico, "[{\"time-tag\":\"2027-01\",\"predicted_ssn\":60,\"predicted_f10.7\":100}]") && s.manchas_pron.n == 1 && s.flujo_pron.v[0].v == 100);
+    VER(solar_leer_dias(&s, DIAS) && s.n_dia == 2 && s.dia[0].manchas == 15 && s.dia[0].flujo == 87 && isnan(s.dia[1].flujo) && s.dia[1].c == 3 && s.dia[1].m == 2 && s.dia[1].x == 1);
+    VER(!solar_leer_dias(&s, "<html>\n</html>") && !solar_leer_dias(&s, "") && !solar_leer_dias(&s, NULL) && s.n_dia == 2);
+    VER(solar_leer_geo(&s, GEO) && s.n_geo == 3 && s.geo[0].t == leer_hora("2027-01-01T00:00:00Z") && s.geo[1].activo == 40 && s.geo[1].g1 == 15 && s.geo[1].g2 == 2 && s.geo[2].g3 == 0);
+    VER(!solar_leer_geo(&s, "nada") && !solar_leer_geo(&s, NULL) && s.n_geo == 3);
+    VER(nivel_s(9.9) == 0 && nivel_s(10) == 1 && nivel_s(1000) == 3 && nivel_s(1e9) == 5 && nivel_s(NAN) == 0);
+    solar_liberar(&s);
+    VER(!s.rayos.v && !s.n_reg);
 }
 
 /* Los números de acá son inventados para la prueba; los nombres de los campos son los de NOAA. */
@@ -880,6 +920,7 @@ int main(void)
     setlocale(LC_NUMERIC, "C");      /* json.c lee con strtod: el programa también fija el punto, en i18n_init */
     geometria();
     clima();
+    solar();
     salidas();
     antenas();
     registro();
