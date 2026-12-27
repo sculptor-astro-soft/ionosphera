@@ -441,8 +441,7 @@ int emisoras_leer(Emisoras *e, const char *csv, size_t ncsv, const char *readme,
 
 static unsigned le(const unsigned char *p, int n) { unsigned v = 0; while (n--) v = v << 8 | p[n]; return v; }
 
-/* Un archivo de adentro del zip, descomprimido y con un 0 al final. `sirve` dice si es el que se busca. */
-static char *del_zip(const unsigned char *z, size_t n, int (*sirve)(const char *nombre), char *cual, size_t *largo)
+char *zip_sacar(const unsigned char *z, size_t n, int (*sirve)(const char *nombre), char *cual, size_t *largo)
 {
     size_t f;
     if (n < 22) return NULL;
@@ -598,7 +597,7 @@ int emisoras_sumar_hfcc(Emisoras *e, const void *zip, size_t n)
 {
     char nom[64] = "";
     size_t nh = 0, ns = 0, nb = 0;
-    char *th = del_zip(zip, n, es_horario, nom, &nh), *ts = del_zip(zip, n, es_sitios, NULL, &ns), *tb = del_zip(zip, n, es_cadenas, NULL, &nb);
+    char *th = zip_sacar(zip, n, es_horario, nom, &nh), *ts = zip_sacar(zip, n, es_sitios, NULL, &ns), *tb = zip_sacar(zip, n, es_cadenas, NULL, &nb);
     Hfcc *h = NULL;
     SitioH *s = NULL;
     int cuantos = th ? leer_hfcc(th, nh, &h) : 0, cs = ts ? leer_sitios_h(e, ts, ns, &s) : 0, eibi = e->n;

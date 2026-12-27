@@ -80,7 +80,7 @@ static void seguir(void)
     if (actual || !(actual = g_queue_pop_head(&cola))) return;
     Pedido *p = actual;
     char *curl = g_find_program_in_path("curl"), *wget = curl ? NULL : g_find_program_in_path("wget");
-    const char *c[] = { curl, "-fsSL", "-A", AGENTE, "--connect-timeout", "15", "--max-time", "60", "--max-filesize", "20000000", "-o", p->tmp, p->url,
+    const char *c[] = { curl, "-fsSL", "-A", AGENTE, "--connect-timeout", "15", "--max-time", "600", "--speed-limit", "200", "--speed-time", "30", "--max-filesize", "20000000", "-o", p->tmp, p->url,
                         curl && con_gzip(curl) ? "--compressed" : NULL, NULL };
     const char *w[] = { wget, "-q", "-U", AGENTE, "-T", "30", "-t", "1", "-O", p->tmp, p->url, NULL };
     GPid pid;

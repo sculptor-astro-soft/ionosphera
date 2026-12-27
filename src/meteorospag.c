@@ -7,6 +7,7 @@
 #include "meteorospag.h"
 #include "i18n.h"
 #include "noticiaspag.h"
+#include "buscarfm.h"
 #include "../core/geo.h"
 #include "../core/meteoros.h"
 
@@ -24,7 +25,7 @@
 enum { L_NOMBRE, L_MAXIMO, L_THZ, L_KMS, L_ALTURA, L_CUAL, L_PESO, L_N };
 enum { D_TEXTO, D_DIA, D_N };
 
-typedef struct { char nombre[80]; Transmisor t; int propio; } Emisor;
+typedef struct { char nombre[80]; Transmisor t; int propio; const char *nota; } Emisor;
 
 static struct {
     App          *a;
@@ -43,7 +44,7 @@ static struct {
     int           cortos, largos;       /* de este conteo */
     char          ultimo;               /* 'c' o 'l', para deshacer; 0 si no hay */
     GtkListStore *ml, *md;
-    GtkWidget    *lista, *dias_v, *borrar, *combo, *quitar_tx, *info, *grafico, *cielo, *fecha, *ficha, *empezar, *corto, *largo, *deshacer, *cuenta, *tablero, *marco_t;
+    GtkWidget    *lista, *dias_v, *borrar, *combo, *buscar, *quitar_tx, *info, *grafico, *cielo, *fecha, *ficha, *empezar, *corto, *largo, *deshacer, *cuenta, *tablero, *marco_t;
     Periodo       per[200];             /* el tablero: los próximos doce meses */
     int           n_per, filas, sobre_per;
     double        tab0, tab1;
@@ -60,10 +61,14 @@ static const char *const TRADUCIR[] G_GNUC_UNUSED = {
     N_("Fenícidas"), N_("Andromédidas"), N_("Púppidas-Vélidas"), N_("Monocerótidas"), N_("σ-Hídridas"),
     N_("Gemínidas"), N_("Úrsidas"), N_("Coma Berenícidas"), N_("Píscidas de abril"), N_("ω-Cétidas del Norte"),
     N_("ω-Cétidas del Sur"), N_("Ariétidas de mayo del Sur"), N_("ζ-Perseidas"), N_("β-Táuridas"), N_("κ-Leónidas"),
-    N_("Radar de meteoros de Santa Maria, Brasil") };
+    N_("Radar de meteoros de Santa Maria, Brasil"), N_("GRAVES, Francia"), N_("BRAMS, Bélgica") };
 
-/* Lo único que trae el programa: posición, frecuencia y potencia de pico, de «Earth, Planets and Space» 72, 2020, doi 10.1186/s40623-020-01149-7. */
-static const Emisor DE_FABRICA[] = { { "Radar de meteoros de Santa Maria, Brasil", { -29.7, -53.7, 35.24, 12 }, 0 } };
+/* Los que trae el programa. Santa Maria: «Earth, Planets and Space» 72, 2020, doi 10.1186/s40623-020-01149-7; 12 kW de pico.
+ * BRAMS: brams.aeronomie.be. GRAVES: el lugar, de Wikipedia; la potencia no es pública. */
+static const Emisor DE_FABRICA[] = {
+    { "Radar de meteoros de Santa Maria, Brasil", { -29.7, -53.7, 35.24, 12 }, 0, N_("Es un radar: transmite pulsos muy cortos. No está comprobado que se oiga.") },
+    { "GRAVES, Francia", { 47.348, 5.5151, 143.05, 0 }, 0, N_("Es un radar de satélites, de onda continua, que apunta al sur. Su potencia no es pública.") },
+    { "BRAMS, Bélgica", { 50.0972, 4.5847, 49.97, 0.12 }, 0, N_("Es una baliza hecha para contar meteoros, de onda continua.") } };
 
 static const Estacion *lugar(void)
 {
@@ -163,6 +168,8 @@ static void mostrar_transmisor(void)
 {
     const Emisor *e = emisor();
     const Estacion *y = lugar();
+    int lejos = 0;
+    gtk_widget_set_sensitive(M.buscar, y && !M.contando);
     gtk_widget_set_sensitive(M.quitar_tx, e && e->propio && !M.contando);
     gtk_widget_set_sensitive(M.combo, !M.contando);
     if (!e) { gtk_label_set_text(GTK_LABEL(M.info), ""); return; }
@@ -171,9 +178,9 @@ static void mostrar_transmisor(void)
         double km = geo_distancia(y->lat, y->lon, e->t.lat, e->t.lon);
         g_string_append_printf(s, _("A %.0f km, rumbo %.0f°."), km, grado(geo_rumbo(y->lat, y->lon, e->t.lat, e->t.lon)));
         if (km < 400) g_string_append_printf(s, " %s", _("Está cerca: puede oírse siempre, y tapar los meteoros."));
-        else if (!(M.mayor > 0) && km > 2000) g_string_append_printf(s, " %s", _("Está demasiado lejos: a la altura de los meteoros, el horizonte no llega a los dos."));
+        else if ((lejos = !(M.mayor > 0) && km > 1900)) g_string_append_printf(s, " %s", _("Está demasiado lejos: a la altura de los meteoros, el horizonte no llega a los dos."));
     } else g_string_append(s, _("Falta el lugar de tu estación."));
-    if (!e->propio) g_string_append_printf(s, " %s", _("Es un radar: transmite pulsos muy cortos. No está comprobado que se oiga."));
+    if (e->nota) { if (!lejos) g_string_append_printf(s, " %s", _(e->nota)); }
     else if (!(e->t.kw > 0)) g_string_append_printf(s, " %s", _("Sin potencia: el índice igual sirve para comparar horas."));
     gtk_label_set_text(GTK_LABEL(M.info), s->str);
     g_string_free(s, TRUE);
@@ -933,6 +940,27 @@ static void al_agregar(GtkButton *b, gpointer nada)
     gtk_widget_destroy(d);
 }
 
+static void al_buscar(GtkButton *b, gpointer nada)
+{
+    Emisor e;
+    memset(&e, 0, sizeof e);
+    e.propio = 1;
+    if (!lugar() || !buscarfm(M.a, lugar(), M.cual, M.t0, e.nombre, sizeof e.nombre, &e.t)) return;
+    int ya = -1;
+    for (guint k = 0; k < M.tx->len; k++) {
+        const Emisor *o = &g_array_index(M.tx, Emisor, k);
+        if (!strcmp(o->nombre, e.nombre) && fabs(o->t.mhz - e.t.mhz) < 0.01) ya = (int)k;
+    }
+    if (ya < 0) {
+        g_array_append_val(M.tx, e);
+        ya = (int)M.tx->len - 1;
+        if (!guardar_transmisores()) app_estado(M.a, "%s", _("No se pudo guardar el transmisor."));
+    }
+    M.cual_tx = ya;
+    llenar_transmisores();
+    mostrar();
+}
+
 static void al_quitar(GtkButton *b, gpointer nada)
 {
     if (!emisor() || !emisor()->propio) return;
@@ -1047,7 +1075,11 @@ GtkWidget *meteoros_pagina(void)
     M.cual = -1;
     M.t0 = comienzo((double)time(NULL));
     leer_transmisores();
-    M.cual_tx = (int)M.tx->len - 1;                    /* el último agregado; si no, el de fábrica */
+    M.cual_tx = (int)M.tx->len - 1;                    /* el último agregado; si no hay, el más cercano */
+    if (!emisor()->propio && lugar()) for (guint k = 0; k < M.tx->len; k++) {
+        const Transmisor *a = &g_array_index(M.tx, Emisor, k).t, *b = &emisor()->t;
+        if (geo_distancia(lugar()->lat, lugar()->lon, a->lat, a->lon) < geo_distancia(lugar()->lat, lugar()->lon, b->lat, b->lon)) M.cual_tx = (int)k;
+    }
 
     gtk_container_set_border_width(GTK_CONTAINER(v), 8);
     M.combo = gtk_combo_box_new_text();
@@ -1055,6 +1087,7 @@ GtkWidget *meteoros_pagina(void)
     g_signal_connect(M.combo, "changed", G_CALLBACK(al_transmisor), NULL);
     gtk_box_pack_start(GTK_BOX(h), l, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(h), M.combo, TRUE, TRUE, 0);
+    M.buscar = boton(h, _("Buscar FM…"), _("Emisoras de FM lejanas, en frecuencias libres donde estás"), G_CALLBACK(al_buscar), NULL);
     boton(h, _("A_gregar…"), _("Agregar un transmisor"), G_CALLBACK(al_agregar), NULL);
     M.quitar_tx = boton(h, _("Quitar"), _("Quitar de la lista el transmisor elegido"), G_CALLBACK(al_quitar), NULL);
     gtk_box_pack_start(GTK_BOX(v), h, FALSE, FALSE, 0);

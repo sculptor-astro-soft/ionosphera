@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: Ionosphera\n"
 "Report-Msgid-Bugs-To: https://github.com/sculptor-astro-soft/ionosphera/"
 "issues\n"
-"POT-Creation-Date: 2026-12-26 20:54-0300\n"
+"POT-Creation-Date: 2026-12-27 00:13-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -668,6 +668,116 @@ msgstr ""
 msgid "No se pudo guardar el registro en el disco."
 msgstr ""
 
+#: src/buscarfm.c:32
+msgid "Brasil"
+msgstr ""
+
+#: src/buscarfm.c:33
+msgid "Uruguay"
+msgstr ""
+
+#: src/buscarfm.c:62
+#, c-format
+msgid "Comparando: %d de %d…"
+msgstr ""
+
+#: src/buscarfm.c:62
+#, c-format
+msgid "Frecuencias libres con alguna emisora entre %.0f y %.0f km: %d"
+msgstr ""
+
+#: src/buscarfm.c:63 src/buscarfm.c:164
+msgid "Alguna lista no se pudo bajar. Queda la que había."
+msgstr ""
+
+#: src/buscarfm.c:63
+msgid ""
+"Falta la lista de un país cercano: estas frecuencias pueden estar ocupadas."
+msgstr ""
+
+#: src/buscarfm.c:116
+#, c-format
+msgid "%d emisoras y canales, bajados el %d/%d/%d"
+msgstr ""
+
+#: src/buscarfm.c:117
+#, c-format
+msgid "sin bajar (%s)"
+msgstr ""
+
+#: src/buscarfm.c:121
+msgid ""
+"Todavía no hay listas para tu región. Se puede agregar un transmisor a mano."
+msgstr ""
+
+#: src/buscarfm.c:170 src/climapag.c:526 src/noticiaspag.c:249
+#: src/ondacorta.c:667
+msgid "Hace falta curl o wget."
+msgstr ""
+
+#: src/buscarfm.c:174 src/buscarfm.c:277
+msgid "Bajando las listas…"
+msgstr ""
+
+#: src/buscarfm.c:214
+msgid "Reflejos"
+msgstr ""
+
+#: src/buscarfm.c:214
+msgid "Emisora más fuerte"
+msgstr ""
+
+#: src/buscarfm.c:214 src/escuchaspag.c:642 src/ondacorta.c:1043
+msgid "Rumbo"
+msgstr ""
+
+#: src/buscarfm.c:214
+msgid "Cuántas"
+msgstr ""
+
+#: src/buscarfm.c:224
+msgid "Buscar emisoras de FM lejanas"
+msgstr ""
+
+#: src/buscarfm.c:224
+msgid "_Usar esta"
+msgstr ""
+
+#: src/buscarfm.c:227
+#, c-format
+msgid ""
+"Una emisora lejana en una frecuencia que donde estás queda vacía se oye solo "
+"cuando un meteoro la refleja. Los reflejos son para %s."
+msgstr ""
+
+#: src/buscarfm.c:231
+msgid "_Bajar las listas"
+msgstr ""
+
+#: src/buscarfm.c:232
+msgid ""
+"De los sitios oficiales de cada país. Se baja la lista entera: no se manda "
+"dónde estás"
+msgstr ""
+
+#: src/buscarfm.c:259
+msgid ""
+"Los de su mejor hora de ese día, comparados con la primera. Cuenta la "
+"distancia, la potencia y el rumbo respecto del radiante"
+msgstr ""
+
+#: src/buscarfm.c:260
+msgid ""
+"Cuántas emisoras hay en esa frecuencia a la distancia justa: cualquiera "
+"puede ser la que se oiga"
+msgstr ""
+
+#: src/buscarfm.c:272
+msgid ""
+"Escuchá primero que la frecuencia esté vacía. Solo se conocen las emisoras "
+"de estas listas: puede haber otra de un país que falta."
+msgstr ""
+
 #: src/climapag.c:62
 msgid "(la hora de la PC está atrasada)"
 msgstr ""
@@ -914,10 +1024,6 @@ msgstr ""
 
 #: src/climapag.c:520
 msgid "Faltó una parte."
-msgstr ""
-
-#: src/climapag.c:526 src/noticiaspag.c:249 src/ondacorta.c:667
-msgid "Hace falta curl o wget."
 msgstr ""
 
 #: src/climapag.c:531
@@ -1168,7 +1274,7 @@ msgstr ""
 msgid "Tiempo universal (UTC). Opcional"
 msgstr ""
 
-#: src/contactos.c:634 src/dialogos.c:212 src/meteorospag.c:881
+#: src/contactos.c:634 src/dialogos.c:212 src/meteorospag.c:888
 msgid "_Nombre:"
 msgstr ""
 
@@ -1197,7 +1303,7 @@ msgstr ""
 msgid "_Terminó (UTC):"
 msgstr ""
 
-#: src/contactos.c:640 src/dialogos.c:248 src/meteorospag.c:881
+#: src/contactos.c:640 src/dialogos.c:248 src/meteorospag.c:888
 msgid "Lo_calizador:"
 msgstr ""
 
@@ -1306,7 +1412,7 @@ msgstr ""
 msgid "_Latitud:"
 msgstr ""
 
-#: src/dialogos.c:247 src/meteorospag.c:881
+#: src/dialogos.c:247 src/meteorospag.c:888
 msgid "L_ongitud:"
 msgstr ""
 
@@ -1569,23 +1675,23 @@ msgstr ""
 msgid "no oídas:"
 msgstr ""
 
-#: src/escuchaspag.c:162 src/meteorospag.c:175
+#: src/escuchaspag.c:162 src/meteorospag.c:182
 msgid "Falta el lugar de tu estación."
 msgstr ""
 
-#: src/escuchaspag.c:165 src/mapadx.c:315 src/meteorospag.c:451
+#: src/escuchaspag.c:165 src/mapadx.c:315 src/meteorospag.c:458
 msgid "N"
 msgstr ""
 
-#: src/escuchaspag.c:166 src/mapadx.c:315 src/meteorospag.c:452
+#: src/escuchaspag.c:166 src/mapadx.c:315 src/meteorospag.c:459
 msgid "S"
 msgstr ""
 
-#: src/escuchaspag.c:167 src/mapadx.c:315 src/meteorospag.c:453
+#: src/escuchaspag.c:167 src/mapadx.c:315 src/meteorospag.c:460
 msgid "E"
 msgstr ""
 
-#: src/escuchaspag.c:168 src/mapadx.c:315 src/meteorospag.c:454
+#: src/escuchaspag.c:168 src/mapadx.c:315 src/meteorospag.c:461
 msgid "O"
 msgstr ""
 
@@ -1667,12 +1773,12 @@ msgstr ""
 msgid "¿Quitar esta emisora de la tarjeta, con lo que anotaste?"
 msgstr ""
 
-#: src/escuchaspag.c:581 src/meteorospag.c:846
+#: src/escuchaspag.c:581 src/meteorospag.c:853
 #, c-format
 msgid "¿Borrar la tarjeta del %.2s/%.2s/%.4s, con todo lo anotado?"
 msgstr ""
 
-#: src/escuchaspag.c:623 src/meteorospag.c:1027
+#: src/escuchaspag.c:623 src/meteorospag.c:1055
 msgid "_Borrar la tarjeta…"
 msgstr ""
 
@@ -1694,10 +1800,6 @@ msgstr ""
 
 #: src/escuchaspag.c:642 src/ondacorta.c:1043
 msgid "Transmisor"
-msgstr ""
-
-#: src/escuchaspag.c:642 src/ondacorta.c:1043
-msgid "Rumbo"
 msgstr ""
 
 #: src/escuchaspag.c:643 src/ondacorta.c:1044
@@ -1868,7 +1970,7 @@ msgstr ""
 msgid "sin evaluar"
 msgstr ""
 
-#: src/escuchaspag.c:771 src/meteorospag.c:1059
+#: src/escuchaspag.c:771 src/meteorospag.c:1092
 msgid "Quitar"
 msgstr ""
 
@@ -1956,51 +2058,51 @@ msgstr ""
 msgid "en %d días"
 msgstr ""
 
-#: src/eventospag.c:86 src/meteorospag.c:583
+#: src/eventospag.c:86 src/meteorospag.c:590
 msgid "enero"
 msgstr ""
 
-#: src/eventospag.c:86 src/meteorospag.c:583
+#: src/eventospag.c:86 src/meteorospag.c:590
 msgid "febrero"
 msgstr ""
 
-#: src/eventospag.c:86 src/meteorospag.c:583
+#: src/eventospag.c:86 src/meteorospag.c:590
 msgid "marzo"
 msgstr ""
 
-#: src/eventospag.c:86 src/meteorospag.c:583
+#: src/eventospag.c:86 src/meteorospag.c:590
 msgid "abril"
 msgstr ""
 
-#: src/eventospag.c:86 src/meteorospag.c:583
+#: src/eventospag.c:86 src/meteorospag.c:590
 msgid "mayo"
 msgstr ""
 
-#: src/eventospag.c:86 src/meteorospag.c:583
+#: src/eventospag.c:86 src/meteorospag.c:590
 msgid "junio"
 msgstr ""
 
-#: src/eventospag.c:86 src/meteorospag.c:583
+#: src/eventospag.c:86 src/meteorospag.c:590
 msgid "julio"
 msgstr ""
 
-#: src/eventospag.c:86 src/meteorospag.c:583
+#: src/eventospag.c:86 src/meteorospag.c:590
 msgid "agosto"
 msgstr ""
 
-#: src/eventospag.c:86 src/meteorospag.c:583
+#: src/eventospag.c:86 src/meteorospag.c:590
 msgid "setiembre"
 msgstr ""
 
-#: src/eventospag.c:86 src/meteorospag.c:583
+#: src/eventospag.c:86 src/meteorospag.c:590
 msgid "octubre"
 msgstr ""
 
-#: src/eventospag.c:86 src/meteorospag.c:583
+#: src/eventospag.c:86 src/meteorospag.c:590
 msgid "noviembre"
 msgstr ""
 
-#: src/eventospag.c:86 src/meteorospag.c:583
+#: src/eventospag.c:86 src/meteorospag.c:590
 msgid "diciembre"
 msgstr ""
 
@@ -2265,475 +2367,501 @@ msgstr ""
 msgid "_Guardar el mapa…"
 msgstr ""
 
-#: src/meteorospag.c:54
+#: src/meteorospag.c:55
 msgid "Cuadrántidas"
 msgstr ""
 
-#: src/meteorospag.c:54
+#: src/meteorospag.c:55
 msgid "γ-Úrsidas Menóridas"
 msgstr ""
 
-#: src/meteorospag.c:54
+#: src/meteorospag.c:55
 msgid "α-Centáuridas"
 msgstr ""
 
-#: src/meteorospag.c:54
+#: src/meteorospag.c:55
 msgid "Líridas"
 msgstr ""
 
-#: src/meteorospag.c:54
+#: src/meteorospag.c:55
 msgid "π-Púppidas"
 msgstr ""
 
-#: src/meteorospag.c:55
+#: src/meteorospag.c:56
 msgid "η-Acuáridas"
 msgstr ""
 
-#: src/meteorospag.c:55
+#: src/meteorospag.c:56
 msgid "η-Líridas"
 msgstr ""
 
-#: src/meteorospag.c:55
+#: src/meteorospag.c:56
 msgid "Ariétidas diurnas"
 msgstr ""
 
-#: src/meteorospag.c:55
+#: src/meteorospag.c:56
 msgid "Bootidas de junio"
 msgstr ""
 
-#: src/meteorospag.c:55
+#: src/meteorospag.c:56
 msgid "Pegásidas de julio"
 msgstr ""
 
-#: src/meteorospag.c:56
+#: src/meteorospag.c:57
 msgid "γ-Dracónidas de julio"
 msgstr ""
 
-#: src/meteorospag.c:56
+#: src/meteorospag.c:57
 msgid "α-Capricórnidas"
 msgstr ""
 
-#: src/meteorospag.c:56
+#: src/meteorospag.c:57
 msgid "δ-Acuáridas del Sur"
 msgstr ""
 
-#: src/meteorospag.c:56
+#: src/meteorospag.c:57
 msgid "η-Eridánidas"
 msgstr ""
 
-#: src/meteorospag.c:56
+#: src/meteorospag.c:57
 msgid "Perseidas"
 msgstr ""
 
-#: src/meteorospag.c:57
+#: src/meteorospag.c:58
 msgid "κ-Cígnidas"
 msgstr ""
 
-#: src/meteorospag.c:57
+#: src/meteorospag.c:58
 msgid "Aurígidas"
 msgstr ""
 
-#: src/meteorospag.c:57
+#: src/meteorospag.c:58
 msgid "ε-Perseidas de setiembre"
 msgstr ""
 
-#: src/meteorospag.c:57
+#: src/meteorospag.c:58
 msgid "Líncidas de setiembre"
 msgstr ""
 
-#: src/meteorospag.c:57
+#: src/meteorospag.c:58
 msgid "Sextántidas diurnas"
 msgstr ""
 
-#: src/meteorospag.c:58
+#: src/meteorospag.c:59
 msgid "Camelopardálidas de octubre"
 msgstr ""
 
-#: src/meteorospag.c:58
+#: src/meteorospag.c:59
 msgid "Dracónidas"
 msgstr ""
 
-#: src/meteorospag.c:58
+#: src/meteorospag.c:59
 msgid "ε-Gemínidas"
 msgstr ""
 
-#: src/meteorospag.c:58
+#: src/meteorospag.c:59
 msgid "Oriónidas"
 msgstr ""
 
-#: src/meteorospag.c:58
+#: src/meteorospag.c:59
 msgid "Leo Menóridas"
 msgstr ""
 
-#: src/meteorospag.c:59
+#: src/meteorospag.c:60
 msgid "Táuridas del Sur"
 msgstr ""
 
-#: src/meteorospag.c:59
+#: src/meteorospag.c:60
 msgid "Táuridas del Norte"
 msgstr ""
 
-#: src/meteorospag.c:59
+#: src/meteorospag.c:60
 msgid "Leónidas"
 msgstr ""
 
-#: src/meteorospag.c:59
+#: src/meteorospag.c:60
 msgid "α-Monocerótidas"
 msgstr ""
 
-#: src/meteorospag.c:59
+#: src/meteorospag.c:60
 msgid "Oriónidas de noviembre"
 msgstr ""
 
-#: src/meteorospag.c:60
+#: src/meteorospag.c:61
 msgid "Fenícidas"
 msgstr ""
 
-#: src/meteorospag.c:60
+#: src/meteorospag.c:61
 msgid "Andromédidas"
 msgstr ""
 
-#: src/meteorospag.c:60
+#: src/meteorospag.c:61
 msgid "Púppidas-Vélidas"
 msgstr ""
 
-#: src/meteorospag.c:60
+#: src/meteorospag.c:61
 msgid "Monocerótidas"
 msgstr ""
 
-#: src/meteorospag.c:60
+#: src/meteorospag.c:61
 msgid "σ-Hídridas"
 msgstr ""
 
-#: src/meteorospag.c:61
+#: src/meteorospag.c:62
 msgid "Gemínidas"
 msgstr ""
 
-#: src/meteorospag.c:61
+#: src/meteorospag.c:62
 msgid "Úrsidas"
 msgstr ""
 
-#: src/meteorospag.c:61
+#: src/meteorospag.c:62
 msgid "Coma Berenícidas"
 msgstr ""
 
-#: src/meteorospag.c:61
+#: src/meteorospag.c:62
 msgid "Píscidas de abril"
 msgstr ""
 
-#: src/meteorospag.c:61
+#: src/meteorospag.c:62
 msgid "ω-Cétidas del Norte"
 msgstr ""
 
-#: src/meteorospag.c:62
+#: src/meteorospag.c:63
 msgid "ω-Cétidas del Sur"
 msgstr ""
 
-#: src/meteorospag.c:62
+#: src/meteorospag.c:63
 msgid "Ariétidas de mayo del Sur"
 msgstr ""
 
-#: src/meteorospag.c:62
+#: src/meteorospag.c:63
 msgid "ζ-Perseidas"
 msgstr ""
 
-#: src/meteorospag.c:62
+#: src/meteorospag.c:63
 msgid "β-Táuridas"
 msgstr ""
 
-#: src/meteorospag.c:62
+#: src/meteorospag.c:63
 msgid "κ-Leónidas"
 msgstr ""
 
-#: src/meteorospag.c:63
+#: src/meteorospag.c:64
 msgid "Radar de meteoros de Santa Maria, Brasil"
 msgstr ""
 
-#: src/meteorospag.c:172
+#: src/meteorospag.c:64
+msgid "GRAVES, Francia"
+msgstr ""
+
+#: src/meteorospag.c:64
+msgid "BRAMS, Bélgica"
+msgstr ""
+
+#: src/meteorospag.c:69
+msgid ""
+"Es un radar: transmite pulsos muy cortos. No está comprobado que se oiga."
+msgstr ""
+
+#: src/meteorospag.c:70
+msgid ""
+"Es un radar de satélites, de onda continua, que apunta al sur. Su potencia "
+"no es pública."
+msgstr ""
+
+#: src/meteorospag.c:71
+msgid "Es una baliza hecha para contar meteoros, de onda continua."
+msgstr ""
+
+#: src/meteorospag.c:179
 #, c-format
 msgid "A %.0f km, rumbo %.0f°."
 msgstr ""
 
-#: src/meteorospag.c:173
+#: src/meteorospag.c:180
 msgid "Está cerca: puede oírse siempre, y tapar los meteoros."
 msgstr ""
 
-#: src/meteorospag.c:174
+#: src/meteorospag.c:181
 msgid ""
 "Está demasiado lejos: a la altura de los meteoros, el horizonte no llega a "
 "los dos."
 msgstr ""
 
-#: src/meteorospag.c:176
-msgid ""
-"Es un radar: transmite pulsos muy cortos. No está comprobado que se oiga."
-msgstr ""
-
-#: src/meteorospag.c:177
+#: src/meteorospag.c:184
 msgid "Sin potencia: el índice igual sirve para comparar horas."
 msgstr ""
 
-#: src/meteorospag.c:227
+#: src/meteorospag.c:234
 #, c-format
 msgid "%02d:%02d UTC (%02d:%02d en esta PC)"
 msgstr ""
 
-#: src/meteorospag.c:246
+#: src/meteorospag.c:253
 #, c-format
 msgid "Activa: %d/%d – %d/%d"
 msgstr ""
 
-#: src/meteorospag.c:247
+#: src/meteorospag.c:254
 msgid "Ese día no está activa."
-msgstr ""
-
-#: src/meteorospag.c:257
-#, c-format
-msgid "Radiante a %.0f° de altura, rumbo %.0f°"
-msgstr ""
-
-#: src/meteorospag.c:257
-msgid "Desde tu lugar no sale en todo el día."
-msgstr ""
-
-#: src/meteorospag.c:257
-msgid "El radiante está bajo el horizonte."
-msgstr ""
-
-#: src/meteorospag.c:258
-#, c-format
-msgid "Transmisor, rumbo %.0f°"
-msgstr ""
-
-#: src/meteorospag.c:260
-#, c-format
-msgid "Apuntar al rumbo %.0f°, a %.0f° de altura"
-msgstr ""
-
-#: src/meteorospag.c:261
-#, c-format
-msgid "Reflejos: %.0f %% de la mejor hora"
-msgstr ""
-
-#: src/meteorospag.c:262
-msgid "A esa hora no hay reflejos."
 msgstr ""
 
 #: src/meteorospag.c:264
 #, c-format
+msgid "Radiante a %.0f° de altura, rumbo %.0f°"
+msgstr ""
+
+#: src/meteorospag.c:264
+msgid "Desde tu lugar no sale en todo el día."
+msgstr ""
+
+#: src/meteorospag.c:264
+msgid "El radiante está bajo el horizonte."
+msgstr ""
+
+#: src/meteorospag.c:265
+#, c-format
+msgid "Transmisor, rumbo %.0f°"
+msgstr ""
+
+#: src/meteorospag.c:267
+#, c-format
+msgid "Apuntar al rumbo %.0f°, a %.0f° de altura"
+msgstr ""
+
+#: src/meteorospag.c:268
+#, c-format
+msgid "Reflejos: %.0f %% de la mejor hora"
+msgstr ""
+
+#: src/meteorospag.c:269
+msgid "A esa hora no hay reflejos."
+msgstr ""
+
+#: src/meteorospag.c:271
+#, c-format
 msgid "Mejor hora: %s"
 msgstr ""
 
-#: src/meteorospag.c:346
+#: src/meteorospag.c:353
 msgid "Altura del radiante"
 msgstr ""
 
-#: src/meteorospag.c:347
+#: src/meteorospag.c:354
 msgid "Reflejos esperados, y los contados en cada hora"
 msgstr ""
 
-#: src/meteorospag.c:347
+#: src/meteorospag.c:354
 msgid "Reflejos esperados, sobre la mejor hora"
 msgstr ""
 
-#: src/meteorospag.c:524
+#: src/meteorospag.c:531
 msgid "de día"
 msgstr ""
 
-#: src/meteorospag.c:525
+#: src/meteorospag.c:532
 msgid "variable"
 msgstr ""
 
-#: src/meteorospag.c:529
+#: src/meteorospag.c:536
 msgid "no sale"
 msgstr ""
 
-#: src/meteorospag.c:668
+#: src/meteorospag.c:675
 #, c-format
 msgid "%s: del %d/%d al %d/%d, máximo el %s"
 msgstr ""
 
-#: src/meteorospag.c:730
+#: src/meteorospag.c:737
 msgid "Cortos:"
 msgstr ""
 
-#: src/meteorospag.c:730
+#: src/meteorospag.c:737
 msgid "largos:"
 msgstr ""
 
-#: src/meteorospag.c:742
+#: src/meteorospag.c:749
 msgid "Terminar"
 msgstr ""
 
-#: src/meteorospag.c:742 src/meteorospag.c:1127
+#: src/meteorospag.c:749 src/meteorospag.c:1160
 msgid "Empezar a contar"
 msgstr ""
 
-#: src/meteorospag.c:747
+#: src/meteorospag.c:754
 #, c-format
 msgid "%s · cortos: %d · largos: %d"
 msgstr ""
 
-#: src/meteorospag.c:768 src/meteorospag.c:861
+#: src/meteorospag.c:775 src/meteorospag.c:868
 #, c-format
 msgid "No se pudo guardar en %s"
 msgstr ""
 
-#: src/meteorospag.c:808
+#: src/meteorospag.c:815
 msgid "Espacio: uno corto. L: uno largo. Retroceso: deshacer el último."
 msgstr ""
 
-#: src/meteorospag.c:881
+#: src/meteorospag.c:888
 msgid "_Frecuencia (MHz):"
 msgstr ""
 
-#: src/meteorospag.c:881
+#: src/meteorospag.c:888
 msgid "_Potencia (kW):"
 msgstr ""
 
-#: src/meteorospag.c:881
+#: src/meteorospag.c:888
 msgid "L_atitud:"
 msgstr ""
 
-#: src/meteorospag.c:882 src/meteorospag.c:1058
+#: src/meteorospag.c:889 src/meteorospag.c:1091
 msgid "Agregar un transmisor"
 msgstr ""
 
-#: src/meteorospag.c:883
+#: src/meteorospag.c:890
 msgid ""
 "Uno que no se oiga desde tu lugar, entre 500 y 2000 km: una FM en una "
 "frecuencia libre donde estás, una baliza de 50 MHz o un radar."
 msgstr ""
 
-#: src/meteorospag.c:900
+#: src/meteorospag.c:907
 msgid "Si no la sabés, dejala vacía"
 msgstr ""
 
-#: src/meteorospag.c:901
+#: src/meteorospag.c:908
 msgid "O la latitud y la longitud, en grados: Sur y Oeste con signo menos"
 msgstr ""
 
-#: src/meteorospag.c:919
+#: src/meteorospag.c:926
 msgid "El localizador no se entiende."
 msgstr ""
 
-#: src/meteorospag.c:921
+#: src/meteorospag.c:928
 msgid "Falta el lugar."
 msgstr ""
 
-#: src/meteorospag.c:922
+#: src/meteorospag.c:929
 msgid "La potencia no se entiende."
 msgstr ""
 
-#: src/meteorospag.c:923
+#: src/meteorospag.c:930
 msgid "La frecuencia tiene que estar entre 20 y 500 MHz."
 msgstr ""
 
-#: src/meteorospag.c:924
+#: src/meteorospag.c:931
 msgid "Falta el nombre."
 msgstr ""
 
-#: src/meteorospag.c:928 src/meteorospag.c:941
+#: src/meteorospag.c:935 src/meteorospag.c:957 src/meteorospag.c:969
 msgid "No se pudo guardar el transmisor."
 msgstr ""
 
-#: src/meteorospag.c:1039
+#: src/meteorospag.c:1067
 msgid "Lluvia"
 msgstr ""
 
-#: src/meteorospag.c:1039
+#: src/meteorospag.c:1067
 msgid "Máximo"
 msgstr ""
 
-#: src/meteorospag.c:1039
+#: src/meteorospag.c:1067
 msgid "THZ"
 msgstr ""
 
-#: src/meteorospag.c:1039
+#: src/meteorospag.c:1067
 msgid "Más alta"
 msgstr ""
 
-#: src/meteorospag.c:1040
+#: src/meteorospag.c:1068
 msgid "_Transmisor:"
 msgstr ""
 
-#: src/meteorospag.c:1058 src/noticiaspag.c:382
+#: src/meteorospag.c:1090
+msgid "Buscar FM…"
+msgstr ""
+
+#: src/meteorospag.c:1090
+msgid "Emisoras de FM lejanas, en frecuencias libres donde estás"
+msgstr ""
+
+#: src/meteorospag.c:1091 src/noticiaspag.c:382
 msgid "A_gregar…"
 msgstr ""
 
-#: src/meteorospag.c:1059
+#: src/meteorospag.c:1092
 msgid "Quitar de la lista el transmisor elegido"
 msgstr ""
 
-#: src/meteorospag.c:1079
+#: src/meteorospag.c:1112
 msgid ""
 "Tasa horaria cenital: cuántos vería una persona en una hora, con el radiante "
 "en el cenit y un cielo muy oscuro"
 msgstr ""
 
-#: src/meteorospag.c:1080
+#: src/meteorospag.c:1113
 msgid "La mayor altura a la que llega el radiante desde tu estación"
 msgstr ""
 
-#: src/meteorospag.c:1081
+#: src/meteorospag.c:1114
 msgid ""
 "En negrita, las activas hoy. Las de día tienen el radiante cerca del Sol: "
 "solo se siguen por radio"
 msgstr ""
 
-#: src/meteorospag.c:1091
+#: src/meteorospag.c:1124
 msgid "El día anterior"
 msgstr ""
 
-#: src/meteorospag.c:1094
+#: src/meteorospag.c:1127
 msgid "El día siguiente"
 msgstr ""
 
-#: src/meteorospag.c:1095
+#: src/meteorospag.c:1128
 msgid "Hoy"
 msgstr ""
 
-#: src/meteorospag.c:1096
+#: src/meteorospag.c:1129
 msgid "El día del máximo"
 msgstr ""
 
-#: src/meteorospag.c:1096
+#: src/meteorospag.c:1129
 msgid "El de la lluvia elegida"
 msgstr ""
 
-#: src/meteorospag.c:1108
+#: src/meteorospag.c:1141
 msgid "Tu cielo, con el cenit en el centro y el norte arriba"
 msgstr ""
 
-#: src/meteorospag.c:1127
+#: src/meteorospag.c:1160
 msgid "Anota los ecos que oigas del transmisor elegido"
 msgstr ""
 
-#: src/meteorospag.c:1128
+#: src/meteorospag.c:1161
 msgid "Corto"
 msgstr ""
 
-#: src/meteorospag.c:1128
+#: src/meteorospag.c:1161
 msgid "Un golpe, de menos de un segundo (barra espaciadora)"
 msgstr ""
 
-#: src/meteorospag.c:1129
+#: src/meteorospag.c:1162
 msgid "Largo"
 msgstr ""
 
-#: src/meteorospag.c:1129
+#: src/meteorospag.c:1162
 msgid "Uno que dura más (L)"
 msgstr ""
 
-#: src/meteorospag.c:1130
+#: src/meteorospag.c:1163
 msgid "Deshacer"
 msgstr ""
 
-#: src/meteorospag.c:1130
+#: src/meteorospag.c:1163
 msgid "Quitar el último (Retroceso)"
 msgstr ""
 
-#: src/meteorospag.c:1134
+#: src/meteorospag.c:1167
 msgid ""
 "Los reflejos esperados son por geometría, para comparar horas: no dicen "
 "cuántos se van a oír, ni cuentan los esporádicos."

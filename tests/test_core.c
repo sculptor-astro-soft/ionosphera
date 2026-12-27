@@ -10,6 +10,7 @@
 #include "../core/emisoras.h"
 #include "../core/escuchas.h"
 #include "../core/eventos.h"
+#include "../core/fm.h"
 #include "../core/meteoros.h"
 #include <time.h>
 #include "../core/sas_compat.h"
@@ -834,6 +835,37 @@ static void meteoros(void)
     free(d);
 }
 
+/* Las listas de FM: los renglones son inventados; las columnas, las de los archivos de Anatel y de la URSEC. */
+static void emisoras_fm(void)
+{
+    static const char BR[] = "\xEF\xBB\xBF_id;Caráter PBFM;Serviço;UF PBFM;Município-UF;Canal PBFM;Frequência PBFM;Medida da Freq. PBFM;Classe PBFM;ERP PBFM;HCI PBFM;Categoria da Estação PBFM;Latitude Decimal;Longitude Decimal;Latitude GMS PBFM;Longitude GMS PBFM\r\n"
+        "a;Primário;FM;XX;Uno - XX;1;100.1;MHz;E3;418.9;110;Principal;0;7;;\r\n"            /* 778 km; más que lo de su clase */
+        "b;Primário;FM;XX;Dos - XX;1;100.1;MHz;A4;4.5;110;Complementar;0;9;;\n"
+        "c;Primário;FM;XX;Tres - XX;1;101.5;MHz;A1;50;;;0;8;;\n"                             /* solo un canal del plan */
+        "d;Primário;FM;XX;Cuatro - XX;1;102.3;MHz;A1;40;;Principal;0;8;;\n"
+        "e;Primário;FM;XX;Cinco - XX;1;102.1;MHz;B1;3;;;0;0.5;;\n"                           /* a 56 km, a 200 kHz de la anterior */
+        "f;Primário;FM;XX;Seis - XX;1;104.7;MHz;A1;;;Principal;0;30;;\n"                    /* demasiado lejos y sin potencia */
+        "g;Primário;FM;XX;Siete - XX;1;;MHz;A1;1;;Principal;0;8;;\nroto;1;2";
+    static const char UY[] = "Titular,Tipo de empresa,Tipo de medio,Modo,Distintivo,Frecuencia,Nombre fantasia,Departamento ,Localidad\n"
+        "\"Uno, S.A.\",S.A.,Comercial,FM,CX1,99.1 MHz,UNA,Montevideo,MONTEVIDEO\nOtro,S.A.,Comercial,FM,CX1,99.1 MHz,UNA,Montevideo,MONTEVIDEO\n"
+        "Dos,S.A.,Comercial,AM,CX2,810 kHz,DOS,Montevideo,MONTEVIDEO\nTres,S.A.,Comercial,FM,CX3,\"98,9 MHz.\",TRES,CERRO LARGO,MELO/Río Branco/NO EXISTE\n"
+        "Cuatro,S.A.,Comercial,FM,CX4,S/D,CUATRO,SALTO,SALTO\nCinco,S.A.,Comercial,FM,CX5,106.5,\"CIN\"\"CO\",ROCHA,\n";
+    ListaFm l = { NULL, 0, 0 };
+    VER(fm_sumar_anatel(&l, BR, strlen(BR)) == 6 && l.n == 6);
+    VER(l.v[0].kw == 60 && l.v[1].kw == 4.5 && l.v[0].emite && l.v[1].emite && !l.v[2].emite && l.v[5].kw == 0 && !strcmp(l.v[0].lugar, "Uno - XX") && !strcmp(l.v[0].pais, "BR"));
+    FmLibre v[10];
+    VER(fm_libres(&l, 0, 0, v, 10) == 1 && fabs(v[0].mhz - 100.1) < 1e-9 && v[0].cuantas == 2 && v[0].cual == 0);
+    VER(fm_libres(&l, 0, -5, v, 10) == 2);                    /* 1334 km al oeste: ya no molesta la de 102,1, y sirven tres */
+    VER(fm_libres(&l, 0, 7, v, 10) == 0 && fm_libres(&l, NAN, 0, v, 10) == 0 && fm_libres(&l, 60, 60, v, 10) == 0);
+    fm_liberar(&l);
+    VER(fm_sumar_ursec(&l, UY, strlen(UY)) == 4);              /* Montevideo una vez; Melo, que también es la capital; Río Branco; Rocha */
+    VER(l.v[0].mhz == 99.1 && fabs(l.v[0].lat + 34.9) < 0.1 && fabs(l.v[1].mhz - 98.9) < 1e-9 && l.v[1].kw == 0 && l.v[1].emite && !strcmp(l.v[3].lugar, "ROCHA") && l.v[3].mhz == 106.5);
+    VER(fabs(l.v[2].lon + 53.4) < 0.2);                        /* Río Branco, con acento */
+    fm_liberar(&l);
+    VER(fm_sumar_anatel(&l, UY, strlen(UY)) == 0 && fm_sumar_ursec(&l, BR, strlen(BR)) == 0 && fm_sumar_ursec(&l, "", 0) == 0 && fm_sumar_anatel(&l, "<html>", 6) == 0);
+    fm_liberar(&l);
+}
+
 int main(void)
 {
     /* Con coma decimal en el sistema, si está, tiene que dar lo mismo. */
@@ -857,6 +889,7 @@ int main(void)
     escuchas();
     eventos();
     meteoros();
+    emisoras_fm();
     printf("%d comprobaciones, %d mal\n", hechas, malas);
     return malas != 0;
 }
